@@ -328,11 +328,15 @@ setInterval(saveGame, 10000);
 
 document.addEventListener('DOMContentLoaded', () => {
     updateWalletButton();
+    if (typeof applyLanguage === 'function') applyLanguage();
+
+    // Спочатку показуємо ЕТАП 1 (вибір мови та привітання), якщо гравець ще не обрав корпус
     if (!gameState.faction) {
-        const modal = document.getElementById('faction-modal');
-        if (modal) modal.classList.remove('hidden');
+        const welcome = document.getElementById('welcome-modal');
+        if (welcome) welcome.classList.remove('hidden');
     }
     if (typeof renderShop === 'function') renderShop();
     if (typeof renderRadar === 'function') renderRadar();
     updateUI();
 });
+
