@@ -1,19 +1,26 @@
 // ВСТАВТЕ СЮДИ АДРЕСУ ВАШОГО TON-ГАМАНЦЯ ДЛЯ ПРИЙОМУ ПЛАТЕЖІВ
 const PROJECT_TON_WALLET = "UQB_ВАШ_ГАМАНЕЦЬ_TON_ТУТ";
 
-// Безпечна ініціалізація Telegram WebApp
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) {
     tg.expand();
 }
 
+function getInitialLogin() {
+    let counter = parseInt(localStorage.getItem('drone_cmd_user_seq') || '0') + 1;
+    localStorage.setItem('drone_cmd_user_seq', counter.toString());
+    return 'user_' + String(counter).padStart(7, '0');
+}
+
 // Стан гравця
 let gameState = JSON.parse(localStorage.getItem('drone_cmd_save')) || {
+    login: getInitialLogin(),
     wallet: null,
     faction: null,
     energy: 100,
     composite: 50,
     bo: 0,
+    rebDamage: 0,
     buildings: {
         hq: 1,
         gen: 1,
@@ -33,6 +40,9 @@ let gameState = JSON.parse(localStorage.getItem('drone_cmd_save')) || {
     scannedSectors: []
 };
 
+if (!gameState.login) gameState.login = getInitialLogin();
+if (typeof gameState.rebDamage === 'undefined') gameState.rebDamage = 0;
+
 function saveGame() {
     localStorage.setItem('drone_cmd_save', JSON.stringify(gameState));
 }
@@ -42,7 +52,41 @@ function setText(id, text) {
     if (el) el.innerText = text;
 }
 
-// Підключення / відключення гаманця без залежності від зовнішніх серверів
+// Відкриття вікна зміни логіна
+function openLoginModal() {
+    const modal = document.getElementById('login-modal');
+    const input = document.getElementById('new-login-input');
+    if (input) input.value = gameState.login;
+    if (modal) modal.classList.remove('hidden');
+}
+
+// Збереження нового логіна
+function saveNewLogin() {
+    const input = document.getElementById('new-login-input');
+    if (!input) return;
+
+    const cleaned = input.value.trim().replace(/[^a-zA-Z0-9а-яА-ЯіІїЇєЄ_-]/g, '');
+    if (cleaned.length < 3 || cleaned.length > 16) {
+        alert("Логін має містити від 3 до 16 символів (літери, цифри, _ або -).");
+        return;
+    }
+
+    gameState.login = cleaned;
+    document.getElementById('login-modal').classList.add('hidden');
+    saveGame();
+    updateUI();
+    addLog(`[ПРОФІЛЬ] Позивний змінено на: ${gameState.login}`);
+}
+
+// Розрахунок Рівня гравця (залежить від прокачки будівель та куплених заводів/підсилювачів)
+function getPlayerLevel() {
+    const b = gameState.buildings;
+    const buildingsSum = b.hq + b.gen + b.factory + b.reb;
+    const bonusPoints = Math.floor((gameState.bonusProd.composite + gameState.bonusProd.energy) / 15) + Math.floor(gameState.bonusProd.reb / 150);
+    return Math.max(1, Math.floor(buildingsSum / 2) + bonusPoints);
+}
+
+// Підключення / відключення гаманця
 function connectWalletManual() {
     if (gameState.wallet) {
         if (confirm("Відключити гаманець " + gameState.wallet + "?")) {
@@ -53,7 +97,7 @@ function connectWalletManual() {
         return;
     }
 
-    const input = prompt("Введіть адресу вашого TON-гаманця (Tonkeeper / Telegram Wallet) для виплат та покупок:");
+    const input = prompt("Введіть адресу вашого TON-гаманця (Tonkeeper / Telegram Wallet):");
     if (input && input.trim().length > 20) {
         gameState.wallet = input.trim();
         saveGame();
@@ -76,7 +120,6 @@ function updateWalletButton() {
     }
 }
 
-// Вибір корпусу
 function selectFaction(name) {
     gameState.faction = name;
     const modal = document.getElementById('faction-modal');
@@ -85,8 +128,6 @@ function selectFaction(name) {
     saveGame();
     updateUI();
 }
-
-// Перемикання вкладок
 function switchTab(tabName, btnElement) {
     document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
     const target = document.getElementById('tab-' + tabName);
@@ -98,7 +139,6 @@ function switchTab(tabName, btnElement) {
     }
 }
 
-// Розрахунок видобутку за хвилину
 function getProductionRates() {
     let energyRate = (gameState.buildings.gen * 5) + gameState.bonusProd.energy;
     let compRate = (gameState.buildings.factory * 2) + gameState.bonusProd.composite;
@@ -108,7 +148,40 @@ function getProductionRates() {
     return { energyRate, compRate };
 }
 
-// Покращення будівель
+function getCombatStats() {
+    let maxDefense = (gameState.buildings.reb * 100) + gameState.bonusProd.reb;
+    if (gameState.faction === 'Щит') {
+        maxDefense = Math.floor(maxDefense * 1.25);
+    }
+
+    const currentDefense = Math.max(0, maxDefense - (gameState.rebDamage || 0));
+
+    let attackPower = 50 + (gameState.buildings.hq * 10);
+    if (gameState.faction === 'Молот') {
+        attackPower = Math.floor(attackPower * 1.2);
+    }
+
+    return { currentDefense, maxDefense, attackPower };
+}
+
+function rechargeReb() {
+    if ((gameState.rebDamage || 0) <= 0) {
+        addLog(`[РЕБ] Станція РЕБ заряджена на 100%, відновлення не потрібне.`);
+        return;
+    }
+    if (gameState.energy < 30) {
+        addLog(`[ПОМИЛКА] Недостатньо Енергії (потрібно 30 ⚡) для зарядки РЕБ!`);
+        return;
+    }
+    gameState.energy -= 30;
+    const restored = Math.min(gameState.rebDamage, 100);
+    gameState.rebDamage -= restored;
+    addLog(`[РЕБ] Відновлено +${restored} МВт потужності захисту!`);
+    saveGame();
+    updateUI();
+    if (typeof renderActiveOperations === 'function') renderActiveOperations();
+}
+
 function upgradeBuilding(type) {
     const lvl = gameState.buildings[type];
     if (type === 'hq') {
@@ -142,7 +215,6 @@ function upgradeBuilding(type) {
     updateUI();
 }
 
-// Збірка дронів у ангарі
 function craftDrone(type, costComp, costEnergy) {
     if (gameState.composite < costComp || gameState.energy < costEnergy) {
         return alert("Не вистачає Енергії або Композиту для збірки!");
@@ -155,7 +227,6 @@ function craftDrone(type, costComp, costEnergy) {
     updateUI();
 }
 
-// Покупка товару в магазині через офіційне посилання TON (Tonkeeper / Wallet)
 function buyShopItem(itemId) {
     const item = SHOP_CATALOG.find(i => i.id === itemId);
     if (!item) return;
@@ -175,7 +246,6 @@ function buyShopItem(itemId) {
         window.open(tonLink, '_blank');
     }
 
-    // Для тесту прототипу зараховуємо товар після переходу на оплату
     if (confirm(`Ви відкрили оплату ${item.priceTon} TON для «${item.title}».\nНатисніть ОК, щоб симулювати успішну оплату в прототипі:`)) {
         if (item.rewardType === 'fiber_drones') gameState.drones.fiber += item.rewardAmount;
         if (item.rewardType === 'factory_boost') {
@@ -187,13 +257,17 @@ function buyShopItem(itemId) {
             gameState.bonusProd.composite += 35;
             gameState.drones.fiber += 1;
         }
-        addLog(`[МАГАЗИН] Придбано: ${item.title}!`);
+
+        const currentPool = parseFloat(localStorage.getItem('drone_cmd_pool') || '1450.00');
+        const newPool = currentPool + (item.priceTon * 0.7);
+        localStorage.setItem('drone_cmd_pool', newPool.toFixed(2));
+
+        addLog(`[МАГАЗИН] Придбано: ${item.title}! Пул сезону зріс на +${(item.priceTon * 0.7).toFixed(2)} TON.`);
         saveGame();
         updateUI();
     }
 }
 
-// Додавання запису в журнал боїв
 function addLog(text) {
     const logBox = document.getElementById('combat-log');
     if (!logBox) return;
@@ -201,9 +275,18 @@ function addLog(text) {
     logBox.innerHTML = `<div class="log-entry"><b>[${time}]</b> ${text}</div>` + logBox.innerHTML;
 }
 
-// Оновлення цифр на екрані
 function updateUI() {
     const rates = getProductionRates();
+    const combat = getCombatStats();
+    const poolTotal = parseFloat(localStorage.getItem('drone_cmd_pool') || '1450.00');
+
+    setText('player-login', gameState.login);
+    setText('player-level', getPlayerLevel());
+    setText('season-pool', poolTotal.toFixed(2) + ' TON');
+
+    setText('stat-defense', `${combat.currentDefense}/${combat.maxDefense}`);
+    setText('stat-attack', combat.attackPower);
+
     setText('res-energy', Math.floor(gameState.energy));
     setText('res-composite', Math.floor(gameState.composite));
     setText('rate-energy', `(+${rates.energyRate}/хв)`);
@@ -224,17 +307,16 @@ function updateUI() {
     setText('cost-factory', gameState.buildings.factory * 35);
 
     setText('lvl-reb', gameState.buildings.reb);
-    let rebTotal = (gameState.buildings.reb * 100) + gameState.bonusProd.reb;
-    if (gameState.faction === 'Щит') rebTotal = Math.floor(rebTotal * 1.25);
-    setText('power-reb', rebTotal);
+    setText('power-reb', combat.currentDefense);
+    setText('max-power-reb', combat.maxDefense);
     setText('cost-reb', gameState.buildings.reb * 50);
+    setText('cost-reb-comp', gameState.buildings.reb * 20);
 
     setText('count-scout', gameState.drones.scout);
     setText('count-fpv', gameState.drones.fpv);
     setText('count-fiber', gameState.drones.fiber);
 }
 
-// Нарахування ресурсів щосекунди
 setInterval(() => {
     const rates = getProductionRates();
     gameState.energy += rates.energyRate / 60;
@@ -242,21 +324,15 @@ setInterval(() => {
     updateUI();
 }, 1000);
 
-// Автозбереження кожні 10 секунд
 setInterval(saveGame, 10000);
 
-// Запуск при завантаженні сторінки
 document.addEventListener('DOMContentLoaded', () => {
     updateWalletButton();
     if (!gameState.faction) {
         const modal = document.getElementById('faction-modal');
         if (modal) modal.classList.remove('hidden');
     }
-    if (typeof renderShop === 'function') {
-        renderShop();
-    }
-    if (typeof renderRadar === 'function') {
-        renderRadar();
-    }
+    if (typeof renderShop === 'function') renderShop();
+    if (typeof renderRadar === 'function') renderRadar();
     updateUI();
 });
