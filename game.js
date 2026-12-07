@@ -7,21 +7,46 @@ if (tg) {
     tg.expand();
 }
 
-// Ініціалізація TON Connect з очікуванням завантаження бібліотеки
+// Ініціалізація TON Connect та ручне підключення
 let tonConnectUI = null;
+
 function initTonConnect() {
     if (window.TON_CONNECT_UI) {
         try {
-            const baseUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
             tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: baseUrl + 'tonconnect-manifest.json',
-                buttonRootId: 'ton-connect-btn'
+                manifestUrl: 'https://github.io'
+            });
+
+            // Відстежуємо підключення гаманця і змінюємо текст на кнопці
+            tonConnectUI.onStatusChange(wallet => {
+                const btn = document.getElementById('custom-ton-btn');
+                if (wallet && btn) {
+                    const addr = wallet.account.address;
+                    btn.innerText = "💎 " + addr.slice(0, 4) + "..." + addr.slice(-4);
+                    btn.style.background = "#16a34a";
+                    addLog(`[TON] Гаманець підключено: ${addr.slice(0, 6)}...`);
+                } else if (btn) {
+                    btn.innerText = "💎 Підключити TON";
+                    btn.style.background = "#0098EA";
+                }
             });
         } catch (e) {
             console.error("Помилка ініціалізації TON Connect:", e);
         }
     } else {
         setTimeout(initTonConnect, 500);
+    }
+}
+
+async function connectWalletManual() {
+    if (!tonConnectUI) {
+        alert("Модуль TON Connect завантажується, спробуйте через секунду або відкрийте гру в Telegram.");
+        return;
+    }
+    if (tonConnectUI.connected) {
+        await tonConnectUI.disconnect();
+    } else {
+        await tonConnectUI.openModal();
     }
 }
 
