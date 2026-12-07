@@ -38,7 +38,6 @@ const SHOP_CATALOG = [
     }
 ];
 
-// Функція відмальовки магазину на екрані
 function renderShop() {
     const container = document.getElementById('shop-items-container');
     if (!container) return;
