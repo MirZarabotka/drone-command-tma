@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
 </head>
@@ -43,13 +43,12 @@
             </div>
 
             <div class="buildings-grid">
-                <!-- Штаб -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏢</span>
                         <div>
                             <h3>Командний Центр</h3>
-                            <p>Рівень <b id="lvl-hq">1</b> | Слотів вильоту: <b id="slots-hq">1</b></p>
+                            <p>Рівень <b id="lvl-hq">1</b> | Сигнал БПЛА: <b id="slots-hq">1</b>x</p>
                         </div>
                     </div>
                     <button class="btn-upgrade" onclick="upgradeBuilding('hq')">
@@ -57,7 +56,6 @@
                     </button>
                 </div>
 
-                <!-- Генератор -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🔋</span>
@@ -71,7 +69,6 @@
                     </button>
                 </div>
 
-                <!-- Майстерня -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏭</span>
@@ -85,7 +82,6 @@
                     </button>
                 </div>
 
-                <!-- Станція РЕБ -->
                 <div class="card reb-card">
                     <div class="card-top">
                         <span class="icon">📡</span>
@@ -105,7 +101,7 @@
         <section id="tab-hangar" class="tab-section">
             <div class="section-header">
                 <h2>🛸 АНГАР БПЛА</h2>
-                <span>Активні рейди: <b id="active-missions">0</b>/<b id="max-missions">1</b></span>
+                <span>Готові до бою</span>
             </div>
 
             <div class="buildings-grid">
@@ -114,12 +110,12 @@
                         <span class="icon">👁️</span>
                         <div>
                             <h3>Розвідник «Око» (В наявності: <b id="count-scout">1</b>)</h3>
-                            <p>Знаходить бази та приносить +15 BO</p>
+                            <p>Знімає «туман війни» на Радарі</p>
                         </div>
                     </div>
                     <div class="btn-row">
                         <button class="btn-secondary" onclick="craftDrone('scout', 15, 10)">Зібрати (15⚙️ 10⚡)</button>
-                        <button class="btn-action" onclick="launchMission('scout')">У розвідку</button>
+                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
                     </div>
                 </div>
 
@@ -128,12 +124,12 @@
                         <span class="icon">🐝</span>
                         <div>
                             <h3>FPV «Шершень» (В наявності: <b id="count-fpv">0</b>)</h3>
-                            <p>Удар по РЕБ ворога. Приносить +40 BO та ⚙️</p>
+                            <p>Удар по розвіданих цілях (вразливий до РЕБ)</p>
                         </div>
                     </div>
                     <div class="btn-row">
                         <button class="btn-secondary" onclick="craftDrone('fpv', 25, 20)">Зібрати (25⚙️ 20⚡)</button>
-                        <button class="btn-action" onclick="launchMission('fpv')">В атаку</button>
+                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
                     </div>
                 </div>
 
@@ -142,23 +138,33 @@
                         <span class="icon">🕸️</span>
                         <div>
                             <h3>Оптоволокно «Павук» (В наявності: <b id="count-fiber">0</b>)</h3>
-                            <p>Ігнорує 100% ворожого РЕБ! (+150 BO)</p>
+                            <p>Ігнорує 100% ворожого РЕБ! (+20% BO)</p>
                         </div>
                     </div>
                     <div class="btn-row">
-                        <button class="btn-ton" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[2])">Купити в магазині</button>
-                        <button class="btn-action" onclick="launchMission('fiber')">Удар</button>
+                        <button class="btn-ton" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[3])">Купити в магазині</button>
+                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Лог бойових дій -->
             <div class="combat-log" id="combat-log">
                 <div class="log-entry">[СИСТЕМА] Тактичний планшет активовано. Очікування наказів...</div>
             </div>
         </section>
 
-        <!-- ВКЛАДКА 3: МАГАЗИН ЗАВОДІВ ТА TON (Рендериться з shop.js) -->
+        <!-- ВКЛАДКА 3: РАДАР СЕКТОРУ (Рендериться з radar.js) -->
+        <section id="tab-radar" class="tab-section">
+            <div class="section-header">
+                <h2>📡 РАДАР СЕКТОРУ</h2>
+                <span class="badge">Туман війни</span>
+            </div>
+            <div id="radar-grid-container" class="buildings-grid">
+                <!-- Квадрати карти підтягуються з radar.js -->
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: МАГАЗИН ЗАВОДІВ ТА TON (Рендериться з shop.js) -->
         <section id="tab-shop" class="tab-section">
             <div class="section-header">
                 <h2>🛒 ВІЙСЬКОВИЙ МАГАЗИН (TON)</h2>
@@ -171,11 +177,12 @@
 
     </main>
 
-    <!-- НИЖНЯ НАВІГАЦІЯ -->
+    <!-- НИЖНЯ НАВІГАЦІЯ (4 ВКЛАДКИ) -->
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('base', this)">🛡️ База</button>
         <button class="nav-btn" onclick="switchTab('hangar', this)">🛸 Ангар</button>
-        <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Заводи & TON</button>
+        <button class="nav-btn" onclick="switchTab('radar', this)">📡 Радар</button>
+        <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
 
     <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ НА СТАРТІ -->
@@ -185,20 +192,21 @@
             <p>Ваш вибір визначає тактику на весь сезон (60 днів):</p>
             <button class="faction-choice" onclick="selectFaction('Фантом')">
                 <b>👻 Корпус «Фантом»</b>
-                <small>+20% до розвідки, скритність бази</small>
+                <small>+25% до потужності розвідки та скритності</small>
             </button>
             <button class="faction-choice" onclick="selectFaction('Молот')">
                 <b>🔨 Корпус «Молот»</b>
-                <small>+20% до шкоди ударних FPV-дронів</small>
+                <small>+25% до пробиття РЕБ ударними FPV-дронами</small>
             </button>
             <button class="faction-choice" onclick="selectFaction('Щит')">
                 <b>🛡️ Корпус «Щит»</b>
-                <small>+25% до потужності РЕБ та виробництва</small>
+                <small>+25% до потужності РЕБ та +15% виробництва</small>
             </button>
         </div>
     </div>
 
-    <script src="shop.js?v=2"></script>
-    <script src="game.js?v=2"></script>
+    <script src="shop.js?v=3"></script>
+    <script src="game.js?v=3"></script>
+    <script src="radar.js?v=3"></script>
 </body>
 </html>
