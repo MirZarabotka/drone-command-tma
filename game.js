@@ -106,10 +106,46 @@ function collectResource(type) {
     updateUI();
 }
 // =========================================================================
-// ЧАСТИНА 2: ПІДТВЕРДЖЕННЯ ПОКРАЩЕННЯ БУДІВЕЛЬ, ТАЙМЕРИ ТА ПРИСКОРЕННЯ TON
+// ЧАСТИНА 2: ПЕРЕВІРКА БЛОКЧЕЙНУ TON, ПОКРАЩЕННЯ БУДІВЕЛЬ ТА ПРИСКОРЕННЯ
 // =========================================================================
 
 let pendingUpgradeType = null;
+let isPaymentProcessing = false;
+
+// Перевірка реального надходження TON на гаманець проєкту через TonAPI
+async function verifyTransactionOnChain(expectedAmountNano, minTimestampSec) {
+    const apiBase = 'https://' + 'tonapi.io' + '/v2/blockchain/accounts/';
+    const url = `${apiBase}${PROJECT_TON_WALLET}/transactions?limit=5`;
+
+    for (let attempt = 1; attempt <= 15; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        try {
+            const response = await fetch(url);
+            if (!response.ok) continue;
+            
+            const data = await response.json();
+            const txs = data.transactions || [];
+
+            for (const tx of txs) {
+                if (tx.success && tx.utime >= minTimestampSec - 15) {
+                    const inMsg = tx.in_msg;
+                    if (inMsg && inMsg.value) {
+                        const receivedNano = BigInt(inMsg.value);
+                        const expectedNano = BigInt(expectedAmountNano);
+                        
+                        if (receivedNano >= (expectedNano * 99n) / 100n) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (err) {
+            console.warn(`Спроба перевірки ${attempt} не вдалася:`, err);
+        }
+    }
+    return false;
+}
 
 function getUpgradeSpecs(type) {
     const lvl = gameState.buildings[type];
@@ -177,6 +213,8 @@ function confirmStartUpgrade() {
 }
 
 async function speedUpUpgradeWithTon(type) {
+    if (isPaymentProcessing) return;
+
     const upg = gameState.activeUpgrades[type];
     if (!upg) return;
 
@@ -190,26 +228,46 @@ async function speedUpUpgradeWithTon(type) {
         return;
     }
 
+    isPaymentProcessing = true;
     const specs = getUpgradeSpecs(type);
     const amountNano = Math.floor(specs.speedUpTon * 1e9).toString();
+    const beforeTxTime = Math.floor(Date.now() / 1000);
+
     const transaction = {
-        validUntil: Math.floor(Date.now() / 1000) + 300,
+        validUntil: beforeTxTime + 300,
         messages: [{ address: PROJECT_TON_WALLET, amount: amountNano }]
     };
 
     try {
-        await tonConnectUI.sendTransaction(transaction);
+        addLog(`[TON] Підтвердіть переказ ${specs.speedUpTon} TON у вашому гаманці...`);
+        const result = await tonConnectUI.sendTransaction(transaction);
+
+        if (!result || !result.boc) {
+            throw new Error("Не отримано підпис транзакції");
+        }
+
+        addLog(`⏳ [БЛОКЧЕЙН] Переказ відправлено! Очікування надходження монет на гаманець (до 45 с)...`);
+
+        const isConfirmed = await verifyTransactionOnChain(amountNano, beforeTxTime);
+
+        if (!isConfirmed) {
+            addLog(`❌ [ПОМИЛКА] Монети не надійшли на гаманець проєкту. Прискорення не зараховано.`);
+            return;
+        }
+
         gameState.buildings[type] = upg.targetLvl;
         delete gameState.activeUpgrades[type];
 
         const currentPool = parseFloat(localStorage.getItem('drone_cmd_pool') || '1450.00');
         localStorage.setItem('drone_cmd_pool', (currentPool + specs.speedUpTon * 0.7).toFixed(2));
 
-        addLog(`⚡ [ПРИСКОРЕННЯ TON] «${specs.name}» миттєво покращено до рівня ${upg.targetLvl}!`);
+        addLog(`✅ [ПРИСКОРЕННЯ TON] Надходження підтверджено! «${specs.name}» покращено до рівня ${upg.targetLvl}!`);
         saveGame();
         updateUI();
     } catch (e) {
         addLog(`[TON] Прискорення скасовано в гаманці.`);
+    } finally {
+        isPaymentProcessing = false;
     }
 }
 // =========================================================================
@@ -221,8 +279,9 @@ let tonConnectUI = null;
 function initTonConnect() {
     if (window.TON_CONNECT_UI && !tonConnectUI) {
         try {
+            const manifestLink = 'https://' + 'mirzarabotka.github.io' + '/drone-command-tma/tonconnect-manifest.json';
             tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: 'https://mirzarabotka.github.io/drone-command-tma/tonconnect-manifest.json'
+                manifestUrl: manifestLink
             });
 
             tonConnectUI.onStatusChange(wallet => {
@@ -373,6 +432,8 @@ function craftDrone(type, costComp, costEnergy) {
 }
 
 async function buyShopItem(itemId) {
+    if (isPaymentProcessing) return;
+
     const item = SHOP_CATALOG.find(i => i.id === itemId);
     if (!item) return;
 
@@ -386,14 +447,31 @@ async function buyShopItem(itemId) {
         return;
     }
 
+    isPaymentProcessing = true;
     const amountNano = Math.floor(item.priceTon * 1e9).toString();
+    const beforeTxTime = Math.floor(Date.now() / 1000);
+
     const transaction = {
-        validUntil: Math.floor(Date.now() / 1000) + 300,
+        validUntil: beforeTxTime + 300,
         messages: [{ address: PROJECT_TON_WALLET, amount: amountNano }]
     };
 
     try {
-        await tonConnectUI.sendTransaction(transaction);
+        addLog(`[МАГАЗИН] Підтвердіть оплату ${item.priceTon} TON у вашому гаманці...`);
+        const result = await tonConnectUI.sendTransaction(transaction);
+
+        if (!result || !result.boc) {
+            throw new Error("Не отримано підпис транзакції");
+        }
+
+        addLog(`⏳ [БЛОКЧЕЙН] Переказ відправлено! Перевіряємо надходження монет на гаманець (до 45 с)...`);
+
+        const isConfirmed = await verifyTransactionOnChain(amountNano, beforeTxTime);
+
+        if (!isConfirmed) {
+            addLog(`❌ [МАГАЗИН] Монети не надійшли на гаманець проєкту. Товар не видано.`);
+            return;
+        }
 
         if (item.rewardType === 'fiber_drones') gameState.drones.fiber += item.rewardAmount;
         if (item.rewardType === 'factory_boost') {
@@ -409,11 +487,13 @@ async function buyShopItem(itemId) {
         const currentPool = parseFloat(localStorage.getItem('drone_cmd_pool') || '1450.00');
         localStorage.setItem('drone_cmd_pool', (currentPool + item.priceTon * 0.7).toFixed(2));
 
-        addLog(`[МАГАЗИН] Оплата підтверджена! Придбано: ${item.title}!`);
+        addLog(`✅ [МАГАЗИН] Монети отримано! Придбано: ${item.title}! (+${(item.priceTon * 0.7).toFixed(2)} TON у пул)`);
         saveGame();
         updateUI();
     } catch (e) {
-        addLog(`[МАГАЗИН] Оплату скасовано в гаманці.`);
+        addLog(`❌ [МАГАЗИН] Оплату скасовано в гаманці.`);
+    } finally {
+        isPaymentProcessing = false;
     }
 }
 // =========================================================================
