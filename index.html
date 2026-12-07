@@ -213,25 +213,50 @@
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
 
-    <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ -->
+    <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ (ДЕТАЛЬНІ СКІЛИ ТА БОНУСИ) -->
     <div id="faction-modal" class="modal hidden">
-        <div class="modal-content">
-            <h2>ОБЕРІТЬ КОРПУС</h2>
-            <p>Ваш вибір визначає тактику на весь сезон (60 днів):</p>
-            <button class="faction-choice" onclick="selectFaction('Фантом')">
-                <b>👻 Корпус «Фантом»</b>
-                <small>+25% до потужності розвідки та скритності</small>
+        <div class="modal-content" style="max-width: 400px; max-height: 90vh; overflow-y: auto; text-align: left;">
+            <h2 style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
+            <p style="text-align: center; margin-bottom: 12px;">Ваш вибір визначає унікальні скіли та тактику на весь сезон (60 днів):</p>
+            
+            <button class="faction-choice" onclick="selectFaction('Фантом')" style="padding: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
+                    <b style="font-size: 15px;">👻 КОРПУС «ФАНТОМ»</b>
+                    <span class="badge" style="color:#7cc4fa;">Розвідка / Стелс</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <b>Скіл «Глибокий радар»:</b> +30% до потужності сигналу розвідки.<br>
+                    • <b>Скіл «Маскування»:</b> ворогам важче виявити вашу базу.<br>
+                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+2 розвідники «Око»</span> в ангар.
+                </small>
             </button>
-            <button class="faction-choice" onclick="selectFaction('Молот')">
-                <b>🔨 Корпус «Молот»</b>
-                <small>+25% до пробиття РЕБ ударними FPV-дронами</small>
+
+            <button class="faction-choice" onclick="selectFaction('Молот')" style="padding: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
+                    <b style="font-size: 15px; color:#f87171;">🔨 КОРПУС «МОЛОТ»</b>
+                    <span class="badge" style="color:#f87171;">Штурм / Атака</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <b>Скіл «Пробивний заряд»:</b> +20% до урону дронів та +25% пробиття РЕБ.<br>
+                    • <b>Скіл «Трофейник»:</b> +20% більше здобичі ⚙️ та BO за перемоги.<br>
+                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+1 ударний FPV «Шершень»</span>.
+                </small>
             </button>
-            <button class="faction-choice" onclick="selectFaction('Щит')">
-                <b>🛡️ Корпус «Щит»</b>
-                <small>+25% до потужності РЕБ та +15% виробництва</small>
+
+            <button class="faction-choice" onclick="selectFaction('Щит')" style="padding: 12px; margin-bottom: 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
+                    <b style="font-size: 15px; color:#c084fc;">🛡️ КОРПУС «ЩИТ»</b>
+                    <span class="badge" style="color:#c084fc;">Оборона / Економіка</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <b>Скіл «Енергокупол»:</b> +25% до захисту РЕБ та дешевша зарядка.<br>
+                    • <b>Скіл «Промисловість»:</b> +20% до видобутку Енергії ⚡ та Композиту ⚙️.<br>
+                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+100 Композиту ⚙️</span> на старті.
+                </small>
             </button>
         </div>
     </div>
+
 
     <!-- МОДАЛЬНЕ ВІКНО ЗМІНИ ЛОГІНА -->
     <div id="login-modal" class="modal hidden">
