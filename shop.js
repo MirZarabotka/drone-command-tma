@@ -2,6 +2,7 @@
 const SHOP_CATALOG = [
     {
         id: "fiber_pack_3",
+        image: "image/fiber.png",
         icon: "🕸️",
         title: "Набір котушок Оптоволокна (3 шт.)",
         description: "Дає 3 дрони «Павук», які ігнорують 100% РЕБ ворога.",
@@ -42,18 +43,24 @@ function renderShop() {
     const container = document.getElementById('shop-items-container');
     if (!container) return;
 
-    container.innerHTML = SHOP_CATALOG.map(item => `
-        <div class="card fiber-card">
-            <div class="card-top">
-                <span class="icon">${item.icon}</span>
-                <div>
-                    <h3>${item.title}</h3>
-                    <p>${item.description}</p>
+    container.innerHTML = SHOP_CATALOG.map(item => {
+        const visual = item.image 
+            ? `<img src="${item.image}" alt="${item.title}" class="asset-img">`
+            : `<span class="icon">${item.icon}</span>`;
+
+        return `
+            <div class="card fiber-card">
+                <div class="card-top">
+                    ${visual}
+                    <div>
+                        <h3>${item.title}</h3>
+                        <p>${item.description}</p>
+                    </div>
                 </div>
+                <button class="btn-ton" onclick="buyShopItem('${item.id}')">
+                    Купити за ${item.priceTon} TON
+                </button>
             </div>
-            <button class="btn-ton" onclick="buyShopItem('${item.id}')">
-                Купити за ${item.priceTon} TON
-            </button>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
