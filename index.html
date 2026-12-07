@@ -80,6 +80,34 @@
                 <span class="badge" id="faction-badge" style="cursor: pointer;" onclick="document.getElementById('faction-modal').classList.remove('hidden')">Корпус: Не обрано ▾</span>
             </div>
 
+            <!-- ІНТЕРАКТИВНА 3D-СЦЕНА ВІЙСЬКОВОЇ БАЗИ (ПІДІГНАНА ПІД ТВОЮ КАРТИНКУ) -->
+            <div class="base-3d-viewport" style="height: 340px;">
+                <img src="image/base_bg.png" onerror="this.style.display='none'" alt="3D Base" class="base-3d-bg">
+                <div class="radar-sweep"></div>
+
+                <!-- 1. Штаб (висока вежа зі шпилем) -->
+                <button class="map-pin" style="top: 32%; left: 34%;" onclick="upgradeBuilding('hq')">
+                    <span class="pin-pulse"></span>
+                    🏢 Штаб <b id="pin-lvl-hq">1</b>
+                </button>
+
+                <!-- 2. ТЕС + Кнопка збору Енергії (біля зеленого реактора) -->
+                <button id="bubble-collect-energy" class="collect-bubble" style="top: 52%; left: 34%;" onclick="collectResource('energy')">
+                    ⚡ <span id="stored-energy-pin">0</span>/<span id="cap-energy-pin">1200</span>
+                </button>
+
+                <!-- 3. Цех + Кнопка збору Композиту (над столами майстерні) -->
+                <button id="bubble-collect-comp" class="collect-bubble comp" style="top: 33%; left: 62%;" onclick="collectResource('composite')">
+                    ⚙️ <span id="stored-comp-pin">0</span>/<span id="cap-comp-pin">480</span>
+                </button>
+
+                <!-- 4. Купол РЕБ (справа) -->
+                <button class="map-pin reb" style="top: 55%; left: 82%;" onclick="upgradeBuilding('reb')">
+                    <span class="pin-pulse"></span>
+                    📡 РЕБ <b id="pin-lvl-reb">1</b>
+                </button>
+            </div>
+
             <div class="buildings-grid">
                 <div class="card">
                     <div class="card-top">
@@ -93,30 +121,37 @@
                         Покращити (<span id="cost-hq">40</span> ⚙️)
                     </button>
                 </div>
+
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🔋</span>
                         <div>
-                            <h3>Мікро-ТЕС (Генератор)</h3>
-                            <p>Рівень <b id="lvl-gen">1</b> | Видобуток: +<span id="prod-gen">5</span> ⚡/хв</p>
+                            <h3>Мікро-ТЕС (Рівень <b id="lvl-gen">1</b>)</h3>
+                            <p>Видобуток: +<span id="prod-gen">5</span> ⚡/хв | Склад (4 год): <b id="stored-energy-card">0</b>/<b id="cap-energy-card">1200</b></p>
                         </div>
                     </div>
-                    <button class="btn-upgrade" onclick="upgradeBuilding('gen')">
-                        Покращити (<span id="cost-gen">30</span> ⚙️)
-                    </button>
+                    <div class="btn-row">
+                        <button class="btn-action" onclick="collectResource('energy')">⚡ Зібрати</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('gen')">
+                            Покращити (<span id="cost-gen">30</span> ⚙️)
+                        </button>
+                    </div>
                 </div>
 
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏭</span>
                         <div>
-                            <h3>Майстерня Композитів</h3>
-                            <p>Рівень <b id="lvl-factory">1</b> | Видобуток: +<span id="prod-factory">2</span> ⚙️/хв</p>
+                            <h3>Майстерня Композитів (Рівень <b id="lvl-factory">1</b>)</h3>
+                            <p>Видобуток: +<span id="prod-factory">2</span> ⚙️/хв | Склад (4 год): <b id="stored-comp-card">0</b>/<b id="cap-comp-card">480</b></p>
                         </div>
                     </div>
-                    <button class="btn-upgrade" onclick="upgradeBuilding('factory')">
-                        Покращити (<span id="cost-factory">35</span> ⚡)
-                    </button>
+                    <div class="btn-row">
+                        <button class="btn-action" onclick="collectResource('composite')">⚙️ Зібрати</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('factory')">
+                            Покращити (<span id="cost-factory">35</span> ⚡)
+                        </button>
+                    </div>
                 </div>
 
                 <div class="card reb-card">
