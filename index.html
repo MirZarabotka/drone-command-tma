@@ -5,14 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://telegram.org"></script>
 </head>
 <body>
 
-    <!-- ВЕРХНЯ ПАНЕЛЬ (РЕСУРСИ ТА ГАМАНЕЦЬ) -->
-    <header class="top-bar">
-        <div class="resources">
+    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН ГРАВЦЯ + КНОПКА ЗМІНИ + ГАМАНЕЦЬ TON -->
+    <header class="top-header">
+        <div class="user-profile-row">
+            <div class="login-box">
+                👤 <b id="player-login">user_0000001</b>
+                <button class="btn-edit-login" onclick="changePlayerLogin()" title="Змінити позивний">✏️</button>
+            </div>
+            <div id="ton-connect-btn">
+                <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
+                    💎 Підключити TON
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. ДРУГИЙ РЯДОК: СИЛА ЗАХИСТУ ТА СИЛА АТАКИ -->
+        <div class="combat-stats-row">
+            <div class="stat-pill defense">
+                🛡️ Захист (РЕБ): <b id="stat-defense">125</b> МВт
+            </div>
+            <div class="stat-pill attack">
+                ⚔️ Атака (БПЛА): <b id="stat-attack">60</b> ур.
+            </div>
+        </div>
+
+        <!-- 3. ТРЕТІЙ РЯДОК: РЕСУРСИ -->
+        <div class="resources-row">
             <div class="res-item" title="Енергія">
                 ⚡ <span id="res-energy">100</span> <small id="rate-energy">(+5/хв)</small>
             </div>
@@ -22,11 +45,6 @@
             <div class="res-item war-points" title="Бойові Очки">
                 🎖️ <span id="res-bo">0</span> BO
             </div>
-        </div>
-        <div id="ton-connect-btn">
-            <button id="custom-ton-btn" onclick="connectWalletManual()" style="background: #0098EA; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold;">
-                💎 Підключити TON
-            </button>
         </div>
     </header>
 
@@ -76,7 +94,6 @@
                         Покращити (<span id="cost-gen">30</span> ⚙️)
                     </button>
                 </div>
-
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏭</span>
@@ -175,7 +192,7 @@
             <div id="shop-items-container" class="buildings-grid"></div>
         </section>
 
-        <!-- ЖУРНАЛ БОЙОВИХ ДІЙ (ЗАВЖДИ ЗНИЗУ) -->
+        <!-- ЖУРНАЛ БОЙОВИХ ДІЙ -->
         <div class="combat-log" id="combat-log">
             <div class="log-entry">[СИСТЕМА] Тактичний планшет активовано. Очікування наказів...</div>
         </div>
@@ -210,8 +227,8 @@
         </div>
     </div>
 
-    <script src="shop.js?v=8"></script>
-    <script src="game.js?v=8"></script>
-    <script src="radar.js?v=8"></script>
+    <script src="shop.js?v=9"></script>
+    <script src="game.js?v=9"></script>
+    <script src="radar.js?v=9"></script>
 </body>
 </html>
