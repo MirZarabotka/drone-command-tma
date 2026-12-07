@@ -226,8 +226,8 @@ body {
 /* Прожектор / промінь радара виходить точно з кінчика шпиля вежі (top: 12%, left: 37%) */
 .tower-spotlight {
     position: absolute;
-    top: 12%;
-    left: 37%;
+    top: 8.5%;
+    left: 32.3%;
     width: 420px;
     height: 420px;
     margin-left: -210px;
@@ -242,8 +242,8 @@ body {
 /* Світлова точка на самому кінчику шпиля */
 .tower-beacon {
     position: absolute;
-    top: 12%;
-    left: 37%;
+    top: 8.5%;
+    left: 32.3%;
     width: 8px;
     height: 8px;
     margin-left: -4px;
