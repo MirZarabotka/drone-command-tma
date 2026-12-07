@@ -44,17 +44,25 @@ let gameState = JSON.parse(localStorage.getItem('drone_cmd_save')) || {
         scout: 1,
         fpv: 0,
         fiber: 0
-    }
+    },
+    scannedSectors: []
 };
 
 function saveGame() {
     localStorage.setItem('drone_cmd_save', JSON.stringify(gameState));
 }
 
+// Допоміжна функція безпечного оновлення тексту на екрані
+function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.innerText = text;
+}
+
 // Вибір корпусу
 function selectFaction(name) {
     gameState.faction = name;
-    document.getElementById('faction-modal').classList.add('hidden');
+    const modal = document.getElementById('faction-modal');
+    if (modal) modal.classList.add('hidden');
     addLog(`[ШТАБ] Ви приєдналися до корпусу «${name}».`);
     saveGame();
     updateUI();
@@ -129,37 +137,6 @@ function craftDrone(type, costComp, costEnergy) {
     updateUI();
 }
 
-// Запуск дрона на завдання
-function launchMission(type) {
-    if (gameState.drones[type] <= 0) {
-        return alert("У вас немає вільних дронів цього типу!");
-    }
-    gameState.drones[type]--;
-    updateUI();
-    addLog(`[ВИЛІТ] Дрон ${type.toUpperCase()} вилетів у сектор... (5 сек)`);
-
-    setTimeout(() => {
-        if (type === 'scout') {
-            const earnedBo = gameState.faction === 'Фантом' ? 20 : 15;
-            gameState.bo += earnedBo;
-            gameState.drones.scout++;
-            addLog(`[УСПІХ] Розвідник повернувся! Знайдено склад ворога: +${earnedBo} BO.`);
-        } else if (type === 'fpv') {
-            const earnedBo = gameState.faction === 'Молот' ? 50 : 40;
-            const lootComp = 25;
-            gameState.bo += earnedBo;
-            gameState.composite += lootComp;
-            addLog(`[УДАР] FPV-камікадзе вразив ціль! +${earnedBo} BO та +${lootComp} ⚙️.`);
-        } else if (type === 'fiber') {
-            gameState.bo += 150;
-            gameState.composite += 60;
-            addLog(`[КРИТИЧНИЙ УДАР] Оптоволокно пробило РЕБ ворога! +150 BO та +60 ⚙️.`);
-        }
-        saveGame();
-        updateUI();
-    }, 5000);
-}
-
 // Покупка товару в магазині за TON
 async function buyShopItem(itemId) {
     const item = SHOP_CATALOG.find(i => i.id === itemId);
@@ -212,35 +189,34 @@ function addLog(text) {
 // Оновлення цифр на екрані
 function updateUI() {
     const rates = getProductionRates();
-    document.getElementById('res-energy').innerText = Math.floor(gameState.energy);
-    document.getElementById('res-composite').innerText = Math.floor(gameState.composite);
-    document.getElementById('rate-energy').innerText = `(+${rates.energyRate}/хв)`;
-    document.getElementById('rate-composite').innerText = `(+${rates.compRate}/хв)`;
-    document.getElementById('res-bo').innerText = gameState.bo;
+    setText('res-energy', Math.floor(gameState.energy));
+    setText('res-composite', Math.floor(gameState.composite));
+    setText('rate-energy', `(+${rates.energyRate}/хв)`);
+    setText('rate-composite', `(+${rates.compRate}/хв)`);
+    setText('res-bo', gameState.bo);
 
-    document.getElementById('faction-badge').innerText = `Корпус: ${gameState.faction || 'Не обрано'} ▾`;
-    document.getElementById('lvl-hq').innerText = gameState.buildings.hq;
-    document.getElementById('slots-hq').innerText = gameState.buildings.hq;
-    document.getElementById('max-missions').innerText = gameState.buildings.hq;
-    document.getElementById('cost-hq').innerText = gameState.buildings.hq * 40;
+    setText('faction-badge', `Корпус: ${gameState.faction || 'Не обрано'} ▾`);
+    setText('lvl-hq', gameState.buildings.hq);
+    setText('slots-hq', gameState.buildings.hq);
+    setText('cost-hq', gameState.buildings.hq * 40);
 
-    document.getElementById('lvl-gen').innerText = gameState.buildings.gen;
-    document.getElementById('prod-gen').innerText = rates.energyRate;
-    document.getElementById('cost-gen').innerText = gameState.buildings.gen * 30;
+    setText('lvl-gen', gameState.buildings.gen);
+    setText('prod-gen', rates.energyRate);
+    setText('cost-gen', gameState.buildings.gen * 30);
 
-    document.getElementById('lvl-factory').innerText = gameState.buildings.factory;
-    document.getElementById('prod-factory').innerText = rates.compRate;
-    document.getElementById('cost-factory').innerText = gameState.buildings.factory * 35;
+    setText('lvl-factory', gameState.buildings.factory);
+    setText('prod-factory', rates.compRate);
+    setText('cost-factory', gameState.buildings.factory * 35);
 
-    document.getElementById('lvl-reb').innerText = gameState.buildings.reb;
+    setText('lvl-reb', gameState.buildings.reb);
     let rebTotal = (gameState.buildings.reb * 100) + gameState.bonusProd.reb;
     if (gameState.faction === 'Щит') rebTotal = Math.floor(rebTotal * 1.25);
-    document.getElementById('power-reb').innerText = rebTotal;
-    document.getElementById('cost-reb').innerText = gameState.buildings.reb * 50;
+    setText('power-reb', rebTotal);
+    setText('cost-reb', gameState.buildings.reb * 50);
 
-    document.getElementById('count-scout').innerText = gameState.drones.scout;
-    document.getElementById('count-fpv').innerText = gameState.drones.fpv;
-    document.getElementById('count-fiber').innerText = gameState.drones.fiber;
+    setText('count-scout', gameState.drones.scout);
+    setText('count-fpv', gameState.drones.fpv);
+    setText('count-fiber', gameState.drones.fiber);
 }
 
 // Нарахування ресурсів щосекунди
@@ -258,7 +234,8 @@ setInterval(saveGame, 10000);
 document.addEventListener('DOMContentLoaded', () => {
     initTonConnect();
     if (!gameState.faction) {
-        document.getElementById('faction-modal').classList.remove('hidden');
+        const modal = document.getElementById('faction-modal');
+        if (modal) modal.classList.remove('hidden');
     }
     if (typeof renderShop === 'function') {
         renderShop();
@@ -268,4 +245,3 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateUI();
 });
-
