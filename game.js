@@ -1,22 +1,29 @@
 // ВСТАВТЕ СЮДИ АДРЕСУ ВАШОГО TON-ГАМАНЦЯ ДЛЯ ПРИЙОМУ ПЛАТЕЖІВ
 const PROJECT_TON_WALLET = "EQC_ВАШ_ГАМАНЕЦЬ_TON_ТУТ";
 
-// Ініціалізація Telegram WebApp
-const tg = window.Telegram.WebApp;
-tg.expand();
-
-// Ініціалізація TON Connect
-let tonConnectUI;
-try {
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: window.location.origin + window.location.pathname.replace('index.html', '') + 'tonconnect-manifest.json',
-        buttonRootId: 'ton-connect-btn'
-    });
-} catch (e) {
-    console.warn("TON Connect очікує налаштування маніфесту:", e);
+// Безпечна ініціалізація Telegram WebApp
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) {
+    tg.expand();
 }
 
-// Стан гравця (зберігається в пам'яті браузера)
+// Ініціалізація TON Connect
+let tonConnectUI = null;
+function initTonConnect() {
+    if (window.TON_CONNECT_UI) {
+        try {
+            const baseUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
+            tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: baseUrl + 'tonconnect-manifest.json',
+                buttonRootId: 'ton-connect-btn'
+            });
+        } catch (e) {
+            console.error("Помилка ініціалізації TON Connect:", e);
+        }
+    }
+}
+
+// Стан гравця
 let gameState = JSON.parse(localStorage.getItem('drone_cmd_save')) || {
     faction: null,
     energy: 100,
@@ -44,7 +51,7 @@ function saveGame() {
     localStorage.setItem('drone_cmd_save', JSON.stringify(gameState));
 }
 
-// Вибір корпусу на старті
+// Вибір корпусу
 function selectFaction(name) {
     gameState.faction = name;
     document.getElementById('faction-modal').classList.add('hidden');
@@ -53,10 +60,11 @@ function selectFaction(name) {
     updateUI();
 }
 
-// Перемикання вкладок (База / Ангар / Магазин)
+// Перемикання вкладок
 function switchTab(tabName, btnElement) {
     document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
-    document.getElementById('tab-' + tabName).classList.add('active');
+    const target = document.getElementById('tab-' + tabName);
+    if (target) target.classList.add('active');
 
     if (btnElement) {
         document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
@@ -128,14 +136,13 @@ function launchMission(type) {
     }
     gameState.drones[type]--;
     updateUI();
-    addLog(`[ВИЛІТ] Дрон ${type.toUpperCase()} вилетів у сектор... (очікування 5 сек)`);
+    addLog(`[ВИЛІТ] Дрон ${type.toUpperCase()} вилетів у сектор... (5 сек)`);
 
-    // Симуляція 5-секундного рейду для тесту
     setTimeout(() => {
         if (type === 'scout') {
             const earnedBo = gameState.faction === 'Фантом' ? 20 : 15;
             gameState.bo += earnedBo;
-            gameState.drones.scout++; // Розвідник повертається на базу
+            gameState.drones.scout++;
             addLog(`[УСПІХ] Розвідник повернувся! Знайдено склад ворога: +${earnedBo} BO.`);
         } else if (type === 'fpv') {
             const earnedBo = gameState.faction === 'Молот' ? 50 : 40;
@@ -176,7 +183,6 @@ async function buyShopItem(itemId) {
 
     try {
         await tonConnectUI.sendTransaction(transaction);
-        // Видача товару після підтвердження в гаманці
         if (item.rewardType === 'fiber_drones') gameState.drones.fiber += item.rewardAmount;
         if (item.rewardType === 'factory_boost') {
             gameState.bonusProd.composite += 10;
@@ -198,6 +204,7 @@ async function buyShopItem(itemId) {
 // Додавання запису в журнал боїв
 function addLog(text) {
     const logBox = document.getElementById('combat-log');
+    if (!logBox) return;
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     logBox.innerHTML = `<div class="log-entry"><b>[${time}]</b> ${text}</div>` + logBox.innerHTML;
 }
@@ -211,7 +218,7 @@ function updateUI() {
     document.getElementById('rate-composite').innerText = `(+${rates.compRate}/хв)`;
     document.getElementById('res-bo').innerText = gameState.bo;
 
-    document.getElementById('faction-badge').innerText = `Корпус: ${gameState.faction || 'Не обрано'}`;
+    document.getElementById('faction-badge').innerText = `Корпус: ${gameState.faction || 'Не обрано'} ▾`;
     document.getElementById('lvl-hq').innerText = gameState.buildings.hq;
     document.getElementById('slots-hq').innerText = gameState.buildings.hq;
     document.getElementById('max-missions').innerText = gameState.buildings.hq;
@@ -248,10 +255,13 @@ setInterval(() => {
 setInterval(saveGame, 10000);
 
 // Запуск при завантаженні сторінки
-window.onload = () => {
+document.addEventListener('DOMContentLoaded', () => {
+    initTonConnect();
     if (!gameState.faction) {
         document.getElementById('faction-modal').classList.remove('hidden');
     }
-    renderShop();
+    if (typeof renderShop === 'function') {
+        renderShop();
+    }
     updateUI();
-};
+});
