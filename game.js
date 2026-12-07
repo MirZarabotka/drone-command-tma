@@ -263,5 +263,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof renderShop === 'function') {
         renderShop();
     }
+    if (typeof renderRadar === 'function') {
+        renderRadar();
+    }
     updateUI();
 });
+
