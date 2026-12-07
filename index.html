@@ -3,25 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DRONE COMMAND: Sector Zero</title>
+    <title>Drone Fighters</title>
     <link rel="icon" href="image/scout.png">
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=13">
     <script src="https://telegram.org"></script>
 </head>
 <body>
 
-    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН + РІВЕНЬ + КНОПКА РЕДАГУВАННЯ + ГАМАНЕЦЬ TON -->
+    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН + РІВЕНЬ + ПЕРЕМИКАЧ 9 МОВ + ГАМАНЕЦЬ TON -->
     <header class="top-header">
         <div class="user-profile-row">
             <div class="login-box" onclick="openLoginModal()" style="cursor: pointer;">
                 <span>👤</span>
                 <b id="player-login">user_0000001</b>
                 <span class="lvl-badge">LVL <b id="player-level">2</b></span>
-                <span style="font-size: 12px; margin-left: 2px;">✏️</span>
+                <span style="font-size: 11px;">✏️</span>
             </div>
-            <div id="ton-connect-btn">
+            <div style="display: flex; gap: 5px; align-items: center;">
+                <select id="header-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer;">
+                    <option value="uk">🇺🇦 UA</option>
+                    <option value="ru">🇷🇺 RU</option>
+                    <option value="en">🇬🇧 EN</option>
+                    <option value="ar">🇸🇦 AR</option>
+                    <option value="tr">🇹🇷 TR</option>
+                    <option value="fr">🇫🇷 FR</option>
+                    <option value="es">🇪🇸 ES</option>
+                    <option value="it">🇮🇹 IT</option>
+                    <option value="pt">🇧🇷 PT</option>
+                </select>
                 <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
-                    💎 Підключити TON
+                    💎 TON
                 </button>
             </div>
         </div>
@@ -51,7 +62,7 @@
     </header>
 
     <!-- КЛІКАБЕЛЬНА ПАНЕЛЬ СЕЗОНУ (ВІДКРИВАЄ pool.html) -->
-    <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;" title="Натисніть, щоб відкрити правила пулу">
+    <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;">
         <span>🏆 ПУЛ СЕЗОНУ: <b id="season-pool">1 450.00 TON</b> ℹ️</span>
         <span>⏳ Фінал: <b>58д 14г</b> ➔</span>
     </div>
@@ -82,7 +93,6 @@
                         Покращити (<span id="cost-hq">40</span> ⚙️)
                     </button>
                 </div>
-
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🔋</span>
@@ -95,6 +105,7 @@
                         Покращити (<span id="cost-gen">30</span> ⚙️)
                     </button>
                 </div>
+
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏭</span>
@@ -179,7 +190,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ВКЛАДКА 3: РАДАР СЕКТОРУ -->
         <section id="tab-radar" class="tab-section">
             <div class="section-header">
@@ -213,52 +223,83 @@
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
 
-    <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ (ДЕТАЛЬНІ СКІЛИ ТА БОНУСИ) -->
+    <!-- ЕТАП 1: ВІКНО ВИБОРУ З 9 МОВ ТА ПРИВІТАННЯ В ГРІ -->
+    <div id="welcome-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 390px;">
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 11px; color: #8b949e; display: block; margin-bottom: 5px;">🌐 Language / Мова:</label>
+                <select id="welcome-lang-select" onchange="setLanguage(this.value)" style="width: 100%; padding: 9px; background: #0a0e12; color: #00ff88; border: 1px solid #00ff88; border-radius: 6px; font-size: 14px; font-weight: bold;">
+                    <option value="uk">🇺🇦 Українська</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ar">🇸🇦 العربية (Arabic)</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pt">🇧🇷 Português (Brasil)</option>
+                </select>
+            </div>
+            <h2 id="txt-welcome-title" style="font-size: 17px; margin-bottom: 4px;">ЛАСКАВО ПРОСИМО В DRONE FIGHTERS</h2>
+            <p id="txt-welcome-sub" style="color: #7cc4fa; font-weight: bold; margin-bottom: 10px;">Тактична онлайн-стратегія на блокчейні TON</p>
+            <div style="background: #0a0e12; border: 1px solid #1f2d3d; border-radius: 8px; padding: 12px; margin-bottom: 16px; text-align: left;">
+                <p id="txt-welcome-desc" style="color: #e6edf3; font-size: 12px; line-height: 1.5; margin: 0;">
+                    Розвивайте підземний штаб, збирайте ударні та розвідувальні БПЛА, пробивайте ворожий РЕБ та заробляйте Бойові Очки (BO). Наприкінці 60-денного сезону весь призовий пул TON розподіляється між гравцями за кількістю набраних очок!
+                </p>
+            </div>
+            <button id="btn-start-briefing" class="btn-action" style="width: 100%; padding: 12px; font-size: 14px;" onclick="proceedToCorpsSelection()">
+                Обрати свій корпус ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- ЕТАП 2: МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ (КОЛЬОРОВІ КАРТКИ ТА 2 СКІЛИ) -->
     <div id="faction-modal" class="modal hidden">
-        <div class="modal-content" style="max-width: 400px; max-height: 90vh; overflow-y: auto; text-align: left;">
-            <h2 style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
-            <p style="text-align: center; margin-bottom: 12px;">Ваш вибір визначає унікальні скіли та тактику на весь сезон (60 днів):</p>
+        <div class="modal-content" style="max-width: 400px; max-height: 92vh; overflow-y: auto; text-align: left;">
+            <h2 id="txt-corps-title" style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
+            <p id="txt-corps-sub" style="text-align: center; margin-bottom: 12px;">Кожен корпус має 2 унікальні здібності та стартовий набір:</p>
             
-            <button class="faction-choice" onclick="selectFaction('Фантом')" style="padding: 12px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
-                    <b style="font-size: 15px;">👻 КОРПУС «ФАНТОМ»</b>
-                    <span class="badge" style="color:#7cc4fa;">Розвідка / Стелс</span>
+            <!-- КОРПУС ФАНТОМ (СИНІЙ) -->
+            <button class="corps-card phantom" onclick="selectFaction('Фантом')">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-phantom-name" style="font-size: 15px; color:#38bdf8;">👻 КОРПУС «ФАНТОМ»</b>
+                    <span id="txt-phantom-tag" class="badge" style="color:#38bdf8; border-color:#0098EA;">Розвідка / Стелс</span>
                 </div>
                 <small style="color:#e6edf3; line-height:1.4;">
-                    • <b>Скіл «Глибокий радар»:</b> +30% до потужності сигналу розвідки.<br>
-                    • <b>Скіл «Маскування»:</b> ворогам важче виявити вашу базу.<br>
-                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+2 розвідники «Око»</span> в ангар.
+                    • <span id="txt-phantom-s1">Скіл «Глибокий радар»: +30% до потужності сигналу розвідників.</span><br>
+                    • <span id="txt-phantom-s2">Скіл «Форсаж двигунів»: розвідка квадратів на 25% швидша.</span><br>
+                    • <b id="txt-phantom-bonus" style="color:#00ff88;">Бонус на старті: +2 розвідники «Око» в ангар.</b>
                 </small>
             </button>
 
-            <button class="faction-choice" onclick="selectFaction('Молот')" style="padding: 12px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
-                    <b style="font-size: 15px; color:#f87171;">🔨 КОРПУС «МОЛОТ»</b>
-                    <span class="badge" style="color:#f87171;">Штурм / Атака</span>
+            <!-- КОРПУС МОЛОТ (ЧЕРВОНИЙ) -->
+            <button class="corps-card hammer" onclick="selectFaction('Молот')">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-hammer-name" style="font-size: 15px; color:#f87171;">🔨 КОРПУС «МОЛОТ»</b>
+                    <span id="txt-hammer-tag" class="badge" style="color:#f87171; border-color:#ef4444;">Штурм / Атака</span>
                 </div>
                 <small style="color:#e6edf3; line-height:1.4;">
-                    • <b>Скіл «Пробивний заряд»:</b> +20% до урону дронів та +25% пробиття РЕБ.<br>
-                    • <b>Скіл «Трофейник»:</b> +20% більше здобичі ⚙️ та BO за перемоги.<br>
-                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+1 ударний FPV «Шершень»</span>.
+                    • <span id="txt-hammer-s1">Скіл «Пробивний заряд»: +25% до урону дронів та пробиття РЕБ.</span><br>
+                    • <span id="txt-hammer-s2">Скіл «Трофейник»: +25% більше награбованого Композиту ⚙️.</span><br>
+                    • <b id="txt-hammer-bonus" style="color:#00ff88;">Бонус на старті: +1 ударний FPV «Шершень».</b>
                 </small>
             </button>
 
-            <button class="faction-choice" onclick="selectFaction('Щит')" style="padding: 12px; margin-bottom: 0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;">
-                    <b style="font-size: 15px; color:#c084fc;">🛡️ КОРПУС «ЩИТ»</b>
-                    <span class="badge" style="color:#c084fc;">Оборона / Економіка</span>
+            <!-- КОРПУС ЩИТ (ФІОЛЕТОВИЙ) -->
+            <button class="corps-card shield" onclick="selectFaction('Щит')" style="margin-bottom: 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-shield-name" style="font-size: 15px; color:#c084fc;">🛡️ КОРПУС «ЩИТ»</b>
+                    <span id="txt-shield-tag" class="badge" style="color:#c084fc; border-color:#a855f7;">Оборона / Економіка</span>
                 </div>
                 <small style="color:#e6edf3; line-height:1.4;">
-                    • <b>Скіл «Енергокупол»:</b> +25% до захисту РЕБ та дешевша зарядка.<br>
-                    • <b>Скіл «Промисловість»:</b> +20% до видобутку Енергії ⚡ та Композиту ⚙️.<br>
-                    • <b>Стартовий бонус:</b> <span style="color:#00ff88;">+100 Композиту ⚙️</span> на старті.
+                    • <span id="txt-shield-s1">Скіл «Енергокупол»: +25% до потужності захисту РЕБ бази.</span><br>
+                    • <span id="txt-shield-s2">Скіл «Промисловість»: +20% до видобутку Енергії ⚡ та Композиту ⚙️.</span><br>
+                    • <b id="txt-shield-bonus" style="color:#00ff88;">Бонус на старті: +100 Композиту ⚙️ на розбудову бази.</b>
                 </small>
             </button>
         </div>
     </div>
 
-
-    <!-- МОДАЛЬНЕ ВІКНО ЗМІНИ ЛОГІНА -->
     <div id="login-modal" class="modal hidden">
         <div class="modal-content">
             <h2>ЗМІНА ПОЗИВНОГО</h2>
@@ -271,8 +312,9 @@
         </div>
     </div>
 
-    <script src="shop.js?v=11"></script>
-    <script src="game.js?v=11"></script>
-    <script src="radar.js?v=11"></script>
+    <script src="lang.js?v=13"></script>
+    <script src="shop.js?v=13"></script>
+    <script src="game.js?v=13"></script>
+    <script src="radar.js?v=13"></script>
 </body>
 </html>
