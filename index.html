@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=8">
     <script src="https://telegram.org"></script>
 </head>
 <body>
@@ -36,9 +36,13 @@
         <span>⏳ Фінал: <b>58д 14г</b></span>
     </div>
 
-    <!-- ГОЛОВНА РОБОЧА ОБЛАСТЬ (ВКЛАДКИ) -->
+    <!-- ГОЛОВНА РОБОЧА ОБЛАСТЬ -->
     <main id="app-content">
         
+        <!-- ЗАВЖДИ ВИДИМІ: СИРЕНА ТРИВОГИ ТА ТАЙМЕРИ ПОЛЬОТІВ -->
+        <div id="base-alert-container"></div>
+        <div id="active-missions-container"></div>
+
         <!-- ВКЛАДКА 1: БАЗА (БУНКЕР) -->
         <section id="tab-base" class="tab-section active">
             <div class="section-header">
@@ -52,7 +56,7 @@
                         <span class="icon">🏢</span>
                         <div>
                             <h3>Командний Центр</h3>
-                            <p>Рівень <b id="lvl-hq">1</b> | Сигнал БПЛА: <b id="slots-hq">1</b>x</p>
+                            <p>Рівень <b id="lvl-hq">1</b> | Слотів польоту: <b id="slots-hq">1</b></p>
                         </div>
                     </div>
                     <button class="btn-upgrade" onclick="upgradeBuilding('hq')">
@@ -146,14 +150,10 @@
                         </div>
                     </div>
                     <div class="btn-row">
-                        <button class="btn-ton" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[3])">Купити в магазині</button>
+                        <button class="btn-ton" style="width:auto; flex:1;" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[3])">Купити в магазині</button>
                         <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
                     </div>
                 </div>
-            </div>
-
-            <div class="combat-log" id="combat-log">
-                <div class="log-entry">[СИСТЕМА] Тактичний планшет активовано. Очікування наказів...</div>
             </div>
         </section>
 
@@ -174,6 +174,11 @@
             </div>
             <div id="shop-items-container" class="buildings-grid"></div>
         </section>
+
+        <!-- ЖУРНАЛ БОЙОВИХ ДІЙ (ЗАВЖДИ ЗНИЗУ) -->
+        <div class="combat-log" id="combat-log">
+            <div class="log-entry">[СИСТЕМА] Тактичний планшет активовано. Очікування наказів...</div>
+        </div>
 
     </main>
 
@@ -205,8 +210,8 @@
         </div>
     </div>
 
-    <script src="shop.js?v=6"></script>
-    <script src="game.js?v=6"></script>
-    <script src="radar.js?v=6"></script>
+    <script src="shop.js?v=8"></script>
+    <script src="game.js?v=8"></script>
+    <script src="radar.js?v=8"></script>
 </body>
 </html>
