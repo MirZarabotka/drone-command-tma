@@ -5,17 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
     <script src="https://telegram.org"></script>
 </head>
 <body>
 
-    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН ГРАВЦЯ + КНОПКА ЗМІНИ + ГАМАНЕЦЬ TON -->
+    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН + РІВЕНЬ + КНОПКА РЕДАГУВАННЯ + ГАМАНЕЦЬ TON -->
     <header class="top-header">
         <div class="user-profile-row">
-            <div class="login-box">
-                👤 <b id="player-login">user_0000001</b>
-                <button class="btn-edit-login" onclick="changePlayerLogin()" title="Змінити позивний">✏️</button>
+            <div class="login-box" onclick="openLoginModal()" style="cursor: pointer;">
+                <span>👤</span>
+                <b id="player-login">user_0000001</b>
+                <span class="lvl-badge">LVL <b id="player-level">2</b></span>
+                <span style="font-size: 12px; margin-left: 2px;">✏️</span>
             </div>
             <div id="ton-connect-btn">
                 <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
@@ -48,16 +50,15 @@
         </div>
     </header>
 
-    <!-- ІНФОРМАЦІЙНА ПАНЕЛЬ СЕЗОНУ -->
-    <div class="season-banner">
-        <span>🏆 ПУЛ СЕЗОНУ: <b id="season-pool">1 450.00 TON</b></span>
-        <span>⏳ Фінал: <b>58д 14г</b></span>
+    <!-- КЛІКАБЕЛЬНА ПАНЕЛЬ СЕЗОНУ (ВІДКРИВАЄ pool.html) -->
+    <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;" title="Натисніть, щоб відкрити правила пулу">
+        <span>🏆 ПУЛ СЕЗОНУ: <b id="season-pool">1 450.00 TON</b> ℹ️</span>
+        <span>⏳ Фінал: <b>58д 14г</b> ➔</span>
     </div>
 
     <!-- ГОЛОВНА РОБОЧА ОБЛАСТЬ -->
     <main id="app-content">
         
-        <!-- ЗАВЖДИ ВИДИМІ: СИРЕНА ТРИВОГИ ТА ТАЙМЕРИ ПОЛЬОТІВ -->
         <div id="base-alert-container"></div>
         <div id="active-missions-container"></div>
 
@@ -112,12 +113,17 @@
                         <span class="icon">📡</span>
                         <div>
                             <h3>Станція РЕБ «Купол»</h3>
-                            <p>Рівень <b id="lvl-reb">1</b> | Захист: <b id="power-reb">100</b> МВт</p>
+                            <p>Рівень <b id="lvl-reb">1</b> | Захист: <b id="power-reb">100</b>/<b id="max-power-reb">100</b> МВт</p>
                         </div>
                     </div>
-                    <button class="btn-upgrade" onclick="upgradeBuilding('reb')">
-                        Покращити (<span id="cost-reb">50</span> ⚡ + 20 ⚙️)
-                    </button>
+                    <div class="btn-row">
+                        <button class="btn-secondary" onclick="rechargeReb()">
+                            ⚡ Зарядити (30 ⚡)
+                        </button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('reb')">
+                            Покращити (<span id="cost-reb">50</span>⚡ <span id="cost-reb-comp">20</span>⚙️)
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -227,8 +233,21 @@
         </div>
     </div>
 
-    <script src="shop.js?v=9"></script>
-    <script src="game.js?v=9"></script>
-    <script src="radar.js?v=9"></script>
+    <!-- МОДАЛЬНЕ ВІКНО ЗМІНИ ЛОГІНА (ПРАЦЮЄ ЗАВЖДИ БЕЗ БЛОКУВАНЬ) -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>ЗМІНА ПОЗИВНОГО</h2>
+            <p>Введіть новий логін (від 3 до 16 символів):</p>
+            <input type="text" id="new-login-input" maxlength="16" placeholder="Наприклад: Ghost_UA" style="width: 100%; padding: 10px; margin-bottom: 12px; background: #0a0e12; border: 1px solid #00ff88; color: #fff; border-radius: 6px; font-size: 14px;">
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="document.getElementById('login-modal').classList.add('hidden')">Скасувати</button>
+                <button class="btn-action" onclick="saveNewLogin()">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="shop.js?v=10"></script>
+    <script src="game.js?v=10"></script>
+    <script src="radar.js?v=10"></script>
 </body>
 </html>
