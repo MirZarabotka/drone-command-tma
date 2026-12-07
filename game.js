@@ -2,7 +2,8 @@
 // ЧАСТИНА 1: ІНІЦІАЛІЗАЦІЯ, АВАТАР TELEGRAM, СТАН ГРАВЦЯ ТА ЗБІР РЕСУРСІВ
 // =========================================================================
 
-const PROJECT_TON_WALLET = "UQB_ВАШ_ГАМАНЕЦЬ_TON_ТУТ";
+// ВСТАВТЕ СЮДИ ВАШУ СПРАВЖНЮ АДРЕСУ TON-ГАМАНЦЯ ДЛЯ ПРИЙОМУ ПЛАТЕЖІВ (починається з UQ або EQ)
+const PROJECT_TON_WALLET = "UQApXpMl1_vHibi_H_pcCQ2wRZZHsoWQk60di6lxOx8YXOG7";
 
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) {
@@ -175,24 +176,29 @@ function confirmStartUpgrade() {
     updateUI();
 }
 
-function speedUpUpgradeWithTon(type) {
+async function speedUpUpgradeWithTon(type) {
     const upg = gameState.activeUpgrades[type];
     if (!upg) return;
 
-    if (!gameState.wallet) {
-        alert("Спочатку натисніть «💎 TON» у верхньому правому куті!");
+    if (!tonConnectUI || !tonConnectUI.connected) {
+        await connectWalletManual();
+        return;
+    }
+
+    if (PROJECT_TON_WALLET.includes("ВСТАВ_СЮДИ") || PROJECT_TON_WALLET.length < 30) {
+        alert("Вкажіть адресу вашого TON-гаманця у файлі game.js (рядок 6)!");
         return;
     }
 
     const specs = getUpgradeSpecs(type);
-    const amountNano = Math.floor(specs.speedUpTon * 1e9);
-    const comment = encodeURIComponent(`speedup_${type}_lvl${upg.targetLvl}`);
-    const tonLink = `https://tonkeeper.com{PROJECT_TON_WALLET}?amount=${amountNano}&text=${comment}`;
+    const amountNano = Math.floor(specs.speedUpTon * 1e9).toString();
+    const transaction = {
+        validUntil: Math.floor(Date.now() / 1000) + 300,
+        messages: [{ address: PROJECT_TON_WALLET, amount: amountNano }]
+    };
 
-    if (tg) tg.openLink(tonLink);
-    else window.open(tonLink, '_blank');
-
-    if (confirm(`Прискорити покращення «${specs.name}» за ${specs.speedUpTon} TON?\nНатисніть ОК для симуляції оплати:`)) {
+    try {
+        await tonConnectUI.sendTransaction(transaction);
         gameState.buildings[type] = upg.targetLvl;
         delete gameState.activeUpgrades[type];
 
@@ -202,11 +208,68 @@ function speedUpUpgradeWithTon(type) {
         addLog(`⚡ [ПРИСКОРЕННЯ TON] «${specs.name}» миттєво покращено до рівня ${upg.targetLvl}!`);
         saveGame();
         updateUI();
+    } catch (e) {
+        addLog(`[TON] Прискорення скасовано в гаманці.`);
     }
 }
 // =========================================================================
-// ЧАСТИНА 3: ПРОФІЛЬ, ГАМАНЕЦЬ, КОРПУСИ, АНГАР ТА МАГАЗИН TON
+// ЧАСТИНА 3: ПРОФІЛЬ, ПІДКЛЮЧЕННЯ TON CONNECT UI, КОРПУСИ ТА МАГАЗИН
 // =========================================================================
+
+let tonConnectUI = null;
+
+function initTonConnect() {
+    if (window.TON_CONNECT_UI && !tonConnectUI) {
+        try {
+            tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                manifestUrl: 'https://github.io'
+            });
+
+            tonConnectUI.onStatusChange(wallet => {
+                const btn = document.getElementById('custom-ton-btn');
+                if (wallet) {
+                    gameState.wallet = wallet.account.address;
+                    if (btn) {
+                        btn.innerText = "💎 Підключено";
+                        btn.style.background = "#16a34a";
+                    }
+                    addLog(`[TON] Гаманець успішно підключено!`);
+                } else {
+                    gameState.wallet = null;
+                    if (btn) {
+                        btn.innerText = "💎 TON";
+                        btn.style.background = "#0098EA";
+                    }
+                }
+                saveGame();
+            });
+        } catch (e) {
+            console.error("TON Connect init error:", e);
+        }
+    }
+}
+
+async function connectWalletManual() {
+    if (!tonConnectUI) {
+        initTonConnect();
+    }
+    if (!tonConnectUI) {
+        alert("Модуль TON Connect завантажується, спробуйте ще раз через секунду.");
+        return;
+    }
+
+    if (tonConnectUI.connected) {
+        if (confirm("Відключити підключений TON-гаманець?")) {
+            await tonConnectUI.disconnect();
+        }
+    } else {
+        await tonConnectUI.openModal();
+    }
+}
+
+function updateWalletButton() {
+    initTonConnect();
+}
 
 function openLoginModal() {
     const modal = document.getElementById('login-modal');
@@ -235,38 +298,6 @@ function getPlayerLevel() {
     const buildingsSum = b.hq + b.gen + b.factory + b.reb;
     const bonusPoints = Math.floor((gameState.bonusProd.composite + gameState.bonusProd.energy) / 15) + Math.floor(gameState.bonusProd.reb / 150);
     return Math.max(1, Math.floor(buildingsSum / 2) + bonusPoints);
-}
-
-function connectWalletManual() {
-    if (gameState.wallet) {
-        if (confirm("Відключити гаманець " + gameState.wallet + "?")) {
-            gameState.wallet = null;
-            saveGame();
-            updateWalletButton();
-        }
-        return;
-    }
-    const input = prompt("Введіть адресу вашого TON-гаманця (Tonkeeper / Telegram Wallet):");
-    if (input && input.trim().length > 20) {
-        gameState.wallet = input.trim();
-        saveGame();
-        updateWalletButton();
-        addLog(`[TON] Гаманець прив'язано: ${gameState.wallet.slice(0, 6)}...`);
-    } else if (input !== null) {
-        alert("Некоректна адреса TON-гаманця.");
-    }
-}
-
-function updateWalletButton() {
-    const btn = document.getElementById('custom-ton-btn');
-    if (!btn) return;
-    if (gameState.wallet) {
-        btn.innerText = "💎 " + gameState.wallet.slice(0, 4) + "..." + gameState.wallet.slice(-4);
-        btn.style.background = "#16a34a";
-    } else {
-        btn.innerText = "💎 TON";
-        btn.style.background = "#0098EA";
-    }
 }
 
 function selectFaction(name) {
@@ -341,23 +372,29 @@ function craftDrone(type, costComp, costEnergy) {
     updateUI();
 }
 
-function buyShopItem(itemId) {
+async function buyShopItem(itemId) {
     const item = SHOP_CATALOG.find(i => i.id === itemId);
     if (!item) return;
 
-    if (!gameState.wallet) {
-        alert("Спочатку натисніть «💎 TON» у верхньому правому куті!");
+    if (!tonConnectUI || !tonConnectUI.connected) {
+        await connectWalletManual();
         return;
     }
 
-    const amountNano = Math.floor(item.priceTon * 1e9);
-    const comment = encodeURIComponent(`order_${item.id}`);
-    const tonLink = `https://tonkeeper.com{PROJECT_TON_WALLET}?amount=${amountNano}&text=${comment}`;
+    if (PROJECT_TON_WALLET.includes("ВСТАВ_СЮДИ") || PROJECT_TON_WALLET.length < 30) {
+        alert("Вкажіть адресу вашого TON-гаманця у файлі game.js (рядок 6)!");
+        return;
+    }
 
-    if (tg) tg.openLink(tonLink);
-    else window.open(tonLink, '_blank');
+    const amountNano = Math.floor(item.priceTon * 1e9).toString();
+    const transaction = {
+        validUntil: Math.floor(Date.now() / 1000) + 300,
+        messages: [{ address: PROJECT_TON_WALLET, amount: amountNano }]
+    };
 
-    if (confirm(`Ви відкрили оплату ${item.priceTon} TON для «${item.title}».\nНатисніть ОК, щоб симулювати успішну оплату в прототипі:`)) {
+    try {
+        await tonConnectUI.sendTransaction(transaction);
+
         if (item.rewardType === 'fiber_drones') gameState.drones.fiber += item.rewardAmount;
         if (item.rewardType === 'factory_boost') {
             gameState.bonusProd.composite += 10;
@@ -372,9 +409,11 @@ function buyShopItem(itemId) {
         const currentPool = parseFloat(localStorage.getItem('drone_cmd_pool') || '1450.00');
         localStorage.setItem('drone_cmd_pool', (currentPool + item.priceTon * 0.7).toFixed(2));
 
-        addLog(`[МАГАЗИН] Придбано: ${item.title}!`);
+        addLog(`[МАГАЗИН] Оплата підтверджена! Придбано: ${item.title}!`);
         saveGame();
         updateUI();
+    } catch (e) {
+        addLog(`[МАГАЗИН] Оплату скасовано в гаманці.`);
     }
 }
 // =========================================================================
@@ -475,7 +514,7 @@ function updateUI() {
         else bubbleComp.classList.remove('full');
     }
 
-    setText('faction-badge', `Корпус: ${gameState.faction || 'Не обрано'} ▾`);
+    setText('faction-badge', `Корпус: ${gameState.faction || 'Не обрано'}`);
     setText('lvl-hq', gameState.buildings.hq);
     setText('slots-hq', gameState.buildings.hq);
     setText('lvl-gen', gameState.buildings.gen);
