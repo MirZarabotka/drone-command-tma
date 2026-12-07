@@ -5,21 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Drone Fighters</title>
     <link rel="icon" href="image/scout.png">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=15">
     <script src="https://telegram.org"></script>
 </head>
 <body>
 
-    <!-- 1. ВЕРХНІЙ РЯДОК: ЛОГІН + РІВЕНЬ + ПЕРЕМИКАЧ 9 МОВ + ГАМАНЕЦЬ TON -->
+    <!-- 1. КОМПАКТНА КАРТКА ГРАВЦЯ З АВАТАРОМ TELEGRAM -->
     <header class="top-header">
         <div class="user-profile-row">
-            <div class="login-box" onclick="openLoginModal()" style="cursor: pointer;">
-                <span>👤</span>
-                <b id="player-login">user_0000001</b>
-                <span class="lvl-badge">LVL <b id="player-level">2</b></span>
-                <span style="font-size: 11px;">✏️</span>
+            <div class="profile-card-pill" onclick="openLoginModal()">
+                <img id="user-avatar-img" src="image/scout.png" alt="Avatar" class="user-avatar">
+                <div class="user-name-wrap">
+                    <b id="player-login">user_0000001</b>
+                    <span class="lvl-badge">LVL <span id="player-level">2</span></span>
+                    <span style="font-size: 11px;">✏️</span>
+                </div>
             </div>
-            <div style="display: flex; gap: 5px; align-items: center;">
+            <div class="header-actions">
                 <select id="header-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer;">
                     <option value="uk">🇺🇦 UA</option>
                     <option value="ru">🇷🇺 RU</option>
@@ -37,7 +39,7 @@
             </div>
         </div>
 
-        <!-- 2. ДРУГИЙ РЯДОК: СИЛА ЗАХИСТУ ТА СИЛА АТАКИ -->
+        <!-- 2. СИЛА ЗАХИСТУ ТА СИЛА АТАКИ -->
         <div class="combat-stats-row">
             <div class="stat-pill defense">
                 🛡️ Захист (РЕБ): <b id="stat-defense">125</b> МВт
@@ -47,7 +49,7 @@
             </div>
         </div>
 
-        <!-- 3. ТРЕТІЙ РЯДОК: РЕСУРСИ -->
+        <!-- 3. РЕСУРСИ -->
         <div class="resources-row">
             <div class="res-item" title="Енергія">
                 ⚡ <span id="res-energy">100</span> <small id="rate-energy">(+5/хв)</small>
@@ -61,13 +63,12 @@
         </div>
     </header>
 
-    <!-- КЛІКАБЕЛЬНА ПАНЕЛЬ СЕЗОНУ (ВІДКРИВАЄ pool.html) -->
+    <!-- КЛІКАБЕЛЬНА ПАНЕЛЬ СЕЗОНУ -->
     <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;">
         <span>🏆 ПУЛ СЕЗОНУ: <b id="season-pool">1 450.00 TON</b> ℹ️</span>
         <span>⏳ Фінал: <b>58д 14г</b> ➔</span>
     </div>
 
-    <!-- ГОЛОВНА РОБОЧА ОБЛАСТЬ -->
     <main id="app-content">
         
         <div id="base-alert-container"></div>
@@ -80,93 +81,101 @@
                 <span class="badge" id="faction-badge" style="cursor: pointer;" onclick="document.getElementById('faction-modal').classList.remove('hidden')">Корпус: Не обрано ▾</span>
             </div>
 
-            <!-- ІНТЕРАКТИВНА 3D-СЦЕНА ВІЙСЬКОВОЇ БАЗИ (ПІДІГНАНА ПІД ТВОЮ КАРТИНКУ) -->
-            <div class="base-3d-viewport" style="height: 340px;">
+            <!-- ІНТЕРАКТИВНА 3D-СЦЕНА БАЗИ З ПРОЖЕКТОРОМ НА КІНЧИКУ ШПИЛЯ -->
+            <div class="base-3d-viewport">
                 <img src="image/base_bg.png" onerror="this.style.display='none'" alt="3D Base" class="base-3d-bg">
-                <div class="radar-sweep"></div>
+                
+                <!-- Світловий маячок та прожектор точно на кінчику шпиля вежі -->
+                <div class="tower-beacon"></div>
+                <div class="tower-spotlight"></div>
 
-                <!-- 1. Штаб (висока вежа зі шпилем) -->
-                <button class="map-pin" style="top: 32%; left: 34%;" onclick="upgradeBuilding('hq')">
+                <!-- 1. Штаб -->
+                <button id="pin-btn-hq" class="map-pin" style="top: 31%; left: 37%;" onclick="openUpgradeConfirm('hq')">
                     <span class="pin-pulse"></span>
-                    🏢 Штаб <b id="pin-lvl-hq">1</b>
+                    <span id="pin-text-hq">🏢 Штаб 1</span>
                 </button>
 
-                <!-- 2. ТЕС + Кнопка збору Енергії (біля зеленого реактора) -->
+                <!-- 2. ТЕС -->
                 <button id="bubble-collect-energy" class="collect-bubble" style="top: 52%; left: 34%;" onclick="collectResource('energy')">
-                    ⚡ <span id="stored-energy-pin">0</span>/<span id="cap-energy-pin">1200</span>
+                    ⚡ +<span id="stored-energy-pin">0</span>
                 </button>
 
-                <!-- 3. Цех + Кнопка збору Композиту (над столами майстерні) -->
+                <!-- 3. Цех -->
                 <button id="bubble-collect-comp" class="collect-bubble comp" style="top: 33%; left: 62%;" onclick="collectResource('composite')">
-                    ⚙️ <span id="stored-comp-pin">0</span>/<span id="cap-comp-pin">480</span>
+                    ⚙️ +<span id="stored-comp-pin">0</span>
                 </button>
 
-                <!-- 4. Купол РЕБ (справа) -->
-                <button class="map-pin reb" style="top: 55%; left: 82%;" onclick="upgradeBuilding('reb')">
+                <!-- 4. Купол РЕБ -->
+                <button id="pin-btn-reb" class="map-pin reb" style="top: 55%; left: 82%;" onclick="openUpgradeConfirm('reb')">
                     <span class="pin-pulse"></span>
-                    📡 РЕБ <b id="pin-lvl-reb">1</b>
+                    <span id="pin-text-reb">📡 РЕБ 1</span>
                 </button>
             </div>
-
             <div class="buildings-grid">
+                <!-- Штаб -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏢</span>
                         <div>
-                            <h3>Командний Центр</h3>
-                            <p>Рівень <b id="lvl-hq">1</b> | Слотів польоту: <b id="slots-hq">1</b></p>
+                            <h3>Командний Центр (Рівень <b id="lvl-hq">1</b>)</h3>
+                            <p id="desc-hq">Слотів польоту: <b id="slots-hq">1</b></p>
                         </div>
                     </div>
-                    <button class="btn-upgrade" onclick="upgradeBuilding('hq')">
-                        Покращити (<span id="cost-hq">40</span> ⚙️)
-                    </button>
+                    <div id="actions-hq">
+                        <button class="btn-upgrade" onclick="openUpgradeConfirm('hq')">
+                            Покращити (<span id="cost-hq">40</span> ⚙️)
+                        </button>
+                    </div>
                 </div>
 
+                <!-- ТЕС -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🔋</span>
                         <div>
                             <h3>Мікро-ТЕС (Рівень <b id="lvl-gen">1</b>)</h3>
-                            <p>Видобуток: +<span id="prod-gen">5</span> ⚡/хв | Склад (4 год): <b id="stored-energy-card">0</b>/<b id="cap-energy-card">1200</b></p>
+                            <p id="desc-gen">Видобуток: +<span id="prod-gen">5</span> ⚡/хв | Зібрано: <b id="stored-energy-card">0</b> ⚡</p>
                         </div>
                     </div>
-                    <div class="btn-row">
+                    <div id="actions-gen" class="btn-row">
                         <button class="btn-action" onclick="collectResource('energy')">⚡ Зібрати</button>
-                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('gen')">
+                        <button class="btn-upgrade" style="flex:1;" onclick="openUpgradeConfirm('gen')">
                             Покращити (<span id="cost-gen">30</span> ⚙️)
                         </button>
                     </div>
                 </div>
 
+                <!-- Цех -->
                 <div class="card">
                     <div class="card-top">
                         <span class="icon">🏭</span>
                         <div>
                             <h3>Майстерня Композитів (Рівень <b id="lvl-factory">1</b>)</h3>
-                            <p>Видобуток: +<span id="prod-factory">2</span> ⚙️/хв | Склад (4 год): <b id="stored-comp-card">0</b>/<b id="cap-comp-card">480</b></p>
+                            <p id="desc-factory">Видобуток: +<span id="prod-factory">2</span> ⚙️/хв | Зібрано: <b id="stored-comp-card">0</b> ⚙️</p>
                         </div>
                     </div>
-                    <div class="btn-row">
+                    <div id="actions-factory" class="btn-row">
                         <button class="btn-action" onclick="collectResource('composite')">⚙️ Зібрати</button>
-                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('factory')">
+                        <button class="btn-upgrade" style="flex:1;" onclick="openUpgradeConfirm('factory')">
                             Покращити (<span id="cost-factory">35</span> ⚡)
                         </button>
                     </div>
                 </div>
 
+                <!-- РЕБ -->
                 <div class="card reb-card">
                     <div class="card-top">
                         <span class="icon">📡</span>
                         <div>
-                            <h3>Станція РЕБ «Купол»</h3>
-                            <p>Рівень <b id="lvl-reb">1</b> | Захист: <b id="power-reb">100</b>/<b id="max-power-reb">100</b> МВт</p>
+                            <h3>Станція РЕБ «Купол» (Рівень <b id="lvl-reb">1</b>)</h3>
+                            <p id="desc-reb">Захист: <b id="power-reb">100</b>/<b id="max-power-reb">100</b> МВт</p>
                         </div>
                     </div>
-                    <div class="btn-row">
+                    <div id="actions-reb" class="btn-row">
                         <button class="btn-secondary" onclick="rechargeReb()">
                             ⚡ Зарядити (30 ⚡)
                         </button>
-                        <button class="btn-upgrade" style="flex:1;" onclick="upgradeBuilding('reb')">
+                        <button class="btn-upgrade" style="flex:1;" onclick="openUpgradeConfirm('reb')">
                             Покращити (<span id="cost-reb">50</span>⚡ <span id="cost-reb-comp">20</span>⚙️)
                         </button>
                     </div>
@@ -174,7 +183,7 @@
             </div>
         </section>
 
-        <!-- ВКЛАДКА 2: АНГАР ДРОНІВ (З ТВОЇМИ КАРТИНКАМИ) -->
+        <!-- ВКЛАДКА 2: АНГАР ДРОНІВ -->
         <section id="tab-hangar" class="tab-section">
             <div class="section-header">
                 <h2>🛸 АНГАР БПЛА</h2>
@@ -258,6 +267,22 @@
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
 
+    <!-- МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ПОКРАЩЕННЯ БУДІВЛІ -->
+    <div id="upgrade-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 360px;">
+            <h2 id="upg-modal-title" style="font-size: 16px;">ПОКРАЩЕННЯ БУДІВЛІ</h2>
+            <p id="upg-modal-desc" style="color: #e6edf3; margin-bottom: 10px;">Покращення до рівня 2</p>
+            <div style="background: #0a0e12; border: 1px solid #1f2d3d; border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 13px;">
+                <p style="margin-bottom: 5px; color: #fff;">💰 Вартість: <b id="upg-modal-cost" style="color: #00ff88;">40 ⚙️</b></p>
+                <p style="margin: 0; color: #fff;">⏱️ Час будівництва: <b id="upg-modal-time" style="color: #ffcc00;">2 хв 00 с</b></p>
+            </div>
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="document.getElementById('upgrade-modal').classList.add('hidden')">Скасувати</button>
+                <button class="btn-action" onclick="confirmStartUpgrade()">🔨 Почати</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ЕТАП 1: ВІКНО ВИБОРУ З 9 МОВ ТА ПРИВІТАННЯ В ГРІ -->
     <div id="welcome-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 390px;">
@@ -288,13 +313,12 @@
         </div>
     </div>
 
-    <!-- ЕТАП 2: МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ (КОЛЬОРОВІ КАРТКИ ТА 2 СКІЛИ) -->
+    <!-- ЕТАП 2: МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ -->
     <div id="faction-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 400px; max-height: 92vh; overflow-y: auto; text-align: left;">
             <h2 id="txt-corps-title" style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
             <p id="txt-corps-sub" style="text-align: center; margin-bottom: 12px;">Кожен корпус має 2 унікальні здібності та стартовий набір:</p>
             
-            <!-- КОРПУС ФАНТОМ (СИНІЙ) -->
             <button class="corps-card phantom" onclick="selectFaction('Фантом')">
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                     <b id="txt-phantom-name" style="font-size: 15px; color:#38bdf8;">👻 КОРПУС «ФАНТОМ»</b>
@@ -307,7 +331,6 @@
                 </small>
             </button>
 
-            <!-- КОРПУС МОЛОТ (ЧЕРВОНИЙ) -->
             <button class="corps-card hammer" onclick="selectFaction('Молот')">
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                     <b id="txt-hammer-name" style="font-size: 15px; color:#f87171;">🔨 КОРПУС «МОЛОТ»</b>
@@ -320,7 +343,6 @@
                 </small>
             </button>
 
-            <!-- КОРПУС ЩИТ (ФІОЛЕТОВИЙ) -->
             <button class="corps-card shield" onclick="selectFaction('Щит')" style="margin-bottom: 0;">
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                     <b id="txt-shield-name" style="font-size: 15px; color:#c084fc;">🛡️ КОРПУС «ЩИТ»</b>
@@ -347,9 +369,9 @@
         </div>
     </div>
 
-    <script src="lang.js?v=13"></script>
-    <script src="shop.js?v=13"></script>
-    <script src="game.js?v=13"></script>
-    <script src="radar.js?v=13"></script>
+    <script src="lang.js?v=15"></script>
+    <script src="shop.js?v=15"></script>
+    <script src="game.js?v=15"></script>
+    <script src="radar.js?v=15"></script>
 </body>
 </html>
