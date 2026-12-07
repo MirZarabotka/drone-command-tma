@@ -12,12 +12,10 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Courier New', Courier, monospace, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace, sans-serif;
 }
 
-html {
-    background-color: #050709;
-}
+html { background-color: #050709; }
 
 body {
     background-color: var(--bg-dark);
@@ -34,35 +32,62 @@ body {
     overflow-x: hidden;
 }
 
-/* 3-РІВНЕВА ШАПКА */
+/* ОНОВЛЕНА КОМПАКТНА ШАПКА З АВАТАРОМ TELEGRAM */
 .top-header {
-    background: #0d131a;
+    background: linear-gradient(180deg, #111922 0%, #0a0f14 100%);
     border-bottom: 1px solid var(--border-color);
-    padding: 10px 12px;
+    padding: 8px 12px;
     position: sticky;
     top: 0;
     z-index: 100;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
 }
 
 .user-profile-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
 }
 
-.login-box {
+.profile-card-pill {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 14px;
+    gap: 8px;
+    background: #151e28;
+    padding: 4px 10px 4px 4px;
+    border-radius: 20px;
+    border: 1px solid #263545;
+    cursor: pointer;
+    max-width: 58%;
+}
+
+.user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--accent-green);
+    background: #0a0e12;
+    flex-shrink: 0;
+}
+
+.user-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+}
+
+.user-name-wrap b {
+    font-size: 13px;
     color: #fff;
-    background: #131a22;
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .lvl-badge {
@@ -70,16 +95,25 @@ body {
     color: var(--accent-green);
     border: 1px solid rgba(0, 255, 136, 0.4);
     padding: 1px 5px;
-    border-radius: 4px;
-    font-size: 11px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .lang-btn-pill {
-    background: #131a22;
+    background: #151e28;
     color: #fff;
-    border: 1px solid var(--border-color);
-    padding: 5px 8px;
-    border-radius: 6px;
+    border: 1px solid #263545;
+    padding: 5px 6px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: bold;
 }
@@ -88,11 +122,13 @@ body {
     background: var(--accent-ton);
     color: #fff;
     padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 12px;
+    border-radius: 8px;
+    font-size: 11px;
     font-weight: bold;
+    white-space: nowrap;
 }
 
+/* 2. Рядок сили захисту та атаки */
 .combat-stats-row {
     display: flex;
     gap: 8px;
@@ -101,11 +137,12 @@ body {
 .stat-pill {
     flex: 1;
     background: #131a22;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border: 1px solid #22303f;
+    border-radius: 7px;
     padding: 5px 8px;
-    font-size: 12px;
+    font-size: 11px;
     text-align: center;
+    white-space: nowrap;
 }
 
 .stat-pill.defense { border-left: 3px solid #a855f7; }
@@ -113,14 +150,15 @@ body {
 .stat-pill.attack { border-left: 3px solid #ef4444; }
 .stat-pill.attack b { color: #f87171; }
 
+/* 3. Рядок ресурсів */
 .resources-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #090d11;
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px solid #18222e;
+    background: #080b0f;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #1a2430;
     font-size: 12px;
 }
 
@@ -153,7 +191,7 @@ body {
 .badge, .badge-ton {
     font-size: 11px;
     padding: 4px 8px;
-    border-radius: 4px;
+    border-radius: 6px;
     background: #1c2733;
     border: 1px solid var(--border-color);
 }
@@ -163,9 +201,8 @@ body {
     border-color: var(--accent-ton);
     color: #5bc0ff;
 }
-
 /* =========================================================================
-   ІНТЕРАКТИВНА 3D-БАЗА ТА КНОПКИ ЗБОРУ РЕСУРСІВ
+   3D-БАЗА, ПРОЖЕКТОР НА ШПИЛІ ВЕЖІ ТА МАРКЕРИ БУДІВНИЦТВА
    ========================================================================= */
 .base-3d-viewport {
     position: relative;
@@ -186,15 +223,37 @@ body {
     display: block;
 }
 
-.radar-sweep {
+/* Прожектор / промінь радара виходить точно з кінчика шпиля вежі (top: 12%, left: 37%) */
+.tower-spotlight {
     position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 255, 136, 0.12) 45deg, transparent 60deg);
-    animation: radarSpin 6s linear infinite;
+    top: 12%;
+    left: 37%;
+    width: 420px;
+    height: 420px;
+    margin-left: -210px;
+    margin-top: -210px;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 255, 136, 0.28) 18deg, rgba(0, 255, 136, 0.05) 35deg, transparent 45deg);
+    border-radius: 50%;
+    animation: radarSpin 7s linear infinite;
     pointer-events: none;
+    z-index: 5;
+}
+
+/* Світлова точка на самому кінчику шпиля */
+.tower-beacon {
+    position: absolute;
+    top: 12%;
+    left: 37%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    margin-top: -4px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 12px 4px #00ff88;
+    animation: pulseDot 1.2s infinite;
+    pointer-events: none;
+    z-index: 6;
 }
 
 @keyframes radarSpin {
@@ -205,24 +264,31 @@ body {
 .map-pin {
     position: absolute;
     transform: translate(-50%, -50%);
-    background: rgba(13, 19, 26, 0.9);
+    background: rgba(13, 19, 26, 0.92);
     color: #fff;
     border: 1px solid #00ff88;
     border-bottom: 3px solid #00b35f;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border-radius: 8px;
     font-size: 11px;
     font-weight: bold;
     display: flex;
     align-items: center;
-    gap: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    gap: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
     z-index: 10;
+    white-space: nowrap;
 }
 
 .map-pin.reb {
     border-color: #a855f7;
     border-bottom-color: #7e22ce;
+}
+
+.map-pin.building-now {
+    border-color: #ffcc00;
+    border-bottom-color: #b45309;
+    color: #ffcc00;
 }
 
 .pin-pulse {
@@ -232,6 +298,7 @@ body {
     border-radius: 50%;
     box-shadow: 0 0 8px #00ff88;
     animation: pulseDot 1.5s infinite;
+    flex-shrink: 0;
 }
 
 @keyframes pulseDot {
@@ -273,12 +340,9 @@ body {
     from { transform: translate(-50%, -50%) scale(1); }
     to { transform: translate(-50%, -62%) scale(1.08); }
 }
+
 /* КАРТКИ БУДІВЕЛЬ, ДРОНІВ ТА ТОВАРІВ */
-.buildings-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+.buildings-grid { display: flex; flex-direction: column; gap: 10px; }
 
 .card {
     background: linear-gradient(180deg, #17202a 0%, #10161d 100%);
@@ -292,20 +356,8 @@ body {
 .reb-card { border-left: 3px solid #a855f7; }
 .fiber-card { border-left: 3px solid var(--accent-ton); }
 
-.card-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-}
-
-.card-top .icon {
-    font-size: 26px;
-    background: #0a0e12;
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-}
+.card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.card-top .icon { font-size: 26px; background: #0a0e12; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); }
 
 .asset-img {
     width: 52px;
@@ -326,28 +378,16 @@ button {
     border: none;
     border-radius: 6px;
     padding: 10px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
     cursor: pointer;
     transition: 0.15s;
 }
 
-.btn-upgrade, .btn-action, .btn-ton, .btn-secondary {
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
-}
+.btn-upgrade, .btn-action, .btn-ton, .btn-secondary { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.6); }
+.btn-upgrade:active, .btn-action:active, .btn-ton:active, .btn-secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 
-.btn-upgrade:active, .btn-action:active, .btn-ton:active, .btn-secondary:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
-}
-
-.btn-upgrade {
-    width: 100%;
-    background: #1d2b3a;
-    color: var(--accent-green);
-    border: 1px solid rgba(0, 255, 136, 0.3);
-}
-
+.btn-upgrade { width: 100%; background: #1d2b3a; color: var(--accent-green); border: 1px solid rgba(0, 255, 136, 0.3); }
 .btn-row { display: flex; gap: 8px; }
 .btn-secondary { flex: 1; background: #1d2b3a; color: var(--text-main); }
 .btn-action { flex: 1; background: var(--accent-green); color: #05140c; }
@@ -366,11 +406,7 @@ button {
     color: #8b949e;
 }
 
-.log-entry {
-    margin-bottom: 5px;
-    border-bottom: 1px dashed #161f29;
-    padding-bottom: 3px;
-}
+.log-entry { margin-bottom: 5px; border-bottom: 1px dashed #161f29; padding-bottom: 3px; }
 
 /* НИЖНЯ НАВІГАЦІЯ */
 .bottom-nav {
@@ -389,75 +425,17 @@ button {
     z-index: 100;
 }
 
-.nav-btn {
-    flex: 1;
-    background: transparent;
-    color: var(--text-muted);
-    border-radius: 0;
-    font-size: 13px;
-    box-shadow: none;
-}
-
-.nav-btn.active {
-    color: var(--accent-green);
-    background: rgba(0, 255, 136, 0.08);
-    border-top: 2px solid var(--accent-green);
-}
+.nav-btn { flex: 1; background: transparent; color: var(--text-muted); border-radius: 0; font-size: 13px; box-shadow: none; }
+.nav-btn.active { color: var(--accent-green); background: rgba(0, 255, 136, 0.08); border-top: 2px solid var(--accent-green); }
 
 /* МОДАЛЬНІ ВІКНА ТА КОЛЬОРОВІ КАРТКИ КОРПУСІВ */
-.modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.88);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 999;
-}
-
+.modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
 .modal.hidden { display: none; }
-
-.modal-content {
-    background: var(--bg-card);
-    border: 1px solid var(--accent-green);
-    border-radius: 12px;
-    padding: 20px;
-    width: 100%;
-    max-width: 360px;
-    text-align: center;
-}
-
+.modal-content { background: var(--bg-card); border: 1px solid var(--accent-green); border-radius: 12px; padding: 20px; width: 100%; max-width: 360px; text-align: center; }
 .modal-content h2 { color: var(--accent-green); margin-bottom: 8px; }
 .modal-content p { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; }
 
-.corps-card {
-    width: 100%;
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 10px;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    color: #e6edf3;
-    transition: 0.2s;
-}
-
-.corps-card.phantom {
-    background: linear-gradient(135deg, #0c2338, #131a22);
-    border: 1px solid #0098EA;
-    border-left: 5px solid #0098EA;
-}
-
-.corps-card.hammer {
-    background: linear-gradient(135deg, #381116, #131a22);
-    border: 1px solid #ef4444;
-    border-left: 5px solid #ef4444;
-}
-
-.corps-card.shield {
-    background: linear-gradient(135deg, #28133d, #131a22);
-    border: 1px solid #a855f7;
-    border-left: 5px solid #a855f7;
-}
+.corps-card { width: 100%; border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: left; display: flex; flex-direction: column; gap: 6px; color: #e6edf3; }
+.corps-card.phantom { background: linear-gradient(135deg, #0c2338, #131a22); border: 1px solid #0098EA; border-left: 5px solid #0098EA; }
+.corps-card.hammer { background: linear-gradient(135deg, #381116, #131a22); border: 1px solid #ef4444; border-left: 5px solid #ef4444; }
+.corps-card.shield { background: linear-gradient(135deg, #28133d, #131a22); border: 1px solid #a855f7; border-left: 5px solid #a855f7; }
