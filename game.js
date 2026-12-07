@@ -222,7 +222,7 @@ function initTonConnect() {
     if (window.TON_CONNECT_UI && !tonConnectUI) {
         try {
             tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-                manifestUrl: 'https://github.io'
+                manifestUrl: 'https://mirzarabotka.github.io/drone-command-tma/tonconnect-manifest.json'
             });
 
             tonConnectUI.onStatusChange(wallet => {
