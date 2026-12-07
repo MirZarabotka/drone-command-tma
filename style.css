@@ -33,7 +33,7 @@ body {
     position: relative;
 }
 
-/* НОВА 3-РІВНЕВА ШАПКА */
+/* 3-РІВНЕВА ШАПКА */
 .top-header {
     background: #0d131a;
     border-bottom: 1px solid var(--border-color);
@@ -46,7 +46,6 @@ body {
     gap: 8px;
 }
 
-/* 1. Рядок логіна та гаманця */
 .user-profile-row {
     display: flex;
     justify-content: space-between;
@@ -65,12 +64,13 @@ body {
     border: 1px solid var(--border-color);
 }
 
-.btn-edit-login {
-    background: transparent;
-    border: none;
-    padding: 2px 4px;
-    font-size: 13px;
-    cursor: pointer;
+.lvl-badge {
+    background: rgba(0, 255, 136, 0.15);
+    color: var(--accent-green);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11px;
 }
 
 .btn-ton-small {
@@ -82,7 +82,6 @@ body {
     font-weight: bold;
 }
 
-/* 2. Рядок сили захисту та атаки */
 .combat-stats-row {
     display: flex;
     gap: 8px;
@@ -114,7 +113,6 @@ body {
     color: #f87171;
 }
 
-/* 3. Рядок ресурсів */
 .resources-row {
     display: flex;
     justify-content: space-between;
@@ -185,7 +183,7 @@ body {
     color: #5bc0ff;
 }
 
-/* Картки будівель та товарів */
+/* Картки будівель, дронів та товарів */
 .buildings-grid {
     display: flex;
     flex-direction: column;
@@ -220,6 +218,18 @@ body {
     padding: 8px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
+}
+
+/* СТИЛЬ ДЛЯ ТВОЇХ КАРТИНОК ДРОНІВ */
+.asset-img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    background: #0a0e12;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0;
 }
 
 .card-top h3 {
@@ -384,12 +394,4 @@ button:active {
 .faction-choice small {
     color: var(--text-muted);
     font-weight: normal;
-}
-.lvl-badge {
-    background: rgba(0, 255, 136, 0.15);
-    color: var(--accent-green);
-    border: 1px solid rgba(0, 255, 136, 0.4);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-size: 11px;
 }
