@@ -7,7 +7,7 @@ if (tg) {
     tg.expand();
 }
 
-// Ініціалізація TON Connect
+// Ініціалізація TON Connect з очікуванням завантаження бібліотеки
 let tonConnectUI = null;
 function initTonConnect() {
     if (window.TON_CONNECT_UI) {
@@ -20,6 +20,8 @@ function initTonConnect() {
         } catch (e) {
             console.error("Помилка ініціалізації TON Connect:", e);
         }
+    } else {
+        setTimeout(initTonConnect, 500);
     }
 }
 
