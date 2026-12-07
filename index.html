@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <script src="https://telegram.org"></script>
-        <script src="https://unpkg.com" onerror="this.onerror=null;this.src='https://jsdelivr.net';"></script>
-
 </head>
 <body>
 
@@ -159,31 +157,27 @@
             </div>
         </section>
 
-        <!-- ВКЛАДКА 3: РАДАР СЕКТОРУ (Рендериться з radar.js) -->
+        <!-- ВКЛАДКА 3: РАДАР СЕКТОРУ -->
         <section id="tab-radar" class="tab-section">
             <div class="section-header">
                 <h2>📡 РАДАР СЕКТОРУ</h2>
                 <span class="badge">Туман війни</span>
             </div>
-            <div id="radar-grid-container" class="buildings-grid">
-                <!-- Квадрати карти підтягуються з radar.js -->
-            </div>
+            <div id="radar-grid-container" class="buildings-grid"></div>
         </section>
 
-        <!-- ВКЛАДКА 4: МАГАЗИН ЗАВОДІВ ТА TON (Рендериться з shop.js) -->
+        <!-- ВКЛАДКА 4: МАГАЗИН ЗАВОДІВ ТА TON -->
         <section id="tab-shop" class="tab-section">
             <div class="section-header">
                 <h2>🛒 ВІЙСЬКОВИЙ МАГАЗИН (TON)</h2>
                 <span class="badge-ton">Оплата в TON</span>
             </div>
-            <div id="shop-items-container" class="buildings-grid">
-                <!-- Товари автоматично підтягнуться з файлу shop.js -->
-            </div>
+            <div id="shop-items-container" class="buildings-grid"></div>
         </section>
 
     </main>
 
-    <!-- НИЖНЯ НАВІГАЦІЯ (4 ВКЛАДКИ) -->
+    <!-- НИЖНЯ НАВІГАЦІЯ -->
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('base', this)">🛡️ База</button>
         <button class="nav-btn" onclick="switchTab('hangar', this)">🛸 Ангар</button>
@@ -191,7 +185,7 @@
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
 
-    <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ НА СТАРТІ -->
+    <!-- МОДАЛЬНЕ ВІКНО ВИБОРУ КОРПУСУ -->
     <div id="faction-modal" class="modal hidden">
         <div class="modal-content">
             <h2>ОБЕРІТЬ КОРПУС</h2>
@@ -211,8 +205,8 @@
         </div>
     </div>
 
-    <script src="shop.js?v=5"></script>
-    <script src="game.js?v=5"></script>
-    <script src="radar.js?v=5"></script>
+    <script src="shop.js?v=6"></script>
+    <script src="game.js?v=6"></script>
+    <script src="radar.js?v=6"></script>
 </body>
 </html>
