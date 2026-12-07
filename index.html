@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
 </head>
@@ -39,7 +39,7 @@
         <section id="tab-base" class="tab-section active">
             <div class="section-header">
                 <h2>🛡️ ПІДЗЕМНИЙ ШТАБ</h2>
-                <span class="badge" id="faction-badge">Корпус: Не обрано</span>
+                <span class="badge" id="faction-badge" style="cursor: pointer;" onclick="document.getElementById('faction-modal').classList.remove('hidden')">Корпус: Не обрано ▾</span>
             </div>
 
             <div class="buildings-grid">
@@ -146,7 +146,7 @@
                         </div>
                     </div>
                     <div class="btn-row">
-                        <button class="btn-ton" onclick="switchTab('shop')">Купити в магазині</button>
+                        <button class="btn-ton" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[2])">Купити в магазині</button>
                         <button class="btn-action" onclick="launchMission('fiber')">Удар</button>
                     </div>
                 </div>
@@ -198,7 +198,7 @@
         </div>
     </div>
 
-    <script src="shop.js"></script>
-    <script src="game.js"></script>
+    <script src="shop.js?v=2"></script>
+    <script src="game.js?v=2"></script>
 </body>
 </html>
