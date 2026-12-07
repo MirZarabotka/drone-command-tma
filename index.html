@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
 </head>
@@ -24,7 +24,11 @@
                 🎖️ <span id="res-bo">0</span> BO
             </div>
         </div>
-        <div id="ton-connect-btn"></div>
+        <div id="ton-connect-btn">
+            <button id="custom-ton-btn" onclick="connectWalletManual()" style="background: #0098EA; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold;">
+                💎 Підключити TON
+            </button>
+        </div>
     </header>
 
     <!-- ІНФОРМАЦІЙНА ПАНЕЛЬ СЕЗОНУ -->
@@ -206,8 +210,8 @@
         </div>
     </div>
 
-    <script src="shop.js?v=4"></script>
-    <script src="game.js?v=4"></script>
-    <script src="radar.js?v=4"></script>
+    <script src="shop.js?v=5"></script>
+    <script src="game.js?v=5"></script>
+    <script src="radar.js?v=5"></script>
 </body>
 </html>
