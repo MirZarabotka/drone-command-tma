@@ -15,12 +15,22 @@
     font-family: 'Courier New', Courier, monospace, sans-serif;
 }
 
+html {
+    background-color: #050709;
+}
+
 body {
     background-color: var(--bg-dark);
     color: var(--text-main);
     padding-bottom: 75px;
     background-image: radial-gradient(#16222f 1px, transparent 1px);
     background-size: 20px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    position: relative;
 }
 
 /* Верхня панель */
@@ -83,14 +93,14 @@ body {
 }
 
 .section-header h2 {
-    font-size: 16px;
+    font-size: 15px;
     color: var(--accent-green);
     letter-spacing: 0.5px;
 }
 
 .badge, .badge-ton {
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 4px 8px;
     border-radius: 4px;
     background: #1c2733;
     border: 1px solid var(--border-color);
@@ -132,7 +142,7 @@ body {
 }
 
 .card-top .icon {
-    font-size: 28px;
+    font-size: 26px;
     background: #0a0e12;
     padding: 8px;
     border-radius: 8px;
@@ -219,10 +229,15 @@ button:active {
     bottom: 0;
     left: 0;
     right: 0;
+    max-width: 480px;
+    margin: 0 auto;
     display: flex;
     background: #0d131a;
     border-top: 1px solid var(--border-color);
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
     height: 60px;
+    z-index: 100;
 }
 
 .nav-btn {
