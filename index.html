@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DRONE COMMAND: Sector Zero</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="icon" href="image/scout.png">
+    <link rel="stylesheet" href="style.css?v=11">
     <script src="https://telegram.org"></script>
 </head>
 <body>
@@ -128,7 +128,7 @@
             </div>
         </section>
 
-        <!-- ВКЛАДКА 2: АНГАР ДРОНІВ -->
+        <!-- ВКЛАДКА 2: АНГАР ДРОНІВ (З ТВОЇМИ КАРТИНКАМИ) -->
         <section id="tab-hangar" class="tab-section">
             <div class="section-header">
                 <h2>🛸 АНГАР БПЛА</h2>
@@ -138,7 +138,7 @@
             <div class="buildings-grid">
                 <div class="card">
                     <div class="card-top">
-                        <span class="icon">👁️</span>
+                        <img src="image/scout.png" alt="Око" class="asset-img">
                         <div>
                             <h3>Розвідник «Око» (В наявності: <b id="count-scout">1</b>)</h3>
                             <p>Знімає «туман війни» на Радарі</p>
@@ -152,7 +152,7 @@
 
                 <div class="card">
                     <div class="card-top">
-                        <span class="icon">🐝</span>
+                        <img src="image/fpv.png" alt="Шершень" class="asset-img">
                         <div>
                             <h3>FPV «Шершень» (В наявності: <b id="count-fpv">0</b>)</h3>
                             <p>Удар по розвіданих цілях (вразливий до РЕБ)</p>
@@ -166,7 +166,7 @@
 
                 <div class="card fiber-card">
                     <div class="card-top">
-                        <span class="icon">🕸️</span>
+                        <img src="image/fiber.png" alt="Павук" class="asset-img">
                         <div>
                             <h3>Оптоволокно «Павук» (В наявності: <b id="count-fiber">0</b>)</h3>
                             <p>Ігнорує 100% ворожого РЕБ! (+20% BO)</p>
@@ -233,7 +233,7 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНЕ ВІКНО ЗМІНИ ЛОГІНА (ПРАЦЮЄ ЗАВЖДИ БЕЗ БЛОКУВАНЬ) -->
+    <!-- МОДАЛЬНЕ ВІКНО ЗМІНИ ЛОГІНА -->
     <div id="login-modal" class="modal hidden">
         <div class="modal-content">
             <h2>ЗМІНА ПОЗИВНОГО</h2>
@@ -246,8 +246,8 @@
         </div>
     </div>
 
-    <script src="shop.js?v=10"></script>
-    <script src="game.js?v=10"></script>
-    <script src="radar.js?v=10"></script>
+    <script src="shop.js?v=11"></script>
+    <script src="game.js?v=11"></script>
+    <script src="radar.js?v=11"></script>
 </body>
 </html>
