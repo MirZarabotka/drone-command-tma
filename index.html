@@ -6,8 +6,8 @@
     <title>Drone Fighters</title>
     <link rel="icon" href="image/scout.png">
     <link rel="stylesheet" href="style.css?v=16">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
 </head>
 <body>
 
@@ -183,57 +183,6 @@
             </div>
         </section>
 
-        <!-- ВКЛАДКА 2: АНГАР ДРОНІВ -->
-        <section id="tab-hangar" class="tab-section">
-            <div class="section-header">
-                <h2>🛸 АНГАР БПЛА</h2>
-                <span>Готові до бою</span>
-            </div>
-
-            <div class="buildings-grid">
-                <div class="card">
-                    <div class="card-top">
-                        <img src="image/scout.png" alt="Око" class="asset-img">
-                        <div>
-                            <h3>Розвідник «Око» (В наявності: <b id="count-scout">1</b>)</h3>
-                            <p>Знімає «туман війни» на Радарі</p>
-                        </div>
-                    </div>
-                    <div class="btn-row">
-                        <button class="btn-secondary" onclick="craftDrone('scout', 15, 10)">Зібрати (15⚙️ 10⚡)</button>
-                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-top">
-                        <img src="image/fpv.png" alt="Шершень" class="asset-img">
-                        <div>
-                            <h3>FPV «Шершень» (В наявності: <b id="count-fpv">0</b>)</h3>
-                            <p>Удар по розвіданих цілях (вразливий до РЕБ)</p>
-                        </div>
-                    </div>
-                    <div class="btn-row">
-                        <button class="btn-secondary" onclick="craftDrone('fpv', 25, 20)">Зібрати (25⚙️ 20⚡)</button>
-                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
-                    </div>
-                </div>
-
-                <div class="card fiber-card">
-                    <div class="card-top">
-                        <img src="image/fiber.png" alt="Павук" class="asset-img">
-                        <div>
-                            <h3>Оптоволокно «Павук» (В наявності: <b id="count-fiber">0</b>)</h3>
-                            <p>Ігнорує 100% ворожого РЕБ! (+20% BO)</p>
-                        </div>
-                    </div>
-                    <div class="btn-row">
-                        <button class="btn-ton" style="width:auto; flex:1;" onclick="switchTab('shop', document.querySelectorAll('.nav-btn')[3])">Купити в магазині</button>
-                        <button class="btn-action" onclick="switchTab('radar', document.querySelectorAll('.nav-btn')[2])">На Радар ➔</button>
-                    </div>
-                </div>
-            </div>
-        </section>
         <!-- ВКЛАДКА 3: РАДАР СЕКТОРУ -->
         <section id="tab-radar" class="tab-section">
             <div class="section-header">
@@ -259,14 +208,13 @@
 
     </main>
 
-    <!-- НИЖНЯ НАВІГАЦІЯ -->
+    <!-- НИЖНЯ НАВІГАЦІЯ З ПЕРЕХОДОМ В ОКРЕМИЙ АНГАР -->
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('base', this)">🛡️ База</button>
-        <button class="nav-btn" onclick="switchTab('hangar', this)">🛸 Ангар</button>
+        <button class="nav-btn" onclick="window.location.href='angar.html'">🛸 Ангар</button>
         <button class="nav-btn" onclick="switchTab('radar', this)">📡 Радар</button>
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
-
     <!-- МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ПОКРАЩЕННЯ БУДІВЛІ -->
     <div id="upgrade-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 360px;">
@@ -373,5 +321,19 @@
     <script src="shop.js?v=16"></script>
     <script src="game.js?v=16"></script>
     <script src="radar.js?v=16"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const targetTab = sessionStorage.getItem('open_tab_on_load');
+            if (targetTab) {
+                sessionStorage.removeItem('open_tab_on_load');
+                const btns = document.querySelectorAll('.bottom-nav .nav-btn');
+                const tabMap = { base: 0, radar: 2, shop: 3 };
+                const btn = btns[tabMap[targetTab]];
+                if (typeof switchTab === 'function' && btn) {
+                    switchTab(targetTab, btn);
+                }
+            }
+        });
+    </script>
 </body>
 </html>
