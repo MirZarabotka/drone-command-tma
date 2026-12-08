@@ -5,17 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Drone Front — Ангар БПЛА</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css">
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body {
-            margin: 0; padding: 0 0 84px 0;
+        html, body {
+            width: 100%; max-width: 100%; margin: 0; padding: 0;
             background: #090d16; color: #e6edf3;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             overflow-x: hidden;
         }
+        body { padding-bottom: 84px; }
         .top-hud {
             position: sticky; top: 0; z-index: 50;
+            width: 100%; max-width: 640px; margin: 0 auto;
             background: rgba(13, 17, 23, 0.96);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid #1f2937;
@@ -57,13 +58,13 @@
             padding: 6px 8px; font-size: 12px; font-weight: 700; text-align: center;
         }
         .attack-banner {
-            display: none; margin: 10px 12px 0; padding: 10px 12px;
-            background: rgba(218, 54, 51, 0.18); border: 1px solid #f85149;
+            display: none; width: calc(100% - 24px); max-width: 616px; margin: 10px auto 0;
+            padding: 10px 12px; background: rgba(218, 54, 51, 0.18); border: 1px solid #f85149;
             border-radius: 10px; color: #ff7b72; font-size: 12px; font-weight: 800;
             text-align: center; cursor: pointer;
         }
         .attack-banner.visible { display: block; }
-        .wrap { padding: 12px; max-width: 640px; margin: 0 auto; }
+        .wrap { padding: 12px; width: 100%; max-width: 640px; margin: 0 auto; }
         .base-card {
             background: linear-gradient(145deg, #131b2e, #0d1322);
             border: 1px solid #263554; border-radius: 14px; padding: 14px;
@@ -110,7 +111,7 @@
             background: #111827; border: 1px solid #1f2937; border-radius: 14px;
             padding: 12px; margin-bottom: 12px;
         }
-        .drone-item-card.locked { opacity: 0.85; border-style: dashed; border-color: #30363d; }
+        .drone-item-card.locked { opacity: 0.88; border-style: dashed; border-color: #30363d; }
         .drone-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
         .drone-thumb {
             width: 50px; height: 50px; border-radius: 12px;
@@ -183,13 +184,14 @@
             line-height: 1.45; color: #c9d1d9;
         }
         .bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 640px; z-index: 60;
             background: #0d1117; border-top: 1px solid #1f2937;
             display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
         }
         .nav-btn {
             background: none; border: none; color: #8b949e; font-size: 11px;
-            font-weight: 700; padding: 6px 2px; cursor: pointer;
+            font-weight: 700; padding: 6px 2px; cursor: pointer; text-align: center;
         }
         .nav-btn.active { color: #58a6ff; }
     </style>
@@ -247,7 +249,6 @@
                 Покращити до 2 рівня
             </button>
         </section>
-
         <div class="cat-tabs">
             <button type="button" class="drone-tab-btn active" onclick="selectDroneCategory('scout', this)">
                 <span style="font-size:18px;">📡</span>
@@ -403,39 +404,39 @@
         const DRONES_DB = {
             scout: [
                 { id: 'scout_1', tier: 1, cat: 'scout', name: 'Розвідник «Око-1»', icon: '🛰️', reqBase: 1, prevReqs: [], en: 30, pl: 15, comp: 5, buildSec: 15, p1Label: 'Радар', p1Base: 100, p2Label: 'Швидкість', p2Base: 50, desc: 'Базовий тактичний квадрокоптер ближньої розвідки. Виявляє ворожі цілі у першому секторі.' },
-                { id: 'scout_2', tier: 2, cat: 'scout', name: '«Сокіл-М»', icon: '🦅', reqBase: 3, prevReqs: [{ id: 'scout_1', lvl: 2 }], en: 55, pl: 28, comp: 12, buildSec: 25, p1Label: 'Радар', p1Base: 165, p2Label: 'Швидкість', p2Base: 62, desc: 'Маневрений розвідник із покращеною денною оптикою та збільшеним часом патрулювання.' },
-                { id: 'scout_3', tier: 3, cat: 'scout', name: '«Стриж-Р»', icon: '📡', reqBase: 5, prevReqs: [{ id: 'scout_2', lvl: 2 }], en: 90, pl: 45, comp: 22, buildSec: 40, p1Label: 'Радар', p1Base: 250, p2Label: 'Швидкість', p2Base: 76, desc: 'Високошвидкісний розвідник для швидкого прольоту над укріпленими зонами РЕБ.' },
-                { id: 'scout_4', tier: 4, cat: 'scout', name: '«Пугач-Т»', icon: '🦉', reqBase: 8, prevReqs: [{ id: 'scout_3', lvl: 3 }], en: 140, pl: 70, comp: 38, buildSec: 60, p1Label: 'Радар', p1Base: 360, p2Label: 'Швидкість', p2Base: 84, desc: 'Нічний розвідувальний БПЛА з тепловізійною матрицею для пошуку замаскованої техніки.' },
-                { id: 'scout_5', tier: 5, cat: 'scout', name: '«Беркут-Х»', icon: '🔭', reqBase: 11, prevReqs: [{ id: 'scout_4', lvl: 3 }], en: 210, pl: 105, comp: 60, buildSec: 90, p1Label: 'Радар', p1Base: 510, p2Label: 'Швидкість', p2Base: 95, desc: 'БПЛА середнього радіусу дії з лазерним цілевказівником для коригування ударних груп.' },
-                { id: 'scout_6', tier: 6, cat: 'scout', name: '«Тінь-6»', icon: '🦇', reqBase: 14, prevReqs: [{ id: 'scout_5', lvl: 4 }], en: 310, pl: 155, comp: 95, buildSec: 130, p1Label: 'Радар', p1Base: 720, p2Label: 'Швидкість', p2Base: 108, desc: 'Малопомітний планер зі зниженою радіолокаційною сигнатурою та безшумним двигуном.' },
-                { id: 'scout_7', tier: 7, cat: 'scout', name: '«Крук-РТР»', icon: '📻', reqBase: 17, prevReqs: [{ id: 'scout_6', lvl: 4 }], en: 450, pl: 225, comp: 140, buildSec: 180, p1Label: 'Радар', p1Base: 980, p2Label: 'Швидкість', p2Base: 118, desc: 'Комплекс радіотехнічної розвідки: пеленгує ворожі станції РЕБ та пульти операторів.' },
-                { id: 'scout_8', tier: 8, cat: 'scout', name: '«Яструб-Страто»', icon: '✈️', reqBase: 21, prevReqs: [{ id: 'scout_7', lvl: 5 }], en: 640, pl: 320, comp: 210, buildSec: 240, p1Label: 'Радар', p1Base: 1350, p2Label: 'Швидкість', p2Base: 132, desc: 'Висотний розвідувальний комплекс із синтезованою апертурою радара для глибокого тилу.' },
-                { id: 'scout_9', tier: 9, cat: 'scout', name: '«Привид-9»', icon: '👻', reqBase: 25, prevReqs: [{ id: 'scout_8', lvl: 6 }], en: 900, pl: 450, comp: 310, buildSec: 320, p1Label: 'Радар', p1Base: 1850, p2Label: 'Швидкість', p2Base: 148, desc: 'Стелс-розвідник із композитних матеріалів та захищеним супутниковим каналом зв’язку.' },
-                { id: 'scout_10', tier: 10, cat: 'scout', name: '«Оракул-АІ»', icon: '🧠', reqBase: 29, prevReqs: [{ id: 'scout_9', lvl: 7 }], en: 1280, pl: 640, comp: 450, buildSec: 420, p1Label: 'Радар', p1Base: 2600, p2Label: 'Швидкість', p2Base: 165, desc: 'Автономний стратегічний розвідник зі штучним інтелектом, що сканує цілі сектори за секунди.' }
+                { id: 'scout_2', tier: 2, cat: 'scout', name: '«Сокіл-М»', icon: '🦅', reqBase: 3, prevReqs: [{ id: 'scout_1', lvl: 5 }], en: 55, pl: 28, comp: 12, buildSec: 25, p1Label: 'Радар', p1Base: 165, p2Label: 'Швидкість', p2Base: 62, desc: 'Маневрений розвідник із покращеною денною оптикою та збільшеним часом патрулювання.' },
+                { id: 'scout_3', tier: 3, cat: 'scout', name: '«Стриж-Р»', icon: '📡', reqBase: 5, prevReqs: [{ id: 'scout_1', lvl: 10 }, { id: 'scout_2', lvl: 7 }], en: 90, pl: 45, comp: 22, buildSec: 40, p1Label: 'Радар', p1Base: 250, p2Label: 'Швидкість', p2Base: 76, desc: 'Високошвидкісний розвідник для швидкого прольоту над укріпленими зонами РЕБ.' },
+                { id: 'scout_4', tier: 4, cat: 'scout', name: '«Пугач-Т»', icon: '🦉', reqBase: 8, prevReqs: [{ id: 'scout_1', lvl: 11 }, { id: 'scout_2', lvl: 8 }, { id: 'scout_3', lvl: 6 }], en: 140, pl: 70, comp: 38, buildSec: 60, p1Label: 'Радар', p1Base: 360, p2Label: 'Швидкість', p2Base: 84, desc: 'Нічний розвідувальний БПЛА з тепловізійною матрицею для пошуку замаскованої техніки.' },
+                { id: 'scout_5', tier: 5, cat: 'scout', name: '«Беркут-Х»', icon: '🔭', reqBase: 11, prevReqs: [{ id: 'scout_2', lvl: 11 }, { id: 'scout_3', lvl: 8 }, { id: 'scout_4', lvl: 6 }], en: 210, pl: 105, comp: 60, buildSec: 90, p1Label: 'Радар', p1Base: 510, p2Label: 'Швидкість', p2Base: 95, desc: 'БПЛА середнього радіусу дії з лазерним цілевказівником для коригування ударних груп.' },
+                { id: 'scout_6', tier: 6, cat: 'scout', name: '«Тінь-6»', icon: '🦇', reqBase: 14, prevReqs: [{ id: 'scout_3', lvl: 11 }, { id: 'scout_4', lvl: 8 }, { id: 'scout_5', lvl: 6 }], en: 310, pl: 155, comp: 95, buildSec: 130, p1Label: 'Радар', p1Base: 720, p2Label: 'Швидкість', p2Base: 108, desc: 'Малопомітний планер зі зниженою радіолокаційною сигнатурою та безшумним двигуном.' },
+                { id: 'scout_7', tier: 7, cat: 'scout', name: '«Крук-РТР»', icon: '📻', reqBase: 17, prevReqs: [{ id: 'scout_4', lvl: 11 }, { id: 'scout_5', lvl: 8 }, { id: 'scout_6', lvl: 7 }], en: 450, pl: 225, comp: 140, buildSec: 180, p1Label: 'Радар', p1Base: 980, p2Label: 'Швидкість', p2Base: 118, desc: 'Комплекс радіотехнічної розвідки: пеленгує ворожі станції РЕБ та пульти операторів.' },
+                { id: 'scout_8', tier: 8, cat: 'scout', name: '«Яструб-Страто»', icon: '✈️', reqBase: 21, prevReqs: [{ id: 'scout_5', lvl: 11 }, { id: 'scout_6', lvl: 9 }, { id: 'scout_7', lvl: 7 }], en: 640, pl: 320, comp: 210, buildSec: 240, p1Label: 'Радар', p1Base: 1350, p2Label: 'Швидкість', p2Base: 132, desc: 'Висотний розвідувальний комплекс із синтезованою апертурою радара для глибокого тилу.' },
+                { id: 'scout_9', tier: 9, cat: 'scout', name: '«Привид-9»', icon: '👻', reqBase: 25, prevReqs: [{ id: 'scout_6', lvl: 11 }, { id: 'scout_7', lvl: 9 }, { id: 'scout_8', lvl: 8 }], en: 900, pl: 450, comp: 310, buildSec: 320, p1Label: 'Радар', p1Base: 1850, p2Label: 'Швидкість', p2Base: 148, desc: 'Стелс-розвідник із композитних матеріалів та захищеним супутниковим каналом зв’язку.' },
+                { id: 'scout_10', tier: 10, cat: 'scout', name: '«Оракул-АІ»', icon: '🧠', reqBase: 29, prevReqs: [{ id: 'scout_7', lvl: 11 }, { id: 'scout_8', lvl: 10 }, { id: 'scout_9', lvl: 9 }], en: 1280, pl: 640, comp: 450, buildSec: 420, p1Label: 'Радар', p1Base: 2600, p2Label: 'Швидкість', p2Base: 165, desc: 'Автономний стратегічний розвідник зі штучним інтелектом, що сканує цілі сектори за секунди.' }
             ],
             attack: [
                 { id: 'att_1', tier: 1, cat: 'attack', name: 'FPV «Шершень»', icon: '🐝', reqBase: 1, prevReqs: [], en: 40, pl: 20, comp: 10, buildSec: 20, p1Label: 'Атака', p1Base: 45, p2Label: 'Бронебійність', p2Base: 30, desc: 'Швидкий маневровий FPV-дрон камікадзе для точкового ураження техніки та укріплень.' },
-                { id: 'att_2', tier: 2, cat: 'attack', name: '«Оса-Тандем»', icon: '💥', reqBase: 4, prevReqs: [{ id: 'att_1', lvl: 2 }], en: 75, pl: 35, comp: 20, buildSec: 35, p1Label: 'Атака', p1Base: 85, p2Label: 'Бронебійність', p2Base: 55, desc: 'Посилений ударний дрон із тандемною бойовою частиною проти динамічного захисту.' },
-                { id: 'att_3', tier: 3, cat: 'attack', name: '«Кобра-Опто»', icon: '🐍', reqBase: 7, prevReqs: [{ id: 'att_2', lvl: 2 }], en: 120, pl: 60, comp: 35, buildSec: 50, p1Label: 'Атака', p1Base: 140, p2Label: 'Бронебійність', p2Base: 85, desc: 'Ударний БПЛА на оптоволоконній котушці — повністю несприйнятливий до ворожих систем РЕБ.' },
-                { id: 'att_4', tier: 4, cat: 'attack', name: '«Кажан-Скид»', icon: '💣', reqBase: 10, prevReqs: [{ id: 'att_3', lvl: 3 }], en: 185, pl: 90, comp: 55, buildSec: 75, p1Label: 'Атака', p1Base: 220, p2Label: 'Бронебійність', p2Base: 115, desc: 'Багаторазовий нічний бомбер із тепловізором та системою точного скидання боєприпасів.' },
-                { id: 'att_5', tier: 5, cat: 'attack', name: '«Перун-Бараж»', icon: '⚡', reqBase: 13, prevReqs: [{ id: 'att_4', lvl: 3 }], en: 270, pl: 135, comp: 85, buildSec: 110, p1Label: 'Атака', p1Base: 340, p2Label: 'Бронебійність', p2Base: 155, desc: 'Баражуючий боєприпас крилатого типу для ураження артилерії та складів у тилу.' },
-                { id: 'att_6', tier: 6, cat: 'attack', name: '«Грім-М»', icon: '🔥', reqBase: 16, prevReqs: [{ id: 'att_5', lvl: 4 }], en: 390, pl: 195, comp: 130, buildSec: 150, p1Label: 'Атака', p1Base: 510, p2Label: 'Бронебійність', p2Base: 210, desc: 'Важкий ударний дрон із термобаричною бойовою частиною для знищення укріплених бункерів.' },
-                { id: 'att_7', tier: 7, cat: 'attack', name: '«Валькірія-Рій»', icon: '🚀', reqBase: 19, prevReqs: [{ id: 'att_6', lvl: 4 }], en: 560, pl: 280, comp: 190, buildSec: 200, p1Label: 'Атака', p1Base: 760, p2Label: 'Бронебійність', p2Base: 280, desc: 'Дрон-матка, що несе групу міні-FPV для одночасного прориву ешелонованої ППО.' },
-                { id: 'att_8', tier: 8, cat: 'attack', name: '«Молот-8»', icon: '🔨', reqBase: 22, prevReqs: [{ id: 'att_7', lvl: 5 }], en: 800, pl: 400, comp: 275, buildSec: 260, p1Label: 'Атака', p1Base: 1120, p2Label: 'Бронебійність', p2Base: 370, desc: 'Реактивний ударний БПЛА великої дальності для пробиття важких інженерних споруд.' },
-                { id: 'att_9', tier: 9, cat: 'attack', name: '«Фенікс-Стелс»', icon: '🦅', reqBase: 26, prevReqs: [{ id: 'att_8', lvl: 6 }], en: 1140, pl: 570, comp: 390, buildSec: 340, p1Label: 'Атака', p1Base: 1650, p2Label: 'Бронебійність', p2Base: 490, desc: 'Малопомітний ударний комплекс із системою автоматичного захоплення цілі на фінальній ділянці.' },
-                { id: 'att_10', tier: 10, cat: 'attack', name: '«Судний День»', icon: '☢️', reqBase: 30, prevReqs: [{ id: 'att_9', lvl: 7 }], en: 1600, pl: 800, comp: 560, buildSec: 450, p1Label: 'Атака', p1Base: 2450, p2Label: 'Бронебійність', p2Base: 650, desc: 'Стратегічний безпілотний ракетоносій максимальної руйнівної потужності.' }
+                { id: 'att_2', tier: 2, cat: 'attack', name: '«Оса-Тандем»', icon: '💥', reqBase: 4, prevReqs: [{ id: 'att_1', lvl: 5 }], en: 75, pl: 35, comp: 20, buildSec: 35, p1Label: 'Атака', p1Base: 85, p2Label: 'Бронебійність', p2Base: 55, desc: 'Посилений ударний дрон із тандемною бойовою частиною проти динамічного захисту.' },
+                { id: 'att_3', tier: 3, cat: 'attack', name: '«Кобра-Опто»', icon: '🐍', reqBase: 7, prevReqs: [{ id: 'att_1', lvl: 10 }, { id: 'att_2', lvl: 7 }], en: 120, pl: 60, comp: 35, buildSec: 50, p1Label: 'Атака', p1Base: 140, p2Label: 'Бронебійність', p2Base: 85, desc: 'Ударний БПЛА на оптоволоконній котушці — повністю несприйнятливий до ворожих систем РЕБ.' },
+                { id: 'att_4', tier: 4, cat: 'attack', name: '«Кажан-Скид»', icon: '💣', reqBase: 10, prevReqs: [{ id: 'att_1', lvl: 11 }, { id: 'att_2', lvl: 8 }, { id: 'att_3', lvl: 6 }], en: 185, pl: 90, comp: 55, buildSec: 75, p1Label: 'Атака', p1Base: 220, p2Label: 'Бронебійність', p2Base: 115, desc: 'Багаторазовий нічний бомбер із тепловізором та системою точного скидання боєприпасів.' },
+                { id: 'att_5', tier: 5, cat: 'attack', name: '«Перун-Бараж»', icon: '⚡', reqBase: 13, prevReqs: [{ id: 'att_2', lvl: 11 }, { id: 'att_3', lvl: 8 }, { id: 'att_4', lvl: 6 }], en: 270, pl: 135, comp: 85, buildSec: 110, p1Label: 'Атака', p1Base: 340, p2Label: 'Бронебійність', p2Base: 155, desc: 'Баражуючий боєприпас крилатого типу для ураження артилерії та складів у тилу.' },
+                { id: 'att_6', tier: 6, cat: 'attack', name: '«Грім-М»', icon: '🔥', reqBase: 16, prevReqs: [{ id: 'att_3', lvl: 11 }, { id: 'att_4', lvl: 8 }, { id: 'att_5', lvl: 6 }], en: 390, pl: 195, comp: 130, buildSec: 150, p1Label: 'Атака', p1Base: 510, p2Label: 'Бронебійність', p2Base: 210, desc: 'Важкий ударний дрон із термобаричною бойовою частиною для знищення укріплених бункерів.' },
+                { id: 'att_7', tier: 7, cat: 'attack', name: '«Валькірія-Рій»', icon: '🚀', reqBase: 19, prevReqs: [{ id: 'att_4', lvl: 11 }, { id: 'att_5', lvl: 8 }, { id: 'att_6', lvl: 7 }], en: 560, pl: 280, comp: 190, buildSec: 200, p1Label: 'Атака', p1Base: 760, p2Label: 'Бронебійність', p2Base: 280, desc: 'Дрон-матка, що несе групу міні-FPV для одночасного прориву ешелонованої ППО.' },
+                { id: 'att_8', tier: 8, cat: 'attack', name: '«Молот-8»', icon: '🔨', reqBase: 22, prevReqs: [{ id: 'att_5', lvl: 11 }, { id: 'att_6', lvl: 9 }, { id: 'att_7', lvl: 7 }], en: 800, pl: 400, comp: 275, buildSec: 260, p1Label: 'Атака', p1Base: 1120, p2Label: 'Бронебійність', p2Base: 370, desc: 'Реактивний ударний БПЛА великої дальності для пробиття важких інженерних споруд.' },
+                { id: 'att_9', tier: 9, cat: 'attack', name: '«Фенікс-Стелс»', icon: '🦅', reqBase: 26, prevReqs: [{ id: 'att_6', lvl: 11 }, { id: 'att_7', lvl: 9 }, { id: 'att_8', lvl: 8 }], en: 1140, pl: 570, comp: 390, buildSec: 340, p1Label: 'Атака', p1Base: 1650, p2Label: 'Бронебійність', p2Base: 490, desc: 'Малопомітний ударний комплекс із системою автоматичного захоплення цілі на фінальній ділянці.' },
+                { id: 'att_10', tier: 10, cat: 'attack', name: '«Судний День»', icon: '☢️', reqBase: 30, prevReqs: [{ id: 'att_7', lvl: 11 }, { id: 'att_8', lvl: 10 }, { id: 'att_9', lvl: 9 }], en: 1600, pl: 800, comp: 560, buildSec: 450, p1Label: 'Атака', p1Base: 2450, p2Label: 'Бронебійність', p2Base: 650, desc: 'Стратегічний безпілотний ракетоносій максимальної руйнівної потужності.' }
             ],
             defense: [
                 { id: 'def_1', tier: 1, cat: 'defense', name: 'Перехоплювач «Щит-1»', icon: '🛡️', reqBase: 2, prevReqs: [], en: 35, pl: 18, comp: 10, buildSec: 20, p1Label: 'Захист РЕБ', p1Base: 55, p2Label: 'Перехоплення', p2Base: 40, desc: 'Швидкісний зенітний дрон-перехоплювач для тарану ворожих розвідників.' },
-                { id: 'def_2', tier: 2, cat: 'defense', name: '«Сітка-М»', icon: '🕸️', reqBase: 4, prevReqs: [{ id: 'def_1', lvl: 2 }], en: 65, pl: 32, comp: 18, buildSec: 35, p1Label: 'Захист РЕБ', p1Base: 95, p2Label: 'Перехоплення', p2Base: 65, desc: 'Патрульний коптер із сіткометом для захоплення ворожих FPV-дронів у повітрі.' },
-                { id: 'def_3', tier: 3, cat: 'defense', name: '«Хвиля-РЕБ»', icon: '📶', reqBase: 7, prevReqs: [{ id: 'def_2', lvl: 2 }], en: 110, pl: 55, comp: 32, buildSec: 50, p1Label: 'Захист РЕБ', p1Base: 155, p2Label: 'Перехоплення', p2Base: 95, desc: 'Повітряний ретранслятор перешкод, що пригнічує канали керування ворожих БПЛА.' },
-                { id: 'def_4', tier: 4, cat: 'defense', name: '«Бар’єр-4»', icon: '🚧', reqBase: 10, prevReqs: [{ id: 'def_3', lvl: 3 }], en: 175, pl: 85, comp: 52, buildSec: 75, p1Label: 'Захист РЕБ', p1Base: 245, p2Label: 'Перехоплення', p2Base: 130, desc: 'Автоматичний патрульний перехоплювач із радіолокаційним наведенням на ціль.' },
-                { id: 'def_5', tier: 5, cat: 'defense', name: '«Купол-П»', icon: '🌐', reqBase: 13, prevReqs: [{ id: 'def_4', lvl: 3 }], en: 260, pl: 130, comp: 80, buildSec: 110, p1Label: 'Захист РЕБ', p1Base: 375, p2Label: 'Перехоплення', p2Base: 175, desc: 'Мобільна повітряна платформа РЕБ із круговим прикриттям периметру штабу.' },
-                { id: 'def_6', tier: 6, cat: 'defense', name: '«Мисливець-6»', icon: '🎯', reqBase: 16, prevReqs: [{ id: 'def_5', lvl: 4 }], en: 380, pl: 190, comp: 125, buildSec: 150, p1Label: 'Захист РЕБ', p1Base: 560, p2Label: 'Перехоплення', p2Base: 235, desc: 'Дрон-винищувач із дробовим модулем для знищення цілого рою ударних безпілотників.' },
-                { id: 'def_7', tier: 7, cat: 'defense', name: '«Імпульс-ЕМІ»', icon: '🔋', reqBase: 19, prevReqs: [{ id: 'def_6', lvl: 4 }], en: 540, pl: 270, comp: 185, buildSec: 200, p1Label: 'Захист РЕБ', p1Base: 820, p2Label: 'Перехоплення', p2Base: 310, desc: 'Генератор спрямованого електромагнітного імпульсу, що випалює електроніку ворожих дронів.' },
-                { id: 'def_8', tier: 8, cat: 'defense', name: '«Егіда-8»', icon: '💠', reqBase: 23, prevReqs: [{ id: 'def_7', lvl: 5 }], en: 780, pl: 390, comp: 265, buildSec: 260, p1Label: 'Захист РЕБ', p1Base: 1200, p2Label: 'Перехоплення', p2Base: 410, desc: 'Багатоканальний зенітний комплекс повітряного базування для перехоплення реактивних цілей.' },
-                { id: 'def_9', tier: 9, cat: 'defense', name: '«Промінь-Л»', icon: '🔆', reqBase: 27, prevReqs: [{ id: 'def_8', lvl: 6 }], en: 1100, pl: 550, comp: 380, buildSec: 340, p1Label: 'Захист РЕБ', p1Base: 1750, p2Label: 'Перехоплення', p2Base: 540, desc: 'Експериментальний дрон із лазерним модулем осліплення оптичних сенсорів противника.' },
-                { id: 'def_10', tier: 10, cat: 'defense', name: '«Небесний Форт»', icon: '🏰', reqBase: 30, prevReqs: [{ id: 'def_9', lvl: 7 }], en: 1550, pl: 775, comp: 540, buildSec: 450, p1Label: 'Захист РЕБ', p1Base: 2550, p2Label: 'Перехоплення', p2Base: 710, desc: 'Важкий стратосферний комплекс ППО та РЕБ, що створює непробивний захисний купол.' }
+                { id: 'def_2', tier: 2, cat: 'defense', name: '«Сітка-М»', icon: '🕸️', reqBase: 4, prevReqs: [{ id: 'def_1', lvl: 5 }], en: 65, pl: 32, comp: 18, buildSec: 35, p1Label: 'Захист РЕБ', p1Base: 95, p2Label: 'Перехоплення', p2Base: 65, desc: 'Патрульний коптер із сіткометом для захоплення ворожих FPV-дронів у повітрі.' },
+                { id: 'def_3', tier: 3, cat: 'defense', name: '«Хвиля-РЕБ»', icon: '📶', reqBase: 7, prevReqs: [{ id: 'def_1', lvl: 10 }, { id: 'def_2', lvl: 7 }], en: 110, pl: 55, comp: 32, buildSec: 50, p1Label: 'Захист РЕБ', p1Base: 155, p2Label: 'Перехоплення', p2Base: 95, desc: 'Повітряний ретранслятор перешкод, що пригнічує канали керування ворожих БПЛА.' },
+                { id: 'def_4', tier: 4, cat: 'defense', name: '«Бар’єр-4»', icon: '🚧', reqBase: 10, prevReqs: [{ id: 'def_1', lvl: 11 }, { id: 'def_2', lvl: 8 }, { id: 'def_3', lvl: 6 }], en: 175, pl: 85, comp: 52, buildSec: 75, p1Label: 'Захист РЕБ', p1Base: 245, p2Label: 'Перехоплення', p2Base: 130, desc: 'Автоматичний патрульний перехоплювач із радіолокаційним наведенням на ціль.' },
+                { id: 'def_5', tier: 5, cat: 'defense', name: '«Купол-П»', icon: '🌐', reqBase: 13, prevReqs: [{ id: 'def_2', lvl: 11 }, { id: 'def_3', lvl: 8 }, { id: 'def_4', lvl: 6 }], en: 260, pl: 130, comp: 80, buildSec: 110, p1Label: 'Захист РЕБ', p1Base: 375, p2Label: 'Перехоплення', p2Base: 175, desc: 'Мобільна повітряна платформа РЕБ із круговим прикриттям периметру штабу.' },
+                { id: 'def_6', tier: 6, cat: 'defense', name: '«Мисливець-6»', icon: '🎯', reqBase: 16, prevReqs: [{ id: 'def_3', lvl: 11 }, { id: 'def_4', lvl: 8 }, { id: 'def_5', lvl: 6 }], en: 380, pl: 190, comp: 125, buildSec: 150, p1Label: 'Захист РЕБ', p1Base: 560, p2Label: 'Перехоплення', p2Base: 235, desc: 'Дрон-винищувач із дробовим модулем для знищення цілого рою ударних безпілотників.' },
+                { id: 'def_7', tier: 7, cat: 'defense', name: '«Імпульс-ЕМІ»', icon: '🔋', reqBase: 19, prevReqs: [{ id: 'def_4', lvl: 11 }, { id: 'def_5', lvl: 8 }, { id: 'def_6', lvl: 7 }], en: 540, pl: 270, comp: 185, buildSec: 200, p1Label: 'Захист РЕБ', p1Base: 820, p2Label: 'Перехоплення', p2Base: 310, desc: 'Генератор спрямованого електромагнітного імпульсу, що випалює електроніку ворожих дронів.' },
+                { id: 'def_8', tier: 8, cat: 'defense', name: '«Егіда-8»', icon: '💠', reqBase: 23, prevReqs: [{ id: 'def_5', lvl: 11 }, { id: 'def_6', lvl: 9 }, { id: 'def_7', lvl: 7 }], en: 780, pl: 390, comp: 265, buildSec: 260, p1Label: 'Захист РЕБ', p1Base: 1200, p2Label: 'Перехоплення', p2Base: 410, desc: 'Багатоканальний зенітний комплекс повітряного базування для перехоплення реактивних цілей.' },
+                { id: 'def_9', tier: 9, cat: 'defense', name: '«Промінь-Л»', icon: '🔆', reqBase: 27, prevReqs: [{ id: 'def_6', lvl: 11 }, { id: 'def_7', lvl: 9 }, { id: 'def_8', lvl: 8 }], en: 1100, pl: 550, comp: 380, buildSec: 340, p1Label: 'Захист РЕБ', p1Base: 1750, p2Label: 'Перехоплення', p2Base: 540, desc: 'Експериментальний дрон із лазерним модулем осліплення оптичних сенсорів противника.' },
+                { id: 'def_10', tier: 10, cat: 'defense', name: '«Небесний Форт»', icon: '🏰', reqBase: 30, prevReqs: [{ id: 'def_7', lvl: 11 }, { id: 'def_8', lvl: 10 }, { id: 'def_9', lvl: 9 }], en: 1550, pl: 775, comp: 540, buildSec: 450, p1Label: 'Захист РЕБ', p1Base: 2550, p2Label: 'Перехоплення', p2Base: 710, desc: 'Важкий стратосферний комплекс ППО та РЕБ, що створює непробивний захисний купол.' }
             ]
         };
         function loadAngarData() {
@@ -540,6 +541,7 @@
                 const met = prevItem.level >= req.lvl;
                 if (!met) allOk = false;
                 details.push({
+                    tier: prevCfg ? prevCfg.tier : '',
                     name: prevCfg ? prevCfg.name : req.id,
                     currentLvl: prevItem.level,
                     needLvl: req.lvl,
@@ -556,11 +558,15 @@
                 const baseMark = baseUnlocked ? '✅' : '❌';
                 reqBlock += `${trA('reqOpenHeader')}\n`;
                 reqBlock += `${baseMark} ${trA('reqBaseLine')}: ${angarState.baseLevel} / ${cfg.reqBase} ${trA('lvlGen')}\n`;
-                if (prevCheck.details.length > 0) {
-                    for (const d of prevCheck.details) {
-                        const mark = d.met ? '✅' : '❌';
-                        reqBlock += `${mark} ${d.name}: ${d.currentLvl} / ${d.needLvl} ${trA('lvlGen')}\n`;
-                    }
+
+                // Показуємо ті вимоги попередніх дронів, які ще НЕ виконані, або вже оновлені для цього тиру
+                const pendingReqs = prevCheck.details.filter(d => !d.met);
+                const listToShow = pendingReqs.length > 0 ? pendingReqs : prevCheck.details;
+
+                for (const d of listToShow) {
+                    const mark = d.met ? '✅' : '❌';
+                    const tierPrefix = d.tier ? `#${d.tier} ` : '';
+                    reqBlock += `${mark} ${tierPrefix}${d.name}: ${d.currentLvl} / ${d.needLvl} ${trA('lvlGen')}\n`;
                 }
             } else if (it.level < MAX_DRONE_LVL) {
                 const nextLvl = it.level + 1;
