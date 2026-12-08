@@ -18,18 +18,21 @@
             width: calc(100% - 24px);
             max-width: 616px;
             margin: 10px auto 0;
-            padding: 10px 12px;
-            background: rgba(239, 68, 68, 0.16);
+            padding: 11px 12px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(127, 29, 29, 0.35));
             border: 1px solid #ef4444;
             border-radius: 10px;
             color: #fca5a5;
             font-size: 12px;
-            font-weight: 800;
-            text-align: center;
-            cursor: pointer;
-            box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
+            text-align: left;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.3);
+            animation: pulseRaid 1.5s infinite alternate;
         }
         .attack-banner.visible { display: block; }
+        @keyframes pulseRaid {
+            from { box-shadow: 0 0 6px rgba(239, 68, 68, 0.25); }
+            to { box-shadow: 0 0 18px rgba(239, 68, 68, 0.7); }
+        }
         .progress-track {
             width: 100%;
             height: 8px;
@@ -264,7 +267,7 @@
             <div class="res-item" title="Енергія">⚡ <span id="res-energy">100</span></div>
             <div class="res-item" title="Метал (Шестерні)">⚙️ <span id="res-composite">50</span></div>
             <div class="res-item" title="Пластик (Полімери)">🧱 <span id="res-plastic">137</span></div>
-            <div class="res-item war-points" title="Бойові Очки">🎖️ <span id="res-bo">0</span> BO</div>
+            <div class="res-item war-points">🎖️ <span id="res-bo">0</span> BO</div>
         </div>
     </header>
 
@@ -273,9 +276,21 @@
         <span id="total-drones-badge" style="color:#00ff88; font-weight:bold;">Всього: 1 шт.</span>
     </div>
 
-    <div id="angar-attack-alert" class="attack-banner" onclick="goToMainTab('radar')" data-i18n="alertBanner">
-        ⚠️ УВАГА! БАЗА ПІД АТАКОЮ ВОРОГА! ПЕРЕЙДІТЬ НА РАДАР!
+    <!-- Блок тривоги нальоту на базу з таймером та кнопкою форсажу РЕБ -->
+    <div id="angar-attack-alert" class="attack-banner">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span id="txt-raid-title" style="color: #ff7b72; font-weight: 800; font-size: 13px;">🚨 ТРИВОГА! НАЛІТ НА ВАШУ БАЗУ!</span>
+            <span id="raid-timer-badge" style="background: rgba(239, 68, 68, 0.25); border: 1px solid #ef4444; padding: 2px 7px; border-radius: 8px; font-size: 11px; color: #fca5a5;">⏱️ 0хв 00с</span>
+        </div>
+        <div style="font-size: 12px; color: #e6edf3; margin-bottom: 8px;">
+            <span id="txt-raid-enemy">Сила ворожого загону:</span> <b id="raid-enemy-pwr" style="color: #f87171;">160 МВт</b> |
+            <span id="txt-raid-reb">Ваш РЕБ:</span> <b id="raid-my-reb" style="color: #00ff88;">250 МВт</b>
+        </div>
+        <button type="button" id="btn-raid-boost" class="btn-action" style="width: 100%; background: #b91c1c; color: #fff; border: 1px solid #f87171;" onclick="boostRebDuringRaid()">
+            ⚡ Форсаж РЕБ (+120 МВт за 40 ⚡)
+        </button>
     </div>
+
     <main class="angar-wrap">
         <div class="section-header">
             <h2 data-i18n="pageTitle">🏭 АНГАР БПЛА</h2>
@@ -349,20 +364,38 @@
             if (!gs.bonusProd) gs.bonusProd = { energy: 0, composite: 0, reb: 0 };
             if (!gs.drones) gs.drones = { scout: 1, fpv: 0, fiber: 0 };
 
-            let plasticVal = typeof gs.plastic === 'number'
-                ? gs.plastic
-                : parseInt(localStorage.getItem('df_plastic') || localStorage.getItem('plastic') || '137', 10);
-            if (isNaN(plasticVal)) plasticVal = 0;
-            gs.plastic = plasticVal;
+            let extPl = -1;
+            try {
+                const extObj = JSON.parse(localStorage.getItem('df_base_ext_v1') || 'null');
+                if (extObj && typeof extObj.plastic === 'number') extPl = Math.floor(extObj.plastic);
+            } catch (e) {}
+
+            if (extPl >= 0) {
+                gs.plastic = extPl;
+            } else {
+                let plasticVal = typeof gs.plastic === 'number'
+                    ? gs.plastic
+                    : parseInt(localStorage.getItem('df_plastic') || localStorage.getItem('plastic') || '137', 10);
+                if (isNaN(plasticVal)) plasticVal = 0;
+                gs.plastic = plasticVal;
+            }
 
             return gs;
         }
 
         function saveUnifiedState(gs) {
             gs.lastTickTime = Date.now();
+            const plFloor = Math.floor(gs.plastic);
             localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(gs));
-            localStorage.setItem('df_plastic', String(Math.floor(gs.plastic)));
-            localStorage.setItem('plastic', String(Math.floor(gs.plastic)));
+            localStorage.setItem('df_plastic', String(plFloor));
+            localStorage.setItem('plastic', String(plFloor));
+            try {
+                const extObj = JSON.parse(localStorage.getItem('df_base_ext_v1') || 'null');
+                if (extObj) {
+                    extObj.plastic = plFloor;
+                    localStorage.setItem('df_base_ext_v1', JSON.stringify(extObj));
+                }
+            } catch (e) {}
         }
 
         function calcUnifiedPlayerLevel(gs) {
@@ -386,10 +419,15 @@
 
             return { currentDefense, maxDefense, attackPower };
         }
+
         const FALLBACK_I18N_UK = {
             backBtn: '← Штаб', pageTitle: '🏭 АНГАР БПЛА',
             attackLabel: '⚔️ Атака (БПЛА):', defenseLabel: '🛡️ Захист (РЕБ):',
-            alertBanner: '⚠️ УВАГА! БАЗА ПІД АТАКОЮ ВОРОГА! ПЕРЕЙДІТЬ НА РАДАР!',
+            raidTitle: '🚨 ТРИВОГА! НАЛІТ НА ВАШУ БАЗУ!',
+            raidEnemyPower: 'Сила ворожого загону:',
+            raidYourReb: 'Ваш РЕБ:',
+            raidBoostBtn: '⚡ Форсаж РЕБ (+120 МВт за 40 ⚡)',
+            raidNoEnergy: '⚡ Не вистачає енергії (потрібно 40 ⚡)',
             baseTitle: '🏗️ БАЗА ДРОНІВ',
             baseHint: 'Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.',
             tabScout: 'Розвідувальники', tabAttack: 'Атаки', tabDefense: 'Захисту',
@@ -436,6 +474,18 @@
             if (typeof renderDronesList === 'function') renderDronesList(true);
         }
 
+        function boostRebDuringRaid() {
+            resState = loadUnifiedState();
+            if (Math.floor(resState.energy) < 40) return;
+
+            resState.energy -= 40;
+            if (!resState.bonusProd) resState.bonusProd = { energy: 0, composite: 0, reb: 0 };
+            resState.bonusProd.reb = (resState.bonusProd.reb || 0) + 120;
+
+            saveUnifiedState(resState);
+            addLog(`⚡ ${trA('raidBoostBtn')}`);
+            tickAngar(true);
+        }
         const DRONES_DB = {
             scout: [
                 { id: 'scout_1', tier: 1, cat: 'scout', name: 'Розвідник «Око-1»', icon: '🛰️', reqBase: 1, prevReqs: [], en: 30, pl: 15, comp: 5, buildSec: 15, p1Label: 'Радар', p1Base: 100, p2Label: 'Швидкість', p2Base: 50, desc: 'Базовий тактичний квадрокоптер ближньої розвідки. Виявляє ворожі цілі у першому секторі.' },
@@ -531,6 +581,7 @@
             line.innerHTML = `<span style="color:#00ff88;">[${timeStr}]</span> ${text}`;
             box.prepend(line);
         }
+
         function getBaseUpgradeParams(currentLvl) {
             const mult = Math.pow(1.38, currentLvl - 1);
             return {
@@ -673,6 +724,7 @@
                 }
             }, 14);
         }
+
         function processTimers() {
             const now = Date.now();
             let changed = false;
@@ -716,14 +768,6 @@
             document.getElementById('res-plastic').textContent = Math.floor(resState.plastic);
             document.getElementById('res-bo').textContent = Math.floor(resState.bo);
 
-            const alertBox = document.getElementById('angar-attack-alert');
-            const extAlert = localStorage.getItem('df_base_under_attack');
-            if (resState.underAttack || extAlert === 'true') {
-                alertBox.classList.add('visible');
-            } else {
-                alertBox.classList.remove('visible');
-            }
-
             let totalDrones = 0;
             let angarAttack = 0;
             let angarDefense = 0;
@@ -745,8 +789,43 @@
             document.getElementById('total-drones-badge').textContent = `${trA('total')}: ${totalDrones} ${trA('pcs')}`;
             document.getElementById('stat-attack').textContent = combat.attackPower;
             document.getElementById('stat-defense').textContent = `${combat.currentDefense}/${combat.maxDefense}`;
-        }
 
+            // Синхронізація блоку тривоги нальоту на базу
+            const alertBox = document.getElementById('angar-attack-alert');
+            const nowTs = Date.now();
+            const raidObj = resState.activeRaid || resState.raid || resState.incomingRaid || null;
+            const raidEnd = raidObj ? (raidObj.endTime || raidObj.end || raidObj.finishTime || 0) : (resState.raidEndTime || 0);
+            const isRaidActive = Boolean(
+                (raidObj && (raidEnd === 0 || raidEnd > nowTs)) ||
+                resState.underAttack ||
+                localStorage.getItem('df_base_under_attack') === 'true'
+            );
+
+            if (isRaidActive) {
+                alertBox.classList.add('visible');
+                const enemyPwr = (raidObj && (raidObj.power || raidObj.enemyPower || raidObj.strength)) || resState.raidPower || 160;
+                document.getElementById('txt-raid-title').textContent = trA('raidTitle');
+                document.getElementById('txt-raid-enemy').textContent = trA('raidEnemyPower');
+                document.getElementById('txt-raid-reb').textContent = trA('raidYourReb');
+                document.getElementById('raid-enemy-pwr').textContent = `${enemyPwr} МВт`;
+                document.getElementById('raid-my-reb').textContent = `${combat.currentDefense} МВт`;
+
+                const timerBadge = document.getElementById('raid-timer-badge');
+                if (raidEnd > nowTs) {
+                    timerBadge.style.display = 'inline-block';
+                    timerBadge.textContent = `⏱️ ${formatDuration((raidEnd - nowTs) / 1000)}`;
+                } else {
+                    timerBadge.style.display = 'none';
+                }
+
+                const boostBtn = document.getElementById('btn-raid-boost');
+                const canBoost = Math.floor(resState.energy) >= 40;
+                boostBtn.disabled = !canBoost;
+                boostBtn.textContent = canBoost ? trA('raidBoostBtn') : trA('raidNoEnergy');
+            } else {
+                alertBox.classList.remove('visible');
+            }
+        }
         function renderDroneBase() {
             const now = Date.now();
             const lvl = angarState.baseLevel;
@@ -781,6 +860,7 @@
                 btn.textContent = `${trA('upTo')} ${lvl + 1} ${trA('lvlGen')} (${p.en}⚡ ${p.comp}⚙️ ${p.pl}🧱 | ⏱️ ${formatDuration(p.sec)})`;
             }
         }
+
         function renderDronesList(forceFull = false) {
             const container = document.getElementById('drones-catalog-container');
             const list = DRONES_DB[currentCat] || [];
@@ -1049,6 +1129,7 @@
             addLog(`🛠️ ${trA('craftingBtn')}: «${dName}» (${formatDuration(cfg.buildSec)}).`);
             tickAngar(true);
         }
+
         function claimBuiltDrone(id) {
             const cfg = findDroneConfigById(id);
             if (!cfg) return;
