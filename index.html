@@ -109,35 +109,223 @@
             border-color: #ef4444;
             color: #fca5a5;
         }
+        .commander-hud {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .commander-left-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            width: 68px;
+        }
+        .commander-shield {
+            position: relative;
+            width: 62px;
+            height: 64px;
+            background: linear-gradient(160deg, #162436 0%, #0b131e 100%);
+            border: 2px solid #00ff88;
+            border-radius: 12px 12px 24px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 255, 136, 0.25);
+            transition: transform 0.15s ease;
+        }
+        .commander-shield:active {
+            transform: scale(0.95);
+        }
+        .commander-shield img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+        }
+        .commander-shield-emoji {
+            font-size: 32px;
+            line-height: 1;
+        }
+        .commander-lvl-crest {
+            position: absolute;
+            bottom: -7px;
+            left: -5px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 8px;
+            border: 1.5px solid #090d16;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+        .commander-edit-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #111822;
+            border: 1px solid #38bdf8;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .commander-power-pill {
+            margin-top: 9px;
+            background: rgba(15, 23, 36, 0.95);
+            border: 1px solid #facc15;
+            color: #fef08a;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 8px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(250, 204, 21, 0.2);
+        }
+        .commander-right-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .commander-top-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .commander-nick-btn {
+            background: #111822;
+            border: 1px solid #1f2d3d;
+            border-radius: 9px;
+            padding: 5px 9px;
+            color: #f0f6fc;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .commander-res-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: #0a0e12;
+            border: 1px solid #1f2d3d;
+            border-radius: 9px;
+            padding: 5px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .commander-res-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.2;
+        }
+        .commander-res-cell small {
+            font-size: 9px;
+            color: #8b949e;
+            font-weight: 600;
+        }
+        .avatar-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 12px 0 14px;
+        }
+        .avatar-option-btn {
+            background: #0a0e12;
+            border: 1.5px solid #1f2d3d;
+            border-radius: 10px;
+            padding: 10px 4px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #e6edf3;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .avatar-option-btn.selected {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.14);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.25);
+        }
     </style>
 </head>
 <body>
 
     <header class="top-header">
-        <div class="user-profile-row">
-            <div class="profile-card-pill" onclick="openLoginModal()">
-                <img id="user-avatar-img" src="image/scout.png" alt="Avatar" class="user-avatar">
-                <div class="user-name-wrap">
-                    <b id="player-login">user_0000001</b>
-                    <span class="lvl-badge">LVL <span id="player-level">2</span></span>
-                    <span style="font-size: 11px;">✏️</span>
+        <div class="commander-hud">
+            <div class="commander-left-col">
+                <div class="commander-shield" onclick="openAvatarModal()" title="Змінити логотип командира">
+                    <img id="user-avatar-img" src="image/scout.png" alt="Avatar">
+                    <span id="user-avatar-emoji" class="commander-shield-emoji" style="display:none;">🛸</span>
+                    <span class="commander-lvl-crest" id="player-level">2</span>
+                    <span class="commander-edit-badge">✏️</span>
+                </div>
+                <div class="commander-power-pill" title="Загальна сила: структури бази + військо БПЛА">
+                    👑 <span id="player-total-power">350</span>
                 </div>
             </div>
-            <div class="header-actions">
-                <select id="header-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer;">
-                    <option value="uk">🇺🇦 UA</option>
-                    <option value="ru">🇷🇺 RU</option>
-                    <option value="en">🇬🇧 EN</option>
-                    <option value="ar">🇸🇦 AR</option>
-                    <option value="tr">🇹🇷 TR</option>
-                    <option value="fr">🇫🇷 FR</option>
-                    <option value="es">🇪🇸 ES</option>
-                    <option value="it">🇮🇹 IT</option>
-                    <option value="pt">🇧🇷 PT</option>
-                </select>
-                <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
-                    💎 TON
-                </button>
+
+            <div class="commander-right-col">
+                <div class="commander-top-line">
+                    <button type="button" class="commander-nick-btn" onclick="openLoginModal()" title="Змінити позивний">
+                        <span id="player-login">user_0000001</span>
+                        <span style="font-size: 10px; opacity: 0.8;">✏️</span>
+                    </button>
+
+                    <div class="header-actions" style="gap: 5px;">
+                        <select id="header-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer; padding: 4px 6px;">
+                            <option value="uk">🇺🇦 UA</option>
+                            <option value="ru">🇷🇺 RU</option>
+                            <option value="en">🇬🇧 EN</option>
+                            <option value="ar">🇸🇦 AR</option>
+                            <option value="tr">🇹🇷 TR</option>
+                            <option value="fr">🇫🇷 FR</option>
+                            <option value="es">🇪🇸 ES</option>
+                            <option value="it">🇮🇹 IT</option>
+                            <option value="pt">🇧🇷 PT</option>
+                        </select>
+                        <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
+                            💎 TON
+                        </button>
+                    </div>
+                </div>
+
+                <div class="commander-res-grid">
+                    <div class="commander-res-cell" title="Енергія">
+                        <span>⚡ <b id="res-energy" style="color:#facc15;">100</b></span>
+                        <small id="rate-energy">+5/хв</small>
+                    </div>
+                    <div class="commander-res-cell" title="Метал (Шестерні)">
+                        <span>⚙️ <b id="res-composite" style="color:#cbd5e1;">50</b></span>
+                        <small id="rate-composite">+2/хв</small>
+                    </div>
+                    <div class="commander-res-cell" title="Пластик (Полімери)">
+                        <span>🧱 <b id="res-plastic" style="color:#38bdf8;">40</b></span>
+                        <small id="rate-plastic">+3/хв</small>
+                    </div>
+                    <div class="commander-res-cell" title="Бойові Очки">
+                        <span>🎖️ <b id="res-bo" style="color:#00ff88;">0</b></span>
+                        <small>BO</small>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -146,22 +334,7 @@
                 🛡️ Захист (РЕБ): <b id="stat-defense">125</b> МВт
             </div>
             <div class="stat-pill attack">
-                ⚔️ Атака (БПЛА): <b id="stat-attack">60</b> ур.
-            </div>
-        </div>
-
-        <div class="resources-row" style="flex-wrap: wrap; gap: 4px;">
-            <div class="res-item" title="Енергія">
-                ⚡ <span id="res-energy">100</span> <small id="rate-energy">(+5/хв)</small>
-            </div>
-            <div class="res-item" title="Метал (Шестерні)">
-                ⚙️ <span id="res-composite">50</span> <small id="rate-composite">(+2/хв)</small>
-            </div>
-            <div class="res-item" title="Пластик (Полімери)">
-                🧱 <span id="res-plastic">40</span> <small id="rate-plastic">(+3/хв)</small>
-            </div>
-            <div class="res-item war-points" title="Бойові Очки">
-                🎖️ <span id="res-bo">0</span> BO
+                ⚔️ Атака (БПЛА): <b id="stat-attack">60</b>
             </div>
         </div>
     </header>
@@ -207,7 +380,6 @@
                     <span id="pin-text-reb">📡 РЕБ 1</span>
                     <span class="geo-dot"></span>
                 </button>
-
                 <!-- 4. Завод Металу -->
                 <button id="pin-btn-factory" class="map-pin metal" style="top: 44%; left: 47%;" onclick="openSmartUpgrade('factory')">
                     <span class="pin-pulse"></span>
@@ -217,6 +389,7 @@
                 <button id="bubble-collect-comp" class="collect-bubble comp" style="top: 50%; left: 47%;" onclick="collectResource('composite')">
                     ⚙️ +<span id="stored-comp-pin">0</span>
                 </button>
+
                 <!-- 5. Цех Пластику -->
                 <button id="pin-btn-plastic" class="map-pin plastic" style="top: 57%; left: 61%;" onclick="openSmartUpgrade('plastic')">
                     <span class="pin-pulse"></span>
@@ -413,6 +586,18 @@
         <button class="nav-btn" onclick="switchTab('radar', this)">📡 Радар</button>
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
+    <!-- Модальне вікно вибору логотипа (дрони та шеврони) -->
+    <div id="avatar-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 370px;">
+            <h2 style="font-size: 16px; margin-bottom: 4px;">🎖️ ОБЕРІТЬ ЛОГОТИП КОМАНДИРА</h2>
+            <p style="font-size: 12px; color: #8b949e; margin-bottom: 6px;">Натисніть на емблему або модель БПЛА:</p>
+            <div id="avatar-picker-grid" class="avatar-picker-grid"></div>
+            <button type="button" class="btn-secondary" style="width: 100%;" onclick="document.getElementById('avatar-modal').classList.add('hidden')">
+                Закрити
+            </button>
+        </div>
+    </div>
+
     <div id="upgrade-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 365px;">
             <h2 id="upg-modal-title" style="font-size: 16px; margin-bottom: 4px;">ПОКРАЩЕННЯ БУДІВЛІ</h2>
@@ -582,6 +767,113 @@
             } catch (e) {}
             const domVal = Number(document.getElementById(`lvl-${type}`)?.textContent);
             return domVal > 0 ? domVal : 1;
+        }
+        const AVATAR_CHOICES = [
+            { id: 'img_scout', type: 'img', src: 'image/scout.png', label: 'Розвідник' },
+            { id: 'img_attack', type: 'img', src: 'image/attack.png', label: 'Ударний' },
+            { id: 'img_reb', type: 'img', src: 'image/reb.png', label: 'Купол РЕБ' },
+            { id: 'ico_drone', type: 'emoji', icon: '🛸', label: 'БПЛА-Х' },
+            { id: 'ico_hornet', type: 'emoji', icon: '🐝', label: 'FPV Шершень' },
+            { id: 'ico_falcon', type: 'emoji', icon: '🦅', label: 'Сокіл-М' },
+            { id: 'ico_owl', type: 'emoji', icon: '🦉', label: 'Пугач-Т' },
+            { id: 'ico_cobra', type: 'emoji', icon: '🐍', label: 'Кобра-Опто' },
+            { id: 'ico_ghost', type: 'emoji', icon: '👻', label: 'Фантом' },
+            { id: 'ico_hammer', type: 'emoji', icon: '🔨', label: 'Молот' },
+            { id: 'ico_shield', type: 'emoji', icon: '🛡️', label: 'Щит' },
+            { id: 'ico_oracle', type: 'emoji', icon: '☢️', label: 'Стратег' }
+        ];
+
+        function applySavedAvatar() {
+            const savedId = localStorage.getItem('df_commander_avatar') || 'img_scout';
+            const choice = AVATAR_CHOICES.find(a => a.id === savedId) || AVATAR_CHOICES[0];
+            const imgEl = document.getElementById('user-avatar-img');
+            const emoEl = document.getElementById('user-avatar-emoji');
+            if (!imgEl || !emoEl) return;
+
+            if (choice.type === 'img') {
+                imgEl.src = choice.src;
+                imgEl.style.display = 'block';
+                emoEl.style.display = 'none';
+            } else {
+                imgEl.style.display = 'none';
+                emoEl.textContent = choice.icon;
+                emoEl.style.display = 'block';
+            }
+        }
+
+        function selectCommanderAvatar(avatarId) {
+            localStorage.setItem('df_commander_avatar', avatarId);
+            applySavedAvatar();
+            document.getElementById('avatar-modal').classList.add('hidden');
+        }
+
+        function openAvatarModal() {
+            const currentId = localStorage.getItem('df_commander_avatar') || 'img_scout';
+            const grid = document.getElementById('avatar-picker-grid');
+            if (!grid) return;
+
+            grid.innerHTML = AVATAR_CHOICES.map(item => {
+                const visual = item.type === 'img'
+                    ? `<img src="${item.src}" style="width:34px; height:34px; object-fit:contain;">`
+                    : `<span style="font-size:28px; line-height:34px;">${item.icon}</span>`;
+                return `
+                    <button type="button" class="avatar-option-btn ${item.id === currentId ? 'selected' : ''}" onclick="selectCommanderAvatar('${item.id}')">
+                        ${visual}
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('avatar-modal').classList.remove('hidden');
+        }
+
+        function formatCompactPower(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+            if (num >= 10000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return num.toLocaleString('uk-UA');
+        }
+
+        function updateCommanderHud() {
+            applySavedAvatar();
+
+            const hq = getRealBuildingLevel('hq');
+            const gen = getRealBuildingLevel('gen');
+            const fac = getRealBuildingLevel('factory');
+            const reb = getRealBuildingLevel('reb');
+            const pl = getRealBuildingLevel('plastic');
+            const poly = getRealBuildingLevel('polygon');
+            const hosp = getRealBuildingLevel('hospital');
+
+            let hangarLvl = 1;
+            let armyPower = 0;
+            try {
+                const angarRaw = JSON.parse(localStorage.getItem('df_angar_data_v1') || '{}');
+                hangarLvl = angarRaw.baseLevel || 1;
+                if (angarRaw.items) {
+                    for (const [id, it] of Object.entries(angarRaw.items)) {
+                        const cnt = it.count || 0;
+                        const lvl = it.level || 1;
+                        if (cnt > 0) {
+                            const tier = Number(id.split('_')[1] || 1);
+                            armyPower += cnt * (tier * 45 + (lvl - 1) * 25);
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            const structuresSum = hq + gen + fac + reb + pl + poly + hosp + hangarLvl;
+            const structuresPower = structuresSum * 50;
+
+            const curAtt = Number(document.getElementById('stat-attack')?.textContent || 60);
+            const curDef = parseInt(document.getElementById('stat-defense')?.textContent || '100', 10) || 100;
+
+            const totalPower = structuresPower + armyPower + curAtt + curDef;
+
+            const powerEl = document.getElementById('player-total-power');
+            if (powerEl) powerEl.textContent = formatCompactPower(totalPower);
+
+            const lvlEl = document.getElementById('player-level');
+            if (lvlEl) lvlEl.textContent = Math.max(1, Math.floor(structuresSum / 3));
         }
         function getCurrentResources() {
             const en = (typeof state !== 'undefined' && typeof state.energy === 'number')
@@ -859,7 +1151,7 @@
             saveExtState(extState);
 
             document.getElementById('res-plastic').textContent = Math.floor(extState.plastic);
-            document.getElementById('rate-plastic').textContent = `(+${plRate}/хв)`;
+            document.getElementById('rate-plastic').textContent = `+${plRate}/хв`;
 
             const storedPl = Math.floor(extState.storedPlastic);
             document.getElementById('stored-plastic-pin').textContent = storedPl;
@@ -915,6 +1207,8 @@
             const hospLvl = extState.levels.hospital || 1;
             document.getElementById('lvl-hospital').textContent = hospLvl;
             document.getElementById('cap-hospital').textContent = 8 + hospLvl * 2;
+
+            updateCommanderHud();
             for (const key of ['hq', 'gen', 'factory', 'reb', 'plastic', 'polygon', 'hospital']) {
                 const actEl = document.getElementById(`actions-${key}`);
                 if (!actEl) continue;
