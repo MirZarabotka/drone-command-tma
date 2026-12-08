@@ -419,7 +419,6 @@
             <h2 id="upg-modal-title" style="font-size: 16px; margin-bottom: 4px;">ПОКРАЩЕННЯ БУДІВЛІ</h2>
             <p id="upg-modal-desc" style="color: #7cc4fa; font-size: 13px; margin-bottom: 10px;">Рівень 1 ➔ 2</p>
 
-            <!-- Блок показників: скільки зараз і скільки додасть при покращенні -->
             <div class="upg-bonus-box">
                 <div style="font-size: 11px; color: #8b949e;" id="upg-bonus-label">📈 Характеристика після покращення:</div>
                 <div class="upg-bonus-val" id="upg-bonus-value">Місткість: 10 ➔ 12 дронів (+2 дрона)</div>
@@ -522,7 +521,7 @@
         </div>
     </div>
 
-    <script src="lang.js?v=16"></script>
+    <script src="lang.js?v=17"></script>
     <script src="shop.js?v=16"></script>
     <script src="game.js?v=16"></script>
     <script src="radar.js?v=16"></script>
@@ -677,6 +676,9 @@
             if (!info) return;
             pendingUpgType = type;
 
+            const langCode = localStorage.getItem('drone_cmd_lang') || 'uk';
+            const tr = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[langCode]) || {};
+
             const res = getCurrentResources();
             const lackEn = res.energy < info.en;
             const lackComp = res.composite < info.comp;
@@ -684,23 +686,23 @@
             const canBuild = !lackEn && !lackComp && !lackPl;
 
             document.getElementById('upg-modal-title').textContent = info.title;
-            document.getElementById('upg-modal-desc').innerHTML = `Покращення: <b>Рівень ${info.lvl} ➔ ${info.lvl + 1}</b>`;
+            document.getElementById('upg-modal-desc').innerHTML = `${tr.lvlWord || 'Рівень'}: <b>${info.lvl} ➔ ${info.lvl + 1}</b>`;
 
             document.getElementById('upg-bonus-label').textContent = info.statLabel;
             document.getElementById('upg-bonus-value').textContent = info.statCompare;
 
             document.getElementById('upg-modal-cost').innerHTML = `
                 <div class="upg-cost-row ${lackEn ? 'lack' : ''}">
-                    <span>⚡ Енергія:</span>
-                    <b>${info.en} ⚡ <small>(є: ${res.energy})</small></b>
+                    <span>⚡ ${tr.pinGen || 'Енергія'}:</span>
+                    <b>${info.en} ⚡ <small>(${res.energy})</small></b>
                 </div>
                 <div class="upg-cost-row ${lackComp ? 'lack' : ''}">
-                    <span>⚙️ Метал (Шестерні):</span>
-                    <b>${info.comp} ⚙️ <small>(є: ${res.composite})</small></b>
+                    <span>⚙️ ${tr.pinMetal || 'Метал'}:</span>
+                    <b>${info.comp} ⚙️ <small>(${res.composite})</small></b>
                 </div>
                 <div class="upg-cost-row ${lackPl ? 'lack' : ''}">
-                    <span>🧱 Пластик (Полімери):</span>
-                    <b>${info.plastic} 🧱 <small>(є: ${res.plastic})</small></b>
+                    <span>🧱 ${tr.pinPlastic || 'Пластик'}:</span>
+                    <b>${info.plastic} 🧱 <small>(${res.plastic})</small></b>
                 </div>
             `;
 
@@ -708,7 +710,7 @@
 
             const confirmBtn = document.getElementById('btn-confirm-upg');
             confirmBtn.disabled = !canBuild;
-            confirmBtn.textContent = canBuild ? '🔨 Почати покращення' : '❌ Не вистачає ресурсів';
+            confirmBtn.textContent = canBuild ? (tr.btnStartUpg || '🔨 Почати покращення') : (tr.btnNoRes || '❌ Не вистачає ресурсів');
 
             document.getElementById('upgrade-modal').classList.remove('hidden');
         }
@@ -761,6 +763,9 @@
             const dtMin = Math.max(0, (now - extState.lastTick) / 60000);
             extState.lastTick = now;
 
+            const langCode = localStorage.getItem('drone_cmd_lang') || 'uk';
+            const tr = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[langCode]) || {};
+
             const plLvl = extState.levels.plastic || 1;
             const plRate = 2 + plLvl;
             const maxCap = plLvl * 60;
@@ -781,18 +786,24 @@
             document.getElementById('stored-plastic-pin').textContent = storedPl;
             document.getElementById('stored-plastic-card').textContent = storedPl;
 
+            // Переклад усіх 8 табличок на карті бази
+            const hqLvl = document.getElementById('lvl-hq')?.textContent || 1;
             const genLvl = document.getElementById('lvl-gen')?.textContent || 1;
+            const rebLvl = document.getElementById('lvl-reb')?.textContent || 1;
             const facLvl = document.getElementById('lvl-factory')?.textContent || 1;
-            updatePinTextSafe('pin-text-gen', `⚡ ТЕС ${genLvl}`);
-            updatePinTextSafe('pin-text-factory', `⚙️ Метал ${facLvl}`);
-            updatePinTextSafe('pin-text-plastic', `🧱 Пластик ${extState.levels.plastic}`);
-            updatePinTextSafe('pin-text-polygon', `🎯 Полігон ${extState.levels.polygon}`);
-            updatePinTextSafe('pin-text-hospital', `🏥 Лікарня ${extState.levels.hospital}`);
+
+            updatePinTextSafe('pin-text-hq', `🏢 ${tr.pinHq || 'Штаб'} ${hqLvl}`);
+            updatePinTextSafe('pin-text-gen', `⚡ ${tr.pinGen || 'ТЕС'} ${genLvl}`);
+            updatePinTextSafe('pin-text-reb', `📡 ${tr.pinReb || 'РЕБ'} ${rebLvl}`);
+            updatePinTextSafe('pin-text-factory', `⚙️ ${tr.pinMetal || 'Метал'} ${facLvl}`);
+            updatePinTextSafe('pin-text-plastic', `🧱 ${tr.pinPlastic || 'Пластик'} ${extState.levels.plastic}`);
+            updatePinTextSafe('pin-text-polygon', `🎯 ${tr.pinPolygon || 'Полігон'} ${extState.levels.polygon}`);
+            updatePinTextSafe('pin-text-hospital', `🏥 ${tr.pinHospital || 'Лікарня'} ${extState.levels.hospital}`);
 
             try {
                 const angarRaw = JSON.parse(localStorage.getItem('df_angar_v2') || '{}');
                 const bLvl = angarRaw.baseLevel || 1;
-                updatePinTextSafe('pin-text-hangar', `🛸 Ангар ${bLvl}`);
+                updatePinTextSafe('pin-text-hangar', `🛸 ${tr.pinHangar || 'Ангар'} ${bLvl}`);
                 document.getElementById('lvl-hangar').textContent = bLvl;
             } catch (e) {}
 
@@ -814,18 +825,18 @@
                 const inf = getBuildingUpgradeInfo(key);
                 if (extState.timers[key] > now) {
                     const left = formatUpgTime((extState.timers[key] - now) / 1000);
-                    actEl.innerHTML = `<button class="btn-secondary" style="width:100%;" disabled>⏳ Будується... (${left})</button>`;
+                    actEl.innerHTML = `<button class="btn-secondary" style="width:100%;" disabled>${tr.btnBuilding || '⏳ Будується...'} (${left})</button>`;
                 } else if (key === 'plastic') {
                     actEl.innerHTML = `
-                        <button class="btn-action" onclick="collectPlasticResource()">🧱 Зібрати</button>
+                        <button class="btn-action" onclick="collectPlasticResource()">🧱 ${tr.btnCollect || 'Зібрати'}</button>
                         <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('plastic')">
-                            Покращити (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
                         </button>
                     `;
                 } else {
                     actEl.innerHTML = `
                         <button class="btn-upgrade" style="width:100%;" onclick="openSmartUpgrade('${key}')">
-                            Покращити (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
                         </button>
                     `;
                 }
