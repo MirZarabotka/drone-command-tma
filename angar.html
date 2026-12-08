@@ -3,206 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Drone Front — Ангар БПЛА</title>
+    <title>Drone Fighters — Ангар БПЛА</title>
+    <link rel="icon" href="image/scout.png">
+    <link rel="stylesheet" href="style.css?v=16">
     <script src="https://telegram.org"></script>
     <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html, body {
-            width: 100%; max-width: 100%; margin: 0; padding: 0;
-            background: #090d16; color: #e6edf3;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow-x: hidden;
-        }
-        body { padding-bottom: 84px; }
-        .top-hud {
-            position: sticky; top: 0; z-index: 50;
-            width: 100%; max-width: 640px; margin: 0 auto;
-            background: rgba(13, 17, 23, 0.96);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid #1f2937;
-            padding: 10px 12px 8px;
-        }
-        .hud-row-top {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; margin-bottom: 8px;
-        }
-        .back-hq-btn {
-            background: #161b22; color: #58a6ff; border: 1px solid #30363d;
-            border-radius: 10px; padding: 6px 11px; font-size: 13px; font-weight: 700;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-        }
-        .hud-title {
-            font-size: 15px; font-weight: 800; letter-spacing: 0.4px; color: #f0f6fc;
-        }
-        .player-pill {
-            display: flex; align-items: center; gap: 6px;
-            background: #161b22; border: 1px solid #30363d;
-            border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700;
-        }
-        .lvl-badge {
-            background: rgba(46, 160, 67, 0.2); color: #3fb950;
-            border: 1px solid rgba(63, 185, 80, 0.4);
-            border-radius: 8px; padding: 1px 6px; font-size: 11px;
-        }
-        .combat-strip {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
-        }
-        .combat-pill {
-            background: #111827; border: 1px solid #1f2937; border-radius: 10px;
-            padding: 6px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center;
-        }
-        .combat-pill b { font-size: 13px; }
-        .res-strip {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-            background: #111827; border: 1px solid #1f2937; border-radius: 10px;
-            padding: 6px 8px; font-size: 12px; font-weight: 700; text-align: center;
+        .angar-wrap {
+            padding: 12px 12px 92px;
+            max-width: 640px;
+            margin: 0 auto;
         }
         .attack-banner {
-            display: none; width: calc(100% - 24px); max-width: 616px; margin: 10px auto 0;
-            padding: 10px 12px; background: rgba(218, 54, 51, 0.18); border: 1px solid #f85149;
-            border-radius: 10px; color: #ff7b72; font-size: 12px; font-weight: 800;
-            text-align: center; cursor: pointer;
+            display: none;
+            width: calc(100% - 24px);
+            max-width: 616px;
+            margin: 10px auto 0;
+            padding: 10px 12px;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
         }
         .attack-banner.visible { display: block; }
-        .wrap { padding: 12px; width: 100%; max-width: 640px; margin: 0 auto; }
-        .base-card {
-            background: linear-gradient(145deg, #131b2e, #0d1322);
-            border: 1px solid #263554; border-radius: 14px; padding: 14px;
-            margin-bottom: 14px;
-        }
-        .base-top {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
-        }
-        .base-top h3 { margin: 0; font-size: 15px; color: #f0f6fc; }
-        .base-lvl-tag {
-            background: rgba(88, 166, 255, 0.15); color: #58a6ff;
-            border: 1px solid rgba(88, 166, 255, 0.4);
-            border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 800;
-        }
-        .base-desc { margin: 0 0 10px; font-size: 12px; color: #8b949e; line-height: 1.4; }
         .progress-track {
-            width: 100%; height: 8px; background: #1f2937; border-radius: 99px;
-            overflow: hidden; margin-bottom: 10px;
+            width: 100%;
+            height: 8px;
+            background: #0a0e12;
+            border: 1px solid #1f2d3d;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 8px 0 10px;
         }
         .progress-fill {
-            height: 100%; background: linear-gradient(90deg, #2563eb, #38bdf8);
-            width: 3.3%; transition: width 0.3s ease;
-        }
-        .base-up-btn {
-            width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
-        }
-        .base-up-btn:disabled {
-            background: #1f2937; color: #8b949e; cursor: not-allowed; border: 1px solid #30363d;
+            height: 100%;
+            background: linear-gradient(90deg, #0098EA, #00ff88);
+            width: 3.3%;
+            transition: width 0.3s ease;
         }
         .cat-tabs {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
         }
         .drone-tab-btn {
-            background: #111827; border: 1px solid #1f2937; border-radius: 12px;
-            padding: 10px 6px; color: #8b949e; font-size: 12px; font-weight: 700;
-            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+            background: #111822;
+            border: 1px solid #1f2d3d;
+            border-radius: 10px;
+            padding: 9px 6px;
+            color: #8b949e;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
         }
         .drone-tab-btn.active {
-            background: rgba(37, 99, 235, 0.16); border-color: #3b82f6; color: #f0f6fc;
+            background: rgba(0, 255, 136, 0.12);
+            border-color: #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.18);
         }
         .drone-item-card {
-            background: #111827; border: 1px solid #1f2937; border-radius: 14px;
-            padding: 12px; margin-bottom: 12px;
+            background: #111822;
+            border: 1px solid #1f2d3d;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
         }
-        .drone-item-card.locked { opacity: 0.88; border-style: dashed; border-color: #30363d; }
-        .drone-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .drone-item-card.locked {
+            opacity: 0.85;
+            border-style: dashed;
+            border-color: #2b3a4d;
+        }
+        .drone-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
         .drone-thumb {
-            width: 50px; height: 50px; border-radius: 12px;
-            background: #0d1117; border: 1px solid #30363d;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px; flex-shrink: 0; overflow: hidden;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: #0a0e12;
+            border: 1px solid #1f2d3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            overflow: hidden;
         }
         .drone-thumb img { width: 100%; height: 100%; object-fit: cover; }
         .drone-meta { flex: 1; min-width: 0; }
         .drone-title-line {
-            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
         }
-        .drone-title-line h4 { margin: 0; font-size: 14px; color: #f0f6fc; }
+        .drone-title-line h4 { margin: 0; font-size: 14px; color: #e6edf3; }
         .drone-lvl-tag {
-            background: rgba(139, 92, 246, 0.18); color: #c4b5fd;
-            border: 1px solid rgba(139, 92, 246, 0.4);
-            border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap;
+            background: rgba(0, 152, 234, 0.16);
+            color: #7cc4fa;
+            border: 1px solid rgba(0, 152, 234, 0.45);
+            border-radius: 8px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
         }
-        .drone-count-line { font-size: 12px; color: #3fb950; font-weight: 700; margin-top: 3px; }
+        .drone-count-line {
+            font-size: 12px;
+            color: #00ff88;
+            font-weight: 700;
+            margin-top: 3px;
+        }
         .dossier-toggle {
-            width: 100%; background: #0d131f; border: 1px solid #263248;
-            border-radius: 9px; padding: 8px 10px; color: #93c5fd;
-            font-size: 12px; font-weight: 700; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
+            width: 100%;
+            background: #0a0e12;
+            border: 1px solid #1f2d3d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: #7cc4fa;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 8px;
         }
         .dossier-body {
-            display: none; background: #090e17; border: 1px solid #1e293b;
-            border-radius: 9px; padding: 10px; margin-bottom: 10px;
-            font-size: 12px; line-height: 1.5; color: #cbd5e1; white-space: pre-line;
+            display: none;
+            background: #070b0f;
+            border: 1px solid #1f2d3d;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e6edf3;
+            white-space: pre-line;
         }
         .dossier-body.open { display: block; }
         .req-banner {
-            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #fbbf24; border-radius: 8px; padding: 7px 10px;
-            font-size: 11px; margin-bottom: 8px;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            color: #fef08a;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 11px;
+            margin-bottom: 8px;
         }
         .drone-specs {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-            background: #0d1117; border: 1px solid #1f2937; border-radius: 9px;
-            padding: 8px 10px; font-size: 12px; margin-bottom: 10px; color: #9ca3af;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #0a0e12;
+            border: 1px solid #1f2d3d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            color: #8b949e;
         }
-        .drone-specs b { color: #60a5fa; }
+        .drone-specs b { color: #00ff88; }
         .lock-notice {
-            text-align: center; padding: 8px; border-radius: 9px;
-            background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.35);
-            color: #ffa198; font-size: 12px; font-weight: 700;
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 700;
         }
-        .drone-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .drone-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
         .d-btn {
-            border-radius: 10px; padding: 9px 8px; border: 1px solid #30363d;
-            cursor: pointer; display: flex; flex-direction: column; align-items: center;
-            justify-content: center; gap: 3px; text-align: center;
+            border-radius: 8px;
+            padding: 9px 8px;
+            border: 1px solid #1f2d3d;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            text-align: center;
+            font-family: inherit;
         }
         .d-btn span { font-size: 12px; font-weight: 800; }
         .d-btn small { font-size: 10px; line-height: 1.25; opacity: 0.92; }
-        .d-btn.btn-secondary { background: #161b22; color: #e6edf3; }
-        .d-btn.btn-upgrade { background: rgba(37, 99, 235, 0.22); border-color: #3b82f6; color: #93c5fd; }
-        .d-btn.d-btn-claim { background: rgba(46, 160, 67, 0.25); border-color: #3fb950; color: #7ee787; }
+        .d-btn.d-btn-claim {
+            background: rgba(0, 255, 136, 0.18);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
         .d-btn:disabled {
-            background: #0d1117; border-color: #21262d; color: #6e7681; cursor: not-allowed;
+            background: #0a0e12 !important;
+            border-color: #1f2d3d !important;
+            color: #6e7681 !important;
+            cursor: not-allowed;
         }
-        .log-card {
-            background: #0d1117; border: 1px solid #1f2937; border-radius: 12px;
-            padding: 10px 12px; margin-top: 14px;
-        }
-        .log-card h4 { margin: 0 0 6px; font-size: 12px; color: #8b949e; }
-        .log-feed {
-            max-height: 120px; overflow-y: auto; font-size: 11px;
-            line-height: 1.45; color: #c9d1d9;
-        }
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 640px; z-index: 60;
-            background: #0d1117; border-top: 1px solid #1f2937;
-            display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
-        }
-        .nav-btn {
-            background: none; border: none; color: #8b949e; font-size: 11px;
-            font-weight: 700; padding: 6px 2px; cursor: pointer; text-align: center;
-        }
-        .nav-btn.active { color: #58a6ff; }
     </style>
 </head>
 <body>
-    <header class="top-hud">
-        <div class="hud-row-top">
-            <button type="button" class="back-hq-btn" onclick="goToMainTab('hq')" data-i18n="backBtn">← Штаб</button>
-            <div class="hud-title" data-i18n="pageTitle">🏭 АНГАР БПЛА</div>
+    <header class="top-header">
+        <div class="user-profile-row">
             <div style="display:flex; align-items:center; gap:6px;">
-                <select id="angar-lang-select" onchange="setLanguage(this.value)" style="background:#161b22; color:#58a6ff; border:1px solid #30363d; border-radius:10px; padding:4px 6px; font-size:11px; font-weight:700; cursor:pointer;">
+                <button type="button" class="btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="goToMainTab('hq')" data-i18n="backBtn">
+                    ← Штаб
+                </button>
+                <div class="profile-card-pill" onclick="goToMainTab('hq')">
+                    <img id="user-avatar-img" src="image/scout.png" alt="Avatar" class="user-avatar">
+                    <div class="user-name-wrap">
+                        <b id="player-login">Командир</b>
+                        <span class="lvl-badge">LVL <span id="player-level">1</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <select id="angar-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer;">
                     <option value="uk">🇺🇦 UA</option>
                     <option value="ru">🇷🇺 RU</option>
                     <option value="en">🇬🇧 EN</option>
@@ -213,55 +248,57 @@
                     <option value="it">🇮🇹 IT</option>
                     <option value="pt">🇧🇷 PT</option>
                 </select>
-                <div class="player-pill">
-                    <span id="player-login">Командир</span>
-                    <span class="lvl-badge">LVL <span id="player-level">1</span></span>
-                </div>
             </div>
         </div>
 
-        <div class="combat-strip">
-            <div class="combat-pill">
-                <span data-i18n="defenseLabel">🛡️ Захист (РЕБ):</span>
-                <b style="color:#60a5fa;"><span id="stat-defense">100/100</span> МВт</b>
+        <div class="combat-stats-row">
+            <div class="stat-pill defense">
+                <span data-i18n="defenseLabel">🛡️ Захист (РЕБ):</span> <b id="stat-defense">100/100</b> МВт
             </div>
-            <div class="combat-pill">
-                <span data-i18n="attackLabel">⚔️ Атака (БПЛА):</span>
-                <b style="color:#f87171;" id="stat-attack">60</b>
+            <div class="stat-pill attack">
+                <span data-i18n="attackLabel">⚔️ Атака (БПЛА):</span> <b id="stat-attack">60</b>
             </div>
         </div>
 
-        <div class="res-strip">
-            <div style="color:#facc15;">⚡ <span id="res-energy">100</span></div>
-            <div style="color:#94a3b8;">⚙️ <span id="res-composite">50</span></div>
-            <div style="color:#fb923c;">🧱 <span id="res-plastic">137</span></div>
-            <div style="color:#38bdf8;">🎖️ <span id="res-bo">0</span> ВО</div>
+        <div class="resources-row" style="flex-wrap: wrap; gap: 4px;">
+            <div class="res-item" title="Енергія">⚡ <span id="res-energy">100</span></div>
+            <div class="res-item" title="Метал (Шестерні)">⚙️ <span id="res-composite">50</span></div>
+            <div class="res-item" title="Пластик (Полімери)">🧱 <span id="res-plastic">137</span></div>
+            <div class="res-item war-points" title="Бойові Очки">🎖️ <span id="res-bo">0</span> BO</div>
         </div>
     </header>
+
+    <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;">
+        <span>🏆 <span data-i18n="pageTitle">🏭 АНГАР БПЛА</span></span>
+        <span id="total-drones-badge" style="color:#00ff88; font-weight:bold;">Всього: 1 шт.</span>
+    </div>
 
     <div id="angar-attack-alert" class="attack-banner" onclick="goToMainTab('radar')" data-i18n="alertBanner">
         ⚠️ УВАГА! БАЗА ПІД АТАКОЮ ВОРОГА! ПЕРЕЙДІТЬ НА РАДАР!
     </div>
+    <main class="angar-wrap">
+        <div class="section-header">
+            <h2 data-i18n="pageTitle">🏭 АНГАР БПЛА</h2>
+            <span id="base-lvl-badge" class="badge">Рівень 1 / 30</span>
+        </div>
 
-    <main class="wrap">
-        <section class="base-card">
-            <div class="base-top">
-                <h3 data-i18n="baseTitle">🏗️ БАЗА ДРОНІВ</h3>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <span id="total-drones-badge" style="font-size:11px; color:#8b949e; font-weight:700;">Всього: 1 шт.</span>
-                    <span id="base-lvl-badge" class="base-lvl-tag">Рівень 1 / 30</span>
+        <div class="card" style="margin-bottom: 14px;">
+            <div class="card-top">
+                <span class="icon">🛸</span>
+                <div>
+                    <h3 data-i18n="baseTitle">🏗️ БАЗА ДРОНІВ</h3>
+                    <p data-i18n="baseHint">
+                        Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.
+                    </p>
                 </div>
             </div>
-            <p class="base-desc" data-i18n="baseHint">
-                Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.
-            </p>
             <div class="progress-track">
                 <div id="base-bar-fill" class="progress-fill"></div>
             </div>
-            <button type="button" id="btn-upgrade-drone-base" class="base-up-btn" onclick="startDroneBaseUpgrade()">
+            <button type="button" id="btn-upgrade-drone-base" class="btn-upgrade" style="width: 100%;" onclick="startDroneBaseUpgrade()">
                 Покращити до 2 рівня
             </button>
-        </section>
+        </div>
 
         <div class="cat-tabs">
             <button type="button" class="drone-tab-btn active" onclick="selectDroneCategory('scout', this)">
@@ -280,18 +317,17 @@
 
         <div id="drones-catalog-container"></div>
 
-        <section class="log-card">
-            <h4 data-i18n="logTitle">📟 ЖУРНАЛ ВИРОБНИЦТВА АНГАРУ</h4>
-            <div id="angar-log-box" class="log-feed"></div>
-        </section>
+        <div class="combat-log" style="margin-top: 14px;">
+            <div class="log-entry" style="color:#7cc4fa; font-weight:bold;" data-i18n="logTitle">📟 ЖУРНАЛ ВИРОБНИЦТВА АНГАРУ</div>
+            <div id="angar-log-box"></div>
+        </div>
     </main>
 
     <nav class="bottom-nav">
-        <button type="button" class="nav-btn" onclick="goToMainTab('hq')" data-i18n="navHq">🏢 Штаб</button>
-        <button type="button" class="nav-btn active" data-i18n="navAngar">🏭 Ангар</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('base')" data-i18n="navBase">🛡️ База</button>
+        <button type="button" class="nav-btn active" data-i18n="navHangar">🛸 Ангар</button>
         <button type="button" class="nav-btn" onclick="goToMainTab('radar')" data-i18n="navRadar">📡 Радар</button>
-        <button type="button" class="nav-btn" onclick="goToMainTab('shop')" data-i18n="navMarket">🛒 Ринок</button>
-        <button type="button" class="nav-btn" onclick="goToMainTab('rating')" data-i18n="navRating">🏆 Рейтинг</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('shop')" data-i18n="navShop">🛒 Магазин</button>
     </nav>
     <script src="lang.js?v=17"></script>
     <script>
@@ -358,7 +394,7 @@
             baseHint: 'Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.',
             tabScout: 'Розвідувальники', tabAttack: 'Атаки', tabDefense: 'Захисту',
             logTitle: '📟 ЖУРНАЛ ВИРОБНИЦТВА АНГАРУ',
-            navHq: '🏢 Штаб', navAngar: '🏭 Ангар', navRadar: '📡 Радар', navMarket: '🛒 Ринок', navRating: '🏆 Рейтинг',
+            navBase: '🛡️ База', navHangar: '🛸 Ангар', navRadar: '📡 Радар', navShop: '🛒 Магазин',
             lvl: 'Рівень', lvlGen: 'рівня', max30: 'Максимальний 30 рівень досягнуто',
             building: 'Покращення до рівня', upTo: 'Покращити до',
             total: 'Всього', pcs: 'шт.', inStock: 'В наявності',
@@ -374,6 +410,7 @@
             reasonNeedBase: 'Потрібна База дронів ур.',
             reasonNeedRes: 'Не вистачає:',
             reasonPrevDrones: 'Потрібні попередні дрони',
+            maxLvlReached: '⭐ Досягнуто максимальний 11 рівень!',
             pRadar: 'Радар', pSpeed: 'Швидкість', pAttack: 'Атака', pArmor: 'Бронебійність', pDefense: 'Захист РЕБ', pIntercept: 'Перехоплення'
         };
 
@@ -490,7 +527,8 @@
             if (!box) return;
             const timeStr = new Date().toTimeString().slice(0, 8);
             const line = document.createElement('div');
-            line.innerHTML = `<span style="color:#58a6ff;">[${timeStr}]</span> ${text}`;
+            line.className = 'log-entry';
+            line.innerHTML = `<span style="color:#00ff88;">[${timeStr}]</span> ${text}`;
             box.prepend(line);
         }
         function getBaseUpgradeParams(currentLvl) {
@@ -830,7 +868,7 @@
                 let craftBtn = '';
                 if (!prevCheck.ok) {
                     craftBtn = `
-                        <button type="button" class="d-btn btn-secondary" disabled>
+                        <button type="button" class="btn-secondary d-btn" disabled>
                             <span>${trA('craftLocked')}</span>
                             <small>${trA('reasonPrevDrones')}</small>
                         </button>
@@ -845,7 +883,7 @@
                 } else if (it.buildEnd > now) {
                     const left = (it.buildEnd - now) / 1000;
                     craftBtn = `
-                        <button type="button" class="d-btn btn-secondary" disabled>
+                        <button type="button" class="btn-secondary d-btn" disabled>
                             <span>${trA('craftingBtn')}</span>
                             <small id="btimer-${cfg.id}">⏱️ ${formatDuration(left)}</small>
                         </button>
@@ -866,7 +904,7 @@
                     }
 
                     craftBtn = `
-                        <button type="button" class="d-btn btn-secondary" onclick="startCraftDrone('${cfg.id}')" ${canCraft ? '' : 'disabled'}>
+                        <button type="button" class="btn-action d-btn" onclick="startCraftDrone('${cfg.id}')" ${canCraft ? '' : 'disabled'}>
                             <span>${trA('craftBtn')}</span>
                             <small>${craftSub}</small>
                         </button>
@@ -876,14 +914,14 @@
                 let upgradeBtn = '';
                 if (!prevCheck.ok) {
                     upgradeBtn = `
-                        <button type="button" class="d-btn btn-upgrade" disabled>
+                        <button type="button" class="btn-upgrade d-btn" disabled>
                             <span>${trA('upgLocked')}</span>
                             <small>${trA('reasonPrevDrones')}</small>
                         </button>
                     `;
                 } else if (it.level >= MAX_DRONE_LVL) {
                     upgradeBtn = `
-                        <button type="button" class="d-btn btn-upgrade" disabled>
+                        <button type="button" class="btn-upgrade d-btn" disabled>
                             <span>${trA('maxLvlBtn')}</span>
                             <small>11 / 11</small>
                         </button>
@@ -891,7 +929,7 @@
                 } else if (it.upgradeEnd > now) {
                     const leftUp = (it.upgradeEnd - now) / 1000;
                     upgradeBtn = `
-                        <button type="button" class="d-btn btn-upgrade" disabled>
+                        <button type="button" class="btn-upgrade d-btn" disabled>
                             <span>${trA('upIngBtn')}${it.level + 1}</span>
                             <small id="utimer-${cfg.id}">⏱️ ${formatDuration(leftUp)}</small>
                         </button>
@@ -916,7 +954,7 @@
                     }
 
                     upgradeBtn = `
-                        <button type="button" class="d-btn btn-upgrade" onclick="startUpgradeDrone('${cfg.id}')" ${canUp ? '' : 'disabled'}>
+                        <button type="button" class="btn-upgrade d-btn" onclick="startUpgradeDrone('${cfg.id}')" ${canUp ? '' : 'disabled'}>
                             <span>${trA('upBtn')} ${it.level + 1} ${trA('lvlGen')}</span>
                             <small>${upSub}</small>
                         </button>
