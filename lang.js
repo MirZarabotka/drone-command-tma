@@ -1,5 +1,5 @@
 // =========================================================================
-// СИСТЕМА 9 МОВ (UA, RU, EN, AR, TR, FR, ES, IT, PT-BR) ТА ПРИВІТАННЯ
+// СИСТЕМА 9 МОВ (UA, RU, EN, AR, TR, FR, ES, IT, PT-BR)
 // =========================================================================
 
 const LANGUAGES_LIST = [
@@ -35,12 +35,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ КОРПУС «ЩИТ»",
         shieldTag: "Оборона / Економіка",
         shieldSkill1: "Скіл «Енергокупол»: +25% до потужності захисту РЕБ бази.",
-        shieldSkill2: "Скіл «Промисловість»: +20% до видобутку Енергії ⚡ та Композиту ⚙️.",
+        shieldSkill2: "Скіл «Промисловість»: +20% до видобутку ресурсів.",
         shieldBonus: "Бонус на старті: +100 Композиту ⚙️ на розбудову бази.",
         tabBase: "🛡️ База",
         tabHangar: "🛸 Ангар",
         tabRadar: "📡 Радар",
-        tabShop: "🛒 Магазин"
+        tabShop: "🛒 Магазин",
+        statDefense: "Захист (РЕБ)",
+        statAttack: "Атака (БПЛА)",
+        seasonPool: "ПУЛ СЕЗОНУ",
+        seasonFinal: "Фінал",
+        baseTitle: "🛡️ ПІДЗЕМНИЙ ШТАБ",
+        radarTitle: "📡 РАДАР СЕКТОРУ",
+        radarBadge: "Туман війни",
+        shopTitle: "🛒 ВІЙСЬКОВИЙ МАГАЗИН (TON)",
+        shopBadge: "Оплата в TON",
+        pinHq: "Штаб",
+        pinGen: "ТЕС",
+        pinReb: "РЕБ",
+        pinMetal: "Метал",
+        pinPlastic: "Пластик",
+        pinHangar: "Ангар",
+        pinPolygon: "Полігон",
+        pinHospital: "Лікарня",
+        cardHq: "Командний Центр",
+        cardGen: "Генератор Енергії",
+        cardMetal: "Завод Металу",
+        cardPlastic: "Цех Пластику",
+        cardHangar: "База Дронів",
+        cardHangarDesc: "Відкриває нові креслення БПЛА (30 видів)",
+        cardReb: "Станція РЕБ «Купол»",
+        cardPolygon: "Полігон Пілотів",
+        cardHospital: "Військова Лікарня",
+        lvlWord: "Рівень",
+        btnCollect: "Зібрати",
+        btnRecharge: "Зарядити",
+        btnUpgrade: "Покращити",
+        btnOpenHangar: "🛸 Відкрити Ангар та Збірку",
+        btnBuilding: "⏳ Будується...",
+        upgModalTitle: "ПОКРАЩЕННЯ БУДІВЛІ",
+        upgWillSpend: "📦 Буде списано ресурсів:",
+        upgTimeLabel: "⏱️ Час покращення:",
+        btnCancel: "Скасувати",
+        btnStartUpg: "🔨 Почати покращення",
+        btnNoRes: "❌ Не вистачає ресурсів"
     },
     ru: {
         welcomeTitle: "ДОБРО ПОЖАЛОВАТЬ В DRONE FIGHTERS",
@@ -62,12 +100,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ КОРПУС «ЩИТ»",
         shieldTag: "Оборона / Экономика",
         shieldSkill1: "Скилл «Энергокупол»: +25% к мощности защиты РЭБ базы.",
-        shieldSkill2: "Скилл «Промышленность»: +20% к добыче Энергии ⚡ и Композита ⚙️.",
+        shieldSkill2: "Скилл «Промышленность»: +20% к добыче ресурсов.",
         shieldBonus: "Бонус на старте: +100 Композита ⚙️ на развитие базы.",
         tabBase: "🛡️ База",
         tabHangar: "🛸 Ангар",
         tabRadar: "📡 Радар",
-        tabShop: "🛒 Магазин"
+        tabShop: "🛒 Магазин",
+        statDefense: "Защита (РЭБ)",
+        statAttack: "Атака (БПЛА)",
+        seasonPool: "ПУЛ СЕЗОНА",
+        seasonFinal: "Финал",
+        baseTitle: "🛡️ ПОДЗЕМНЫЙ ШТАБ",
+        radarTitle: "📡 РАДАР СЕКТОРА",
+        radarBadge: "Туман войны",
+        shopTitle: "🛒 ВОЕННЫЙ МАГАЗИН (TON)",
+        shopBadge: "Оплата в TON",
+        pinHq: "Штаб",
+        pinGen: "ТЭС",
+        pinReb: "РЭБ",
+        pinMetal: "Металл",
+        pinPlastic: "Пластик",
+        pinHangar: "Ангар",
+        pinPolygon: "Полигон",
+        pinHospital: "Госпиталь",
+        cardHq: "Командный Центр",
+        cardGen: "Генератор Энергии",
+        cardMetal: "Завод Металла",
+        cardPlastic: "Цех Пластика",
+        cardHangar: "База Дронов",
+        cardHangarDesc: "Открывает новые чертежи БПЛА (30 видов)",
+        cardReb: "Станция РЭБ «Купол»",
+        cardPolygon: "Полигон Пилотов",
+        cardHospital: "Военный Госпиталь",
+        lvlWord: "Уровень",
+        btnCollect: "Собрать",
+        btnRecharge: "Зарядить",
+        btnUpgrade: "Улучшить",
+        btnOpenHangar: "🛸 Открыть Ангар и Сборку",
+        btnBuilding: "⏳ Строится...",
+        upgModalTitle: "УЛУЧШЕНИЕ ЗДАНИЯ",
+        upgWillSpend: "📦 Будет списано ресурсов:",
+        upgTimeLabel: "⏱️ Время улучшения:",
+        btnCancel: "Отмена",
+        btnStartUpg: "🔨 Начать улучшение",
+        btnNoRes: "❌ Не хватает ресурсов"
     },
     en: {
         welcomeTitle: "WELCOME TO DRONE FIGHTERS",
@@ -89,12 +165,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ CORPS «SHIELD»",
         shieldTag: "Defense / Economy",
         shieldSkill1: "Skill «Energy Dome»: +25% base EW defense capacity.",
-        shieldSkill2: "Skill «Heavy Industry»: +20% Energy ⚡ & Composite ⚙️ production.",
+        shieldSkill2: "Skill «Heavy Industry»: +20% resource production.",
         shieldBonus: "Starter Bonus: +100 Composite ⚙️ for fast base expansion.",
         tabBase: "🛡️ Base",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Shop"
+        tabShop: "🛒 Shop",
+        statDefense: "Defense (EW)",
+        statAttack: "Attack (UAV)",
+        seasonPool: "SEASON POOL",
+        seasonFinal: "Ends in",
+        baseTitle: "🛡️ UNDERGROUND HQ",
+        radarTitle: "📡 SECTOR RADAR",
+        radarBadge: "Fog of War",
+        shopTitle: "🛒 MILITARY SHOP (TON)",
+        shopBadge: "Pay with TON",
+        pinHq: "HQ",
+        pinGen: "Power",
+        pinReb: "EW",
+        pinMetal: "Metal",
+        pinPlastic: "Plastic",
+        pinHangar: "Hangar",
+        pinPolygon: "Range",
+        pinHospital: "Hospital",
+        cardHq: "Command Center",
+        cardGen: "Power Generator",
+        cardMetal: "Metal Foundry",
+        cardPlastic: "Polymer Plant",
+        cardHangar: "Drone Base",
+        cardHangarDesc: "Unlocks new UAV blueprints (30 models)",
+        cardReb: "EW Station «Dome»",
+        cardPolygon: "Pilot Training Range",
+        cardHospital: "Military Hospital",
+        lvlWord: "Level",
+        btnCollect: "Collect",
+        btnRecharge: "Recharge",
+        btnUpgrade: "Upgrade",
+        btnOpenHangar: "🛸 Open Hangar & Assembly",
+        btnBuilding: "⏳ Building...",
+        upgModalTitle: "BUILDING UPGRADE",
+        upgWillSpend: "📦 Resources to spend:",
+        upgTimeLabel: "⏱️ Upgrade time:",
+        btnCancel: "Cancel",
+        btnStartUpg: "🔨 Start Upgrade",
+        btnNoRes: "❌ Not enough resources"
     },
     ar: {
         welcomeTitle: "مرحباً بك في DRONE FIGHTERS",
@@ -110,19 +224,56 @@ const TRANSLATIONS = {
         phantomBonus: "مكافأة البداية: +2 طائرة استطلاع «عين» في الحظيرة.",
         hammerName: "🔨 فيلق «المطرقة»",
         hammerTag: "هجوم / اقتحام",
-        phantomSkill1: "مهارة «شحنة خارقة»: +25% لضرر الطائرات واختراق التشويش.",
         hammerSkill1: "مهارة «شحنة خارقة»: +25% لضرر الطائرات واختراق التشويش.",
         hammerSkill2: "مهارة «الغنائم»: +25% موارد إضافية ⚙️ من قواعد العدو.",
         hammerBonus: "مكافأة البداية: +1 طائرة هجومية FPV «الدبور».",
         shieldName: "🛡️ فيلق «الدرع»",
         shieldTag: "دفاع / اقتصاد",
         shieldSkill1: "مهارة «قبة الطاقة»: +25% لقوة الدفاع الإلكتروني للقاعدة.",
-        shieldSkill2: "مهارة «الصناعة الثقيلة»: +20% لإنتاج الطاقة ⚡ والموارد ⚙️.",
+        shieldSkill2: "مهارة «الصناعة الثقيلة»: +20% لإنتاج الموارد.",
         shieldBonus: "مكافأة البداية: +100 من الموارد ⚙️ لتطوير القاعدة.",
         tabBase: "🛡️ القاعدة",
         tabHangar: "🛸 الحظيرة",
         tabRadar: "📡 الرادار",
-        tabShop: "🛒 المتجر"
+        tabShop: "🛒 المتجر",
+        statDefense: "الدفاع (EW)",
+        statAttack: "الهجوم (UAV)",
+        seasonPool: "مجموع الجوائز",
+        seasonFinal: "النهاية",
+        baseTitle: "🛡️ المقر تحت الأرض",
+        radarTitle: "📡 رادار القطاع",
+        radarBadge: "ضباب الحرب",
+        shopTitle: "🛒 المتجر العسكري (TON)",
+        shopBadge: "الدفع عبر TON",
+        pinHq: "المقر",
+        pinGen: "الطاقة",
+        pinReb: "التشويش",
+        pinMetal: "المعدن",
+        pinPlastic: "البلاستيك",
+        pinHangar: "الحظيرة",
+        pinPolygon: "الميدان",
+        pinHospital: "المستشفى",
+        cardHq: "مركز القيادة",
+        cardGen: "مولد الطاقة",
+        cardMetal: "مصنع المعادن",
+        cardPlastic: "مصنع البلاستيك",
+        cardHangar: "قاعدة الطائرات",
+        cardHangarDesc: "يفتح مخططات طائرات جديدة (30 نوعاً)",
+        cardReb: "محطة التشويش «القبة»",
+        cardPolygon: "ميدان تدريب الطيارين",
+        cardHospital: "المستشفى العسكري",
+        lvlWord: "المستوى",
+        btnCollect: "جمع",
+        btnRecharge: "شحن",
+        btnUpgrade: "ترقية",
+        btnOpenHangar: "🛸 فتح الحظيرة والتجميع",
+        btnBuilding: "⏳ جاري البناء...",
+        upgModalTitle: "ترقية المبنى",
+        upgWillSpend: "📦 الموارد المطلوبة:",
+        upgTimeLabel: "⏱️ وقت الترقية:",
+        btnCancel: "إلغاء",
+        btnStartUpg: "🔨 بدء الترقية",
+        btnNoRes: "❌ موارد غير كافية"
     },
     tr: {
         welcomeTitle: "DRONE FIGHTERS'A HOŞ GELDİNİZ",
@@ -144,12 +295,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ «KALKAN» BİRLİĞİ",
         shieldTag: "Savunma / Ekonomi",
         shieldSkill1: "«Enerji Kubbesi» Yeteneği: Üs EH savunma gücüne +%25 bonus.",
-        shieldSkill2: "«Ağır Sanayi» Yeteneği: Enerji ⚡ ve Kompozit ⚙️ üretimine +%20 bonus.",
+        shieldSkill2: "«Ağır Sanayi» Yeteneği: Kaynak üretimine +%20 bonus.",
         shieldBonus: "Başlangıç Bonusu: Üs gelişimi için +100 Kompozit ⚙️.",
         tabBase: "🛡️ Üs",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Mağaza"
+        tabShop: "🛒 Mağaza",
+        statDefense: "Savunma (EH)",
+        statAttack: "Saldırı (İHA)",
+        seasonPool: "SEZON HAVUZU",
+        seasonFinal: "Bitiş",
+        baseTitle: "🛡️ YERALTI KARARGAHI",
+        radarTitle: "📡 SEKTÖR RADARI",
+        radarBadge: "Savaş Sisi",
+        shopTitle: "🛒 ASKERİ MAĞAZA (TON)",
+        shopBadge: "TON ile Ödeme",
+        pinHq: "Karargah",
+        pinGen: "Santral",
+        pinReb: "EH",
+        pinMetal: "Metal",
+        pinPlastic: "Plastik",
+        pinHangar: "Hangar",
+        pinPolygon: "Poligon",
+        pinHospital: "Hastane",
+        cardHq: "Komuta Merkezi",
+        cardGen: "Enerji Jeneratörü",
+        cardMetal: "Metal Dökümhanesi",
+        cardPlastic: "Plastik Atölyesi",
+        cardHangar: "İHA Üssü",
+        cardHangarDesc: "Yeni İHA planlarını açar (30 model)",
+        cardReb: "EH İstasyonu «Kubbe»",
+        cardPolygon: "Pilot Eğitim Poligonu",
+        cardHospital: "Askeri Hastane",
+        lvlWord: "Seviye",
+        btnCollect: "Topla",
+        btnRecharge: "Şarj Et",
+        btnUpgrade: "Geliştir",
+        btnOpenHangar: "🛸 Hangarı ve Üretimi Aç",
+        btnBuilding: "⏳ İnşa ediliyor...",
+        upgModalTitle: "BİNA GELİŞTİRME",
+        upgWillSpend: "📦 Harcanacak kaynaklar:",
+        upgTimeLabel: "⏱️ Geliştirme süresi:",
+        btnCancel: "İptal",
+        btnStartUpg: "🔨 Geliştirmeyi Başlat",
+        btnNoRes: "❌ Yetersiz kaynak"
     },
     fr: {
         welcomeTitle: "BIENVENUE DANS DRONE FIGHTERS",
@@ -171,13 +360,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ CORPS «BOUCLIER»",
         shieldTag: "Défense / Économie",
         shieldSkill1: "Compétence «Dôme Énergétique» : +25% de puissance de défense GE.",
-        shieldSkill2: "Compétence «Industrie Lourde» : +20% de production d'Énergie ⚡ et Composite ⚙️.",
-        hammerBonus: "Bonus de départ : +1 drone d'attaque FPV «Frelon».",
+        shieldSkill2: "Compétence «Industrie Lourde» : +20% de production de ressources.",
         shieldBonus: "Bonus de départ : +100 Composite ⚙️ pour développer votre base.",
         tabBase: "🛡️ Base",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Boutique"
+        tabShop: "🛒 Boutique",
+        statDefense: "Défense (GE)",
+        statAttack: "Attaque (Drone)",
+        seasonPool: "CAGNOTTE SAISON",
+        seasonFinal: "Fin",
+        baseTitle: "🛡️ QG SOUTERRAIN",
+        radarTitle: "📡 RADAR DE SECTEUR",
+        radarBadge: "Brouillard de guerre",
+        shopTitle: "🛒 BOUTIQUE MILITAIRE (TON)",
+        shopBadge: "Paiement en TON",
+        pinHq: "QG",
+        pinGen: "Énergie",
+        pinReb: "GE",
+        pinMetal: "Métal",
+        pinPlastic: "Plastique",
+        pinHangar: "Hangar",
+        pinPolygon: "Polygone",
+        pinHospital: "Hôpital",
+        cardHq: "Centre de Commandement",
+        cardGen: "Générateur d'Énergie",
+        cardMetal: "Usine de Métal",
+        cardPlastic: "Atelier Plastique",
+        cardHangar: "Base de Drones",
+        cardHangarDesc: "Débloque de nouveaux plans (30 modèles)",
+        cardReb: "Station GE «Dôme»",
+        cardPolygon: "Polygone des Pilotes",
+        cardHospital: "Hôpital Militaire",
+        lvlWord: "Niveau",
+        btnCollect: "Récolter",
+        btnRecharge: "Recharger",
+        btnUpgrade: "Améliorer",
+        btnOpenHangar: "🛸 Ouvrir Hangar & Assemblage",
+        btnBuilding: "⏳ Construction...",
+        upgModalTitle: "AMÉLIORATION",
+        upgWillSpend: "📦 Ressources requises :",
+        upgTimeLabel: "⏱️ Temps :",
+        btnCancel: "Annuler",
+        btnStartUpg: "🔨 Lancer l'amélioration",
+        btnNoRes: "❌ Ressources insuffisantes"
     },
     es: {
         welcomeTitle: "BIENVENIDO A DRONE FIGHTERS",
@@ -199,12 +425,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ CUERPO «ESCUDO»",
         shieldTag: "Defensa / Economía",
         shieldSkill1: "Habilidad «Domo de Energía»: +25% de defensa GE de tu base.",
-        shieldSkill2: "Habilidad «Industria Pesada»: +20% de producción de Energía ⚡ y Composite ⚙️.",
+        shieldSkill2: "Habilidad «Industria Pesada»: +20% de producción de recursos.",
         shieldBonus: "Bono inicial: +100 Composite ⚙️ para expandir tu base.",
         tabBase: "🛡️ Base",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Tienda"
+        tabShop: "🛒 Tienda",
+        statDefense: "Defensa (GE)",
+        statAttack: "Ataque (Dron)",
+        seasonPool: "POZO TEMPORADA",
+        seasonFinal: "Final",
+        baseTitle: "🛡️ CUARTEL SUBTERRÁNEO",
+        radarTitle: "📡 RADAR DE SECTOR",
+        radarBadge: "Niebla de guerra",
+        shopTitle: "🛒 TIENDA MILITAR (TON)",
+        shopBadge: "Pago con TON",
+        pinHq: "Cuartel",
+        pinGen: "Energía",
+        pinReb: "GE",
+        pinMetal: "Metal",
+        pinPlastic: "Plástico",
+        pinHangar: "Hangar",
+        pinPolygon: "Polígono",
+        pinHospital: "Hospital",
+        cardHq: "Centro de Mando",
+        cardGen: "Generador de Energía",
+        cardMetal: "Fábrica de Metal",
+        cardPlastic: "Taller de Plástico",
+        cardHangar: "Base de Drones",
+        cardHangarDesc: "Desbloquea nuevos planos (30 modelos)",
+        cardReb: "Estación GE «Domo»",
+        cardPolygon: "Polígono de Pilotos",
+        cardHospital: "Hospital Militar",
+        lvlWord: "Nivel",
+        btnCollect: "Recoger",
+        btnRecharge: "Recargar",
+        btnUpgrade: "Mejorar",
+        btnOpenHangar: "🛸 Abrir Hangar y Ensamblaje",
+        btnBuilding: "⏳ Construyendo...",
+        upgModalTitle: "MEJORAR EDIFICIO",
+        upgWillSpend: "📦 Recursos a gastar:",
+        upgTimeLabel: "⏱️ Tiempo de mejora:",
+        btnCancel: "Cancelar",
+        btnStartUpg: "🔨 Iniciar mejora",
+        btnNoRes: "❌ Faltan recursos"
     },
     it: {
         welcomeTitle: "BENVENUTO IN DRONE FIGHTERS",
@@ -226,12 +490,50 @@ const TRANSLATIONS = {
         shieldName: "🛡️ CORPO «SCUDO»",
         shieldTag: "Difesa / Economia",
         shieldSkill1: "Abilità «Cupola Energetica»: +25% potenza di difesa EW della base.",
-        shieldSkill2: "Abilità «Industria Pesante»: +20% produzione di Energia ⚡ e Composito ⚙️.",
+        shieldSkill2: "Abilità «Industria Pesante»: +20% produzione di risorse.",
         shieldBonus: "Bonus iniziale: +100 Composito ⚙️ per espandere la base.",
         tabBase: "🛡️ Base",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Negozio"
+        tabShop: "🛒 Negozio",
+        statDefense: "Difesa (EW)",
+        statAttack: "Attacco (Droni)",
+        seasonPool: "MONTEPREMI",
+        seasonFinal: "Fine",
+        baseTitle: "🛡️ QG SOTTERRANEO",
+        radarTitle: "📡 RADAR SETTORE",
+        radarBadge: "Nebbia di guerra",
+        shopTitle: "🛒 NEGOZIO MILITARE (TON)",
+        shopBadge: "Paga con TON",
+        pinHq: "QG",
+        pinGen: "Energia",
+        pinReb: "EW",
+        pinMetal: "Metallo",
+        pinPlastic: "Plastica",
+        pinHangar: "Hangar",
+        pinPolygon: "Poligono",
+        pinHospital: "Ospedale",
+        cardHq: "Centro Comando",
+        cardGen: "Generatore Energia",
+        cardMetal: "Fabbrica Metallo",
+        cardPlastic: "Laboratorio Plastica",
+        cardHangar: "Base Droni",
+        cardHangarDesc: "Sblocca nuovi progetti (30 modelli)",
+        cardReb: "Stazione EW «Cupola»",
+        cardPolygon: "Poligono Piloti",
+        cardHospital: "Ospedale Militare",
+        lvlWord: "Livello",
+        btnCollect: "Raccogli",
+        btnRecharge: "Ricarica",
+        btnUpgrade: "Potenzia",
+        btnOpenHangar: "🛸 Apri Hangar e Assemblaggio",
+        btnBuilding: "⏳ Costruzione...",
+        upgModalTitle: "POTENZIAMENTO",
+        upgWillSpend: "📦 Risorse richieste:",
+        upgTimeLabel: "⏱️ Tempo:",
+        btnCancel: "Annulla",
+        btnStartUpg: "🔨 Avvia potenziamento",
+        btnNoRes: "❌ Risorse insufficienti"
     },
     pt: {
         welcomeTitle: "BEM-VINDO AO DRONE FIGHTERS",
@@ -253,16 +555,52 @@ const TRANSLATIONS = {
         shieldName: "🛡️ TROPA «ESCUDO»",
         shieldTag: "Defesa / Economia",
         shieldSkill1: "Habilidade «Domo de Energia»: +25% de defesa GE da sua base.",
-        shieldSkill2: "Habilidade «Indústria Pesada»: +20% de produção de Energia ⚡ e Compósito ⚙️.",
+        shieldSkill2: "Habilidade «Indústria Pesada»: +20% de produção de recursos.",
         shieldBonus: "Bônus inicial: +100 Compósito ⚙️ para expandir a base.",
         tabBase: "🛡️ Base",
         tabHangar: "🛸 Hangar",
         tabRadar: "📡 Radar",
-        tabShop: "🛒 Loja"
+        tabShop: "🛒 Loja",
+        statDefense: "Defesa (GE)",
+        statAttack: "Ataque (Drones)",
+        seasonPool: "PRÊMIO TEMPORADA",
+        seasonFinal: "Fim",
+        baseTitle: "🛡️ QG SUBTERRÂNEO",
+        radarTitle: "📡 RADAR DO SETOR",
+        radarBadge: "Névoa de guerra",
+        shopTitle: "🛒 LOJA MILITAR (TON)",
+        shopBadge: "Pague com TON",
+        pinHq: "QG",
+        pinGen: "Energia",
+        pinReb: "GE",
+        pinMetal: "Metal",
+        pinPlastic: "Plástico",
+        pinHangar: "Hangar",
+        pinPolygon: "Polígono",
+        pinHospital: "Hospital",
+        cardHq: "Centro de Comando",
+        cardGen: "Gerador de Energia",
+        cardMetal: "Fábrica de Metal",
+        cardPlastic: "Oficina de Plástico",
+        cardHangar: "Base de Drones",
+        cardHangarDesc: "Desbloqueia novos projetos (30 modelos)",
+        cardReb: "Estação GE «Domo»",
+        cardPolygon: "Polígono de Pilotos",
+        cardHospital: "Hospital Militar",
+        lvlWord: "Nível",
+        btnCollect: "Coletar",
+        btnRecharge: "Recarregar",
+        btnUpgrade: "Melhorar",
+        btnOpenHangar: "🛸 Abrir Hangar e Montagem",
+        btnBuilding: "⏳ Construindo...",
+        upgModalTitle: "MELHORAR PRÉDIO",
+        upgWillSpend: "📦 Recursos necessários:",
+        upgTimeLabel: "⏱️ Tempo:",
+        btnCancel: "Cancelar",
+        btnStartUpg: "🔨 Iniciar melhoria",
+        btnNoRes: "❌ Recursos insuficientes"
     }
 };
-
-// Автовизначення мови з Telegram
 function detectInitialLang() {
     const savedLang = localStorage.getItem('drone_cmd_lang');
     if (savedLang && TRANSLATIONS[savedLang]) return savedLang;
@@ -272,16 +610,23 @@ function detectInitialLang() {
         const shortCode = tgLang.slice(0, 2).toLowerCase();
         if (TRANSLATIONS[shortCode]) return shortCode;
     }
-    return 'en';
+    return 'uk';
 }
 
 let currentLang = detectInitialLang();
+
+function tLang(key) {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.uk;
+    return dict[key] || TRANSLATIONS.uk[key] || key;
+}
 
 function setLanguage(lang) {
     if (!TRANSLATIONS[lang]) return;
     currentLang = lang;
     localStorage.setItem('drone_cmd_lang', lang);
     applyLanguage();
+    if (typeof syncExtendedUI === 'function') syncExtendedUI();
+    if (typeof updateUI === 'function') updateUI();
 }
 
 function proceedToCorpsSelection() {
@@ -292,40 +637,43 @@ function proceedToCorpsSelection() {
 function applyLanguage() {
     const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uk;
 
-    // Підтримка напрямку справа наліво для арабської мови
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 
-    // Синхронізуємо обидва селектори мови (в шапці та у вікні привітання)
     const headerSelect = document.getElementById('header-lang-select');
     const welcomeSelect = document.getElementById('welcome-lang-select');
     if (headerSelect) headerSelect.value = currentLang;
     if (welcomeSelect) welcomeSelect.value = currentLang;
 
-    setText('txt-welcome-title', t.welcomeTitle);
-    setText('txt-welcome-sub', t.welcomeSubtitle);
-    setText('txt-welcome-desc', t.welcomeDesc);
-    setText('btn-start-briefing', t.btnStartBriefing);
+    const safeText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val) el.textContent = val;
+    };
 
-    setText('txt-corps-title', t.chooseCorpsTitle);
-    setText('txt-corps-sub', t.chooseCorpsSub);
+    safeText('txt-welcome-title', t.welcomeTitle);
+    safeText('txt-welcome-sub', t.welcomeSubtitle);
+    safeText('txt-welcome-desc', t.welcomeDesc);
+    safeText('btn-start-briefing', t.btnStartBriefing);
 
-    setText('txt-phantom-name', t.phantomName);
-    setText('txt-phantom-tag', t.phantomTag);
-    setText('txt-phantom-s1', t.phantomSkill1);
-    setText('txt-phantom-s2', t.phantomSkill2);
-    setText('txt-phantom-bonus', t.phantomBonus);
+    safeText('txt-corps-title', t.chooseCorpsTitle);
+    safeText('txt-corps-sub', t.chooseCorpsSub);
 
-    setText('txt-hammer-name', t.hammerName);
-    setText('txt-hammer-tag', t.hammerTag);
-    setText('txt-hammer-s1', t.hammerSkill1);
-    setText('txt-hammer-s2', t.hammerSkill2);
-    setText('txt-hammer-bonus', t.hammerBonus);
+    safeText('txt-phantom-name', t.phantomName);
+    safeText('txt-phantom-tag', t.phantomTag);
+    safeText('txt-phantom-s1', t.phantomSkill1);
+    safeText('txt-phantom-s2', t.phantomSkill2);
+    safeText('txt-phantom-bonus', t.phantomBonus);
 
-    setText('txt-shield-name', t.shieldName);
-    setText('txt-shield-tag', t.shieldTag);
-    setText('txt-shield-s1', t.shieldSkill1);
-    setText('txt-shield-s2', t.shieldSkill2);
-    setText('txt-shield-bonus', t.shieldBonus);
+    safeText('txt-hammer-name', t.hammerName);
+    safeText('txt-hammer-tag', t.hammerTag);
+    safeText('txt-hammer-s1', t.hammerSkill1);
+    safeText('txt-hammer-s2', t.hammerSkill2);
+    safeText('txt-hammer-bonus', t.hammerBonus);
+
+    safeText('txt-shield-name', t.shieldName);
+    safeText('txt-shield-tag', t.shieldTag);
+    safeText('txt-shield-s1', t.shieldSkill1);
+    safeText('txt-shield-s2', t.shieldSkill2);
+    safeText('txt-shield-bonus', t.shieldBonus);
 
     const navBtns = document.querySelectorAll('.nav-btn');
     if (navBtns.length >= 4) {
@@ -334,4 +682,66 @@ function applyLanguage() {
         navBtns[2].innerText = t.tabRadar;
         navBtns[3].innerText = t.tabShop;
     }
+    const baseH2 = document.querySelector('#tab-base .section-header h2');
+    if (baseH2) baseH2.textContent = t.baseTitle;
+
+    const radarH2 = document.querySelector('#tab-radar .section-header h2');
+    if (radarH2) radarH2.textContent = t.radarTitle;
+    const radarBadge = document.querySelector('#tab-radar .section-header .badge');
+    if (radarBadge) radarBadge.textContent = t.radarBadge;
+
+    const shopH2 = document.querySelector('#tab-shop .section-header h2');
+    if (shopH2) shopH2.textContent = t.shopTitle;
+    const shopBadge = document.querySelector('#tab-shop .section-header .badge-ton');
+    if (shopBadge) shopBadge.textContent = t.shopBadge;
+
+    const defPill = document.querySelector('.stat-pill.defense');
+    const defVal = document.getElementById('stat-defense')?.textContent || '125';
+    if (defPill) defPill.innerHTML = `🛡️ ${t.statDefense}: <b id="stat-defense">${defVal}</b> МВт`;
+
+    const attPill = document.querySelector('.stat-pill.attack');
+    const attVal = document.getElementById('stat-attack')?.textContent || '60';
+    if (attPill) attPill.innerHTML = `⚔️ ${t.statAttack}: <b id="stat-attack">${attVal}</b>`;
+
+    const cardTitles = document.querySelectorAll('#tab-base .buildings-grid .card h3');
+    const cardNames = [
+        { name: t.cardHq,       lvlId: 'lvl-hq' },
+        { name: t.cardGen,      lvlId: 'lvl-gen' },
+        { name: t.cardMetal,    lvlId: 'lvl-factory' },
+        { name: t.cardPlastic,  lvlId: 'lvl-plastic' },
+        { name: t.cardHangar,   lvlId: 'lvl-hangar', max: ' / 30' },
+        { name: t.cardReb,      lvlId: 'lvl-reb' },
+        { name: t.cardPolygon,  lvlId: 'lvl-polygon' },
+        { name: t.cardHospital, lvlId: 'lvl-hospital' }
+    ];
+    cardTitles.forEach((h3, idx) => {
+        const cfg = cardNames[idx];
+        if (!cfg) return;
+        const curLvl = document.getElementById(cfg.lvlId)?.textContent || '1';
+        h3.innerHTML = `${cfg.name} (${t.lvlWord} <b id="${cfg.lvlId}">${curLvl}</b>${cfg.max || ''})`;
+    });
+
+    const hangarDesc = document.querySelector('#tab-base .buildings-grid .card:nth-child(5) p');
+    if (hangarDesc) hangarDesc.textContent = t.cardHangarDesc;
+
+    const hangarBtn = document.querySelector('#tab-base .buildings-grid .card:nth-child(5) .btn-action');
+    if (hangarBtn) hangarBtn.textContent = t.btnOpenHangar;
+
+    const setPin = (elId, icon, label, lvlId) => {
+        const el = document.getElementById(elId);
+        const l = document.getElementById(lvlId)?.textContent || '1';
+        if (el) el.textContent = `${icon} ${label} ${l}`;
+    };
+    setPin('pin-text-hq', '🏢', t.pinHq, 'lvl-hq');
+    setPin('pin-text-gen', '⚡', t.pinGen, 'lvl-gen');
+    setPin('pin-text-reb', '📡', t.pinReb, 'lvl-reb');
+    setPin('pin-text-factory', '⚙️', t.pinMetal, 'lvl-factory');
+    setPin('pin-text-plastic', '🧱', t.pinPlastic, 'lvl-plastic');
+    setPin('pin-text-hangar', '🛸', t.pinHangar, 'lvl-hangar');
+    setPin('pin-text-polygon', '🎯', t.pinPolygon, 'lvl-polygon');
+    setPin('pin-text-hospital', '🏥', t.pinHospital, 'lvl-hospital');
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+    applyLanguage();
+});
