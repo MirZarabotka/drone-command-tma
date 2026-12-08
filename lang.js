@@ -1,747 +1,869 @@
-// =========================================================================
-// СИСТЕМА 9 МОВ (UA, RU, EN, AR, TR, FR, ES, IT, PT-BR)
-// =========================================================================
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drone Fighters</title>
+    <link rel="icon" href="image/scout.png">
+    <link rel="stylesheet" href="style.css?v=16">
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        .base-3d-viewport {
+            aspect-ratio: 1 / 1;
+            height: auto !important;
+            min-height: 330px;
+            max-height: 440px;
+            background: #070d14;
+        }
+        .base-3d-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .map-pin {
+            transform: translate(-50%, -100%);
+            padding: 4px 9px !important;
+            font-size: 10.5px !important;
+            white-space: nowrap;
+            z-index: 12;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 12px;
+        }
+        .map-pin::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 5px 0 5px;
+            border-style: solid;
+            border-color: currentColor transparent transparent transparent;
+        }
+        .geo-dot {
+            position: absolute;
+            bottom: -13px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor, 0 0 0 3px rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+        }
+        .map-pin.metal { border-color: #f97316; color: #fdba74; }
+        .map-pin.plastic { border-color: #38bdf8; color: #7dd3fc; }
+        .map-pin.hangar { border-color: #facc15; color: #fef08a; }
+        .map-pin.hospital { border-color: #4ade80; color: #bbf7d0; }
+        .map-pin.polygon { border-color: #c084fc; color: #e9d5ff; }
+        .map-pin.energy-pin { border-color: #22d3ee; color: #a5f3fc; }
 
-const LANGUAGES_LIST = [
-    { code: 'uk', label: '🇺🇦 Українська', short: '🇺🇦 UA' },
-    { code: 'ru', label: '🇷🇺 Русский', short: '🇷🇺 RU' },
-    { code: 'en', label: '🇬🇧 English', short: '🇬🇧 EN' },
-    { code: 'ar', label: '🇸🇦 العربية', short: '🇸🇦 AR' },
-    { code: 'tr', label: '🇹🇷 Türkçe', short: '🇹🇷 TR' },
-    { code: 'fr', label: '🇫🇷 Français', short: '🇫🇷 FR' },
-    { code: 'es', label: '🇪🇸 Español', short: '🇪🇸 ES' },
-    { code: 'it', label: '🇮🇹 Italiano', short: '🇮🇹 IT' },
-    { code: 'pt', label: '🇧🇷 Português (BR)', short: '🇧🇷 PT' }
-];
+        .collect-bubble {
+            transform: translate(-50%, -50%);
+            padding: 3px 7px !important;
+            font-size: 10px !important;
+            z-index: 14;
+        }
+        .collect-bubble.plastic {
+            background: rgba(2, 132, 199, 0.92);
+            border: 1px solid #38bdf8;
+            color: #fff;
+        }
+        .upg-bonus-box {
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.45);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            text-align: left;
+            font-size: 12.5px;
+        }
+        .upg-bonus-val {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 13.5px;
+            margin-top: 3px;
+        }
+        .upg-cost-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .upg-cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111822;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #1f2d3d;
+            font-size: 12.5px;
+        }
+        .upg-cost-row.lack {
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+    </style>
+</head>
+<body>
 
-const TRANSLATIONS = {
-    uk: {
-        welcomeTitle: "ЛАСКАВО ПРОСИМО В DRONE FIGHTERS",
-        welcomeSubtitle: "Тактична онлайн-стратегія на блокчейні TON",
-        welcomeDesc: "Розвивайте підземний штаб, збирайте ударні та розвідувальні БПЛА, пробивайте ворожий РЕБ та заробляйте Бойові Очки (BO). Наприкінці 60-денного сезону весь призовий пул TON розподіляється між гравцями за кількістю набраних очок!",
-        btnStartBriefing: "Обрати свій корпус ➔",
-        chooseCorpsTitle: "ОБЕРІТЬ СВІЙ КОРПУС",
-        chooseCorpsSub: "Кожен корпус має 2 унікальні здібності та стартовий набір:",
-        phantomName: "👻 КОРПУС «ФАНТОМ»",
-        phantomTag: "Розвідка / Стелс",
-        phantomSkill1: "Скіл «Глибокий радар»: +30% до потужності сигналу розвідників.",
-        phantomSkill2: "Скіл «Форсаж двигунів»: розвідка квадратів на 25% швидша.",
-        phantomBonus: "Бонус на старті: +2 розвідники «Око» в ангар.",
-        hammerName: "🔨 КОРПУС «МОЛОТ»",
-        hammerTag: "Штурм / Атака",
-        hammerSkill1: "Скіл «Пробивний заряд»: +25% до урону дронів та пробиття РЕБ.",
-        hammerSkill2: "Скіл «Трофейник»: +25% більше награбованого Композиту ⚙️.",
-        hammerBonus: "Бонус на старті: +1 ударний FPV «Шершень».",
-        shieldName: "🛡️ КОРПУС «ЩИТ»",
-        shieldTag: "Оборона / Економіка",
-        shieldSkill1: "Скіл «Енергокупол»: +25% до потужності захисту РЕБ бази.",
-        shieldSkill2: "Скіл «Промисловість»: +20% до видобутку ресурсів.",
-        shieldBonus: "Бонус на старті: +100 Композиту ⚙️ на розбудову бази.",
-        tabBase: "🛡️ База",
-        tabHangar: "🛸 Ангар",
-        tabRadar: "📡 Радар",
-        tabShop: "🛒 Магазин",
-        statDefense: "Захист (РЕБ)",
-        statAttack: "Атака (БПЛА)",
-        seasonPool: "ПУЛ СЕЗОНУ",
-        seasonFinal: "Фінал",
-        baseTitle: "🛡️ ПІДЗЕМНИЙ ШТАБ",
-        radarTitle: "📡 РАДАР СЕКТОРУ",
-        radarBadge: "Туман війни",
-        shopTitle: "🛒 ВІЙСЬКОВИЙ МАГАЗИН (TON)",
-        shopBadge: "Оплата в TON",
-        pinHq: "Штаб",
-        pinGen: "ТЕС",
-        pinReb: "РЕБ",
-        pinMetal: "Метал",
-        pinPlastic: "Пластик",
-        pinHangar: "Ангар",
-        pinPolygon: "Полігон",
-        pinHospital: "Лікарня",
-        cardHq: "Командний Центр",
-        cardGen: "Генератор Енергії",
-        cardMetal: "Завод Металу",
-        cardPlastic: "Цех Пластику",
-        cardHangar: "База Дронів",
-        cardHangarDesc: "Відкриває нові креслення БПЛА (30 видів)",
-        cardReb: "Станція РЕБ «Купол»",
-        cardPolygon: "Полігон Пілотів",
-        cardHospital: "Військова Лікарня",
-        lvlWord: "Рівень",
-        btnCollect: "Зібрати",
-        btnRecharge: "Зарядити",
-        btnUpgrade: "Покращити",
-        btnOpenHangar: "🛸 Відкрити Ангар та Збірку",
-        btnBuilding: "⏳ Будується...",
-        upgModalTitle: "ПОКРАЩЕННЯ БУДІВЛІ",
-        upgWillSpend: "📦 Буде списано ресурсів:",
-        upgTimeLabel: "⏱️ Час покращення:",
-        btnCancel: "Скасувати",
-        btnStartUpg: "🔨 Почати покращення",
-        btnNoRes: "❌ Не вистачає ресурсів"
-    },
-    ru: {
-        welcomeTitle: "ДОБРО ПОЖАЛОВАТЬ В DRONE FIGHTERS",
-        welcomeSubtitle: "Тактическая онлайн-стратегия на блокчейне TON",
-        welcomeDesc: "Развивайте подземный штаб, собирайте ударные и разведывательные БПЛА, пробивайте вражеский РЭБ и зарабатывайте Боевые Очки (BO). В конце 60-дневного сезона весь призовой пул TON распределяется между игроками по количеству набранных очков!",
-        btnStartBriefing: "Выбрать свой корпус ➔",
-        chooseCorpsTitle: "ВЫБЕРИТЕ СВОЙ КОРПУС",
-        chooseCorpsSub: "Каждый корпус дает 2 уникальные способности и стартовый набор:",
-        phantomName: "👻 КОРПУС «ФАНТОМ»",
-        phantomTag: "Разведка / Стелс",
-        phantomSkill1: "Скилл «Глубокий радар»: +30% к мощности сигнала разведчиков.",
-        phantomSkill2: "Скилл «Форсаж двигателей»: разведка квадратов на 25% быстрее.",
-        phantomBonus: "Бонус на старте: +2 разведчика «Око» в ангар.",
-        hammerName: "🔨 КОРПУС «МОЛОТ»",
-        hammerTag: "Штурм / Атака",
-        hammerSkill1: "Скилл «Пробивной заряд»: +25% к урону дронов и пробитию РЭБ.",
-        hammerSkill2: "Скилл «Трофейщик»: +25% больше награбленного Композита ⚙️.",
-        hammerBonus: "Бонус на старте: +1 ударный FPV «Шершень».",
-        shieldName: "🛡️ КОРПУС «ЩИТ»",
-        shieldTag: "Оборона / Экономика",
-        shieldSkill1: "Скилл «Энергокупол»: +25% к мощности защиты РЭБ базы.",
-        shieldSkill2: "Скилл «Промышленность»: +20% к добыче ресурсов.",
-        shieldBonus: "Бонус на старте: +100 Композита ⚙️ на развитие базы.",
-        tabBase: "🛡️ База",
-        tabHangar: "🛸 Ангар",
-        tabRadar: "📡 Радар",
-        tabShop: "🛒 Магазин",
-        statDefense: "Защита (РЭБ)",
-        statAttack: "Атака (БПЛА)",
-        seasonPool: "ПУЛ СЕЗОНА",
-        seasonFinal: "Финал",
-        baseTitle: "🛡️ ПОДЗЕМНЫЙ ШТАБ",
-        radarTitle: "📡 РАДАР СЕКТОРА",
-        radarBadge: "Туман войны",
-        shopTitle: "🛒 ВОЕННЫЙ МАГАЗИН (TON)",
-        shopBadge: "Оплата в TON",
-        pinHq: "Штаб",
-        pinGen: "ТЭС",
-        pinReb: "РЭБ",
-        pinMetal: "Металл",
-        pinPlastic: "Пластик",
-        pinHangar: "Ангар",
-        pinPolygon: "Полигон",
-        pinHospital: "Госпиталь",
-        cardHq: "Командный Центр",
-        cardGen: "Генератор Энергии",
-        cardMetal: "Завод Металла",
-        cardPlastic: "Цех Пластика",
-        cardHangar: "База Дронов",
-        cardHangarDesc: "Открывает новые чертежи БПЛА (30 видов)",
-        cardReb: "Станция РЭБ «Купол»",
-        cardPolygon: "Полигон Пилотов",
-        cardHospital: "Военный Госпиталь",
-        lvlWord: "Уровень",
-        btnCollect: "Собрать",
-        btnRecharge: "Зарядить",
-        btnUpgrade: "Улучшить",
-        btnOpenHangar: "🛸 Открыть Ангар и Сборку",
-        btnBuilding: "⏳ Строится...",
-        upgModalTitle: "УЛУЧШЕНИЕ ЗДАНИЯ",
-        upgWillSpend: "📦 Будет списано ресурсов:",
-        upgTimeLabel: "⏱️ Время улучшения:",
-        btnCancel: "Отмена",
-        btnStartUpg: "🔨 Начать улучшение",
-        btnNoRes: "❌ Не хватает ресурсов"
-    },
-    en: {
-        welcomeTitle: "WELCOME TO DRONE FIGHTERS",
-        welcomeSubtitle: "Tactical Warfare & EW Strategy on TON",
-        welcomeDesc: "Upgrade your underground HQ, craft reconnaissance and strike UAVs, bypass enemy Electronic Warfare (EW), and earn Battle Points (BO). At the end of the 60-day season, the entire TON Prize Pool is distributed among players based on their BO!",
-        btnStartBriefing: "Choose Your Corps ➔",
-        chooseCorpsTitle: "CHOOSE YOUR CORPS",
-        chooseCorpsSub: "Each corps grants 2 unique abilities and a starter kit:",
-        phantomName: "👻 CORPS «PHANTOM»",
-        phantomTag: "Recon / Stealth",
-        phantomSkill1: "Skill «Deep Radar»: +30% scout signal power to penetrate enemy EW.",
-        phantomSkill2: "Skill «Overdrive Engines»: sector reconnaissance takes 25% less time.",
-        phantomBonus: "Starter Bonus: +2 «Eye» Recon Drones in hangar.",
-        hammerName: "🔨 CORPS «HAMMER»",
-        hammerTag: "Assault / Strike",
-        hammerSkill1: "Skill «Armor-Piercing»: +25% combat drone damage & EW penetration.",
-        hammerSkill2: "Skill «Scavenger»: +25% extra looted Composite ⚙️ from enemy bases.",
-        hammerBonus: "Starter Bonus: +1 «Hornet» FPV Strike Drone.",
-        shieldName: "🛡️ CORPS «SHIELD»",
-        shieldTag: "Defense / Economy",
-        shieldSkill1: "Skill «Energy Dome»: +25% base EW defense capacity.",
-        shieldSkill2: "Skill «Heavy Industry»: +20% resource production.",
-        shieldBonus: "Starter Bonus: +100 Composite ⚙️ for fast base expansion.",
-        tabBase: "🛡️ Base",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Shop",
-        statDefense: "Defense (EW)",
-        statAttack: "Attack (UAV)",
-        seasonPool: "SEASON POOL",
-        seasonFinal: "Ends in",
-        baseTitle: "🛡️ UNDERGROUND HQ",
-        radarTitle: "📡 SECTOR RADAR",
-        radarBadge: "Fog of War",
-        shopTitle: "🛒 MILITARY SHOP (TON)",
-        shopBadge: "Pay with TON",
-        pinHq: "HQ",
-        pinGen: "Power",
-        pinReb: "EW",
-        pinMetal: "Metal",
-        pinPlastic: "Plastic",
-        pinHangar: "Hangar",
-        pinPolygon: "Range",
-        pinHospital: "Hospital",
-        cardHq: "Command Center",
-        cardGen: "Power Generator",
-        cardMetal: "Metal Foundry",
-        cardPlastic: "Polymer Plant",
-        cardHangar: "Drone Base",
-        cardHangarDesc: "Unlocks new UAV blueprints (30 models)",
-        cardReb: "EW Station «Dome»",
-        cardPolygon: "Pilot Training Range",
-        cardHospital: "Military Hospital",
-        lvlWord: "Level",
-        btnCollect: "Collect",
-        btnRecharge: "Recharge",
-        btnUpgrade: "Upgrade",
-        btnOpenHangar: "🛸 Open Hangar & Assembly",
-        btnBuilding: "⏳ Building...",
-        upgModalTitle: "BUILDING UPGRADE",
-        upgWillSpend: "📦 Resources to spend:",
-        upgTimeLabel: "⏱️ Upgrade time:",
-        btnCancel: "Cancel",
-        btnStartUpg: "🔨 Start Upgrade",
-        btnNoRes: "❌ Not enough resources"
-    },
-    ar: {
-        welcomeTitle: "مرحباً بك في DRONE FIGHTERS",
-        welcomeSubtitle: "لعبة استراتيجية تكتيكية على شبكة TON",
-        welcomeDesc: "طوّر مقر قيادتك تحت الأرض، واصنع طائرات الاستطلاع والهجوم بدون طيار، واخترق الحرب الإلكترونية للعدو (EW) واكسب نقاط المعركة (BO). في نهاية الموسم (60 يوماً)، يتم توزيع كامل جائزة TON على اللاعبين حسب نقاطهم!",
-        btnStartBriefing: "اختر فيلقك ➔",
-        chooseCorpsTitle: "اختر فيلقك العسكري",
-        chooseCorpsSub: "يمنح كل فيلق قدرتين فريدتين وحزمة بداية:",
-        phantomName: "👻 فيلق «الشبح»",
-        phantomTag: "استطلاع / تخفي",
-        phantomSkill1: "مهارة «الرادار العميق»: +30% لقوة إشارة طائرات الاستطلاع.",
-        phantomSkill2: "مهارة «دفع المحركات»: استطلاع القطاعات أسرع بنسبة 25%.",
-        phantomBonus: "مكافأة البداية: +2 طائرة استطلاع «عين» في الحظيرة.",
-        hammerName: "🔨 فيلق «المطرقة»",
-        hammerTag: "هجوم / اقتحام",
-        hammerSkill1: "مهارة «شحنة خارقة»: +25% لضرر الطائرات واختراق التشويش.",
-        hammerSkill2: "مهارة «الغنائم»: +25% موارد إضافية ⚙️ من قواعد العدو.",
-        hammerBonus: "مكافأة البداية: +1 طائرة هجومية FPV «الدبور».",
-        shieldName: "🛡️ فيلق «الدرع»",
-        shieldTag: "دفاع / اقتصاد",
-        shieldSkill1: "مهارة «قبة الطاقة»: +25% لقوة الدفاع الإلكتروني للقاعدة.",
-        shieldSkill2: "مهارة «الصناعة الثقيلة»: +20% لإنتاج الموارد.",
-        shieldBonus: "مكافأة البداية: +100 من الموارد ⚙️ لتطوير القاعدة.",
-        tabBase: "🛡️ القاعدة",
-        tabHangar: "🛸 الحظيرة",
-        tabRadar: "📡 الرادار",
-        tabShop: "🛒 المتجر",
-        statDefense: "الدفاع (EW)",
-        statAttack: "الهجوم (UAV)",
-        seasonPool: "مجموع الجوائز",
-        seasonFinal: "النهاية",
-        baseTitle: "🛡️ المقر تحت الأرض",
-        radarTitle: "📡 رادار القطاع",
-        radarBadge: "ضباب الحرب",
-        shopTitle: "🛒 المتجر العسكري (TON)",
-        shopBadge: "الدفع عبر TON",
-        pinHq: "المقر",
-        pinGen: "الطاقة",
-        pinReb: "التشويش",
-        pinMetal: "المعدن",
-        pinPlastic: "البلاستيك",
-        pinHangar: "الحظيرة",
-        pinPolygon: "الميدان",
-        pinHospital: "المستشفى",
-        cardHq: "مركز القيادة",
-        cardGen: "مولد الطاقة",
-        cardMetal: "مصنع المعادن",
-        cardPlastic: "مصنع البلاستيك",
-        cardHangar: "قاعدة الطائرات",
-        cardHangarDesc: "يفتح مخططات طائرات جديدة (30 نوعاً)",
-        cardReb: "محطة التشويش «القبة»",
-        cardPolygon: "ميدان تدريب الطيارين",
-        cardHospital: "المستشفى العسكري",
-        lvlWord: "المستوى",
-        btnCollect: "جمع",
-        btnRecharge: "شحن",
-        btnUpgrade: "ترقية",
-        btnOpenHangar: "🛸 فتح الحظيرة والتجميع",
-        btnBuilding: "⏳ جاري البناء...",
-        upgModalTitle: "ترقية المبنى",
-        upgWillSpend: "📦 الموارد المطلوبة:",
-        upgTimeLabel: "⏱️ وقت الترقية:",
-        btnCancel: "إلغاء",
-        btnStartUpg: "🔨 بدء الترقية",
-        btnNoRes: "❌ موارد غير كافية"
-    },
-    tr: {
-        welcomeTitle: "DRONE FIGHTERS'A HOŞ GELDİNİZ",
-        welcomeSubtitle: "TON Ağı Üzerinde Taktik Savaş Stratejisi",
-        welcomeDesc: "Yeraltı karargahınızı geliştirin, keşif ve saldırı İHA'ları üretin, düşman Elektronik Harbini (EH) aşın ve Savaş Puanı (BO) kazanın. 60 günlük sezon sonunda tüm TON ödül havuzu oyuncular arasında puanlarına göre dağıtılır!",
-        btnStartBriefing: "Birliğini Seç ➔",
-        chooseCorpsTitle: "BİRLİĞİNİ SEÇ",
-        chooseCorpsSub: "Her birlik 2 benzersiz yetenek ve başlangıç paketi verir:",
-        phantomName: "👻 «HAYALET» BİRLİĞİ",
-        phantomTag: "Keşif / Gizlilik",
-        phantomSkill1: "«Derin Radar» Yeteneği: Keşif İHA sinyal gücüne +%30 bonus.",
-        phantomSkill2: "«Motor Hızlandırma» Yeteneği: Sektör keşfi %25 daha hızlı.",
-        phantomBonus: "Başlangıç Bonusu: Hangarda +2 «Göz» Keşif İHA'sı.",
-        hammerName: "🔨 «ÇEKİÇ» BİRLİĞİ",
-        hammerTag: "Saldırı / Taarruz",
-        hammerSkill1: "«Zırh Delici» Yeteneği: Savaş İHA hasarına ve EH delmeye +%25 bonus.",
-        hammerSkill2: "«Yağmacı» Yeteneği: Düşman depolarından +%25 daha fazla Kompozit ⚙️.",
-        hammerBonus: "Başlangıç Bonusu: +1 «Eşek Arısı» FPV Saldırı İHA'sı.",
-        shieldName: "🛡️ «KALKAN» BİRLİĞİ",
-        shieldTag: "Savunma / Ekonomi",
-        shieldSkill1: "«Enerji Kubbesi» Yeteneği: Üs EH savunma gücüne +%25 bonus.",
-        shieldSkill2: "«Ağır Sanayi» Yeteneği: Kaynak üretimine +%20 bonus.",
-        shieldBonus: "Başlangıç Bonusu: Üs gelişimi için +100 Kompozit ⚙️.",
-        tabBase: "🛡️ Üs",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Mağaza",
-        statDefense: "Savunma (EH)",
-        statAttack: "Saldırı (İHA)",
-        seasonPool: "SEZON HAVUZU",
-        seasonFinal: "Bitiş",
-        baseTitle: "🛡️ YERALTI KARARGAHI",
-        radarTitle: "📡 SEKTÖR RADARI",
-        radarBadge: "Savaş Sisi",
-        shopTitle: "🛒 ASKERİ MAĞAZA (TON)",
-        shopBadge: "TON ile Ödeme",
-        pinHq: "Karargah",
-        pinGen: "Santral",
-        pinReb: "EH",
-        pinMetal: "Metal",
-        pinPlastic: "Plastik",
-        pinHangar: "Hangar",
-        pinPolygon: "Poligon",
-        pinHospital: "Hastane",
-        cardHq: "Komuta Merkezi",
-        cardGen: "Enerji Jeneratörü",
-        cardMetal: "Metal Dökümhanesi",
-        cardPlastic: "Plastik Atölyesi",
-        cardHangar: "İHA Üssü",
-        cardHangarDesc: "Yeni İHA planlarını açar (30 model)",
-        cardReb: "EH İstasyonu «Kubbe»",
-        cardPolygon: "Pilot Eğitim Poligonu",
-        cardHospital: "Askeri Hastane",
-        lvlWord: "Seviye",
-        btnCollect: "Topla",
-        btnRecharge: "Şarj Et",
-        btnUpgrade: "Geliştir",
-        btnOpenHangar: "🛸 Hangarı ve Üretimi Aç",
-        btnBuilding: "⏳ İnşa ediliyor...",
-        upgModalTitle: "BİNA GELİŞTİRME",
-        upgWillSpend: "📦 Harcanacak kaynaklar:",
-        upgTimeLabel: "⏱️ Geliştirme süresi:",
-        btnCancel: "İptal",
-        btnStartUpg: "🔨 Geliştirmeyi Başlat",
-        btnNoRes: "❌ Yetersiz kaynak"
-    },
-    fr: {
-        welcomeTitle: "BIENVENUE DANS DRONE FIGHTERS",
-        welcomeSubtitle: "Stratégie militaire tactique sur TON",
-        welcomeDesc: "Développez votre QG souterrain, assemblez des drones de reconnaissance et d'attaque, percez la guerre électronique (GE) ennemie et gagnez des Points de Combat (BO). À la fin de la saison de 60 jours, toute la cagnotte TON est partagée selon vos points !",
-        btnStartBriefing: "Choisir votre Corps ➔",
-        chooseCorpsTitle: "CHOISISSEZ VOTRE CORPS",
-        chooseCorpsSub: "Chaque corps offre 2 compétences uniques et un pack de départ :",
-        phantomName: "👻 CORPS «FANTÔME»",
-        phantomTag: "Recon / Furtivité",
-        phantomSkill1: "Compétence «Radar Profond» : +30% de puissance de signal de reconnaissance.",
-        phantomSkill2: "Compétence «Turbo Moteurs» : reconnaissance des secteurs 25% plus rapide.",
-        phantomBonus: "Bonus de départ : +2 drones de reco «Œil» dans le hangar.",
-        hammerName: "🔨 CORPS «MARTEAU»",
-        hammerTag: "Assaut / Attaque",
-        hammerSkill1: "Compétence «Charge Perforante» : +25% de dégâts et de pénétration GE.",
-        hammerSkill2: "Compétence «Pillard» : +25% de Composite ⚙️ pillé sur les bases ennemies.",
-        hammerBonus: "Bonus de départ : +1 drone d'attaque FPV «Frelon».",
-        shieldName: "🛡️ CORPS «BOUCLIER»",
-        shieldTag: "Défense / Économie",
-        shieldSkill1: "Compétence «Dôme Énergétique» : +25% de puissance de défense GE.",
-        shieldSkill2: "Compétence «Industrie Lourde» : +20% de production de ressources.",
-        shieldBonus: "Bonus de départ : +100 Composite ⚙️ pour développer votre base.",
-        tabBase: "🛡️ Base",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Boutique",
-        statDefense: "Défense (GE)",
-        statAttack: "Attaque (Drone)",
-        seasonPool: "CAGNOTTE SAISON",
-        seasonFinal: "Fin",
-        baseTitle: "🛡️ QG SOUTERRAIN",
-        radarTitle: "📡 RADAR DE SECTEUR",
-        radarBadge: "Brouillard de guerre",
-        shopTitle: "🛒 BOUTIQUE MILITAIRE (TON)",
-        shopBadge: "Paiement en TON",
-        pinHq: "QG",
-        pinGen: "Énergie",
-        pinReb: "GE",
-        pinMetal: "Métal",
-        pinPlastic: "Plastique",
-        pinHangar: "Hangar",
-        pinPolygon: "Polygone",
-        pinHospital: "Hôpital",
-        cardHq: "Centre de Commandement",
-        cardGen: "Générateur d'Énergie",
-        cardMetal: "Usine de Métal",
-        cardPlastic: "Atelier Plastique",
-        cardHangar: "Base de Drones",
-        cardHangarDesc: "Débloque de nouveaux plans (30 modèles)",
-        cardReb: "Station GE «Dôme»",
-        cardPolygon: "Polygone des Pilotes",
-        cardHospital: "Hôpital Militaire",
-        lvlWord: "Niveau",
-        btnCollect: "Récolter",
-        btnRecharge: "Recharger",
-        btnUpgrade: "Améliorer",
-        btnOpenHangar: "🛸 Ouvrir Hangar & Assemblage",
-        btnBuilding: "⏳ Construction...",
-        upgModalTitle: "AMÉLIORATION",
-        upgWillSpend: "📦 Ressources requises :",
-        upgTimeLabel: "⏱️ Temps :",
-        btnCancel: "Annuler",
-        btnStartUpg: "🔨 Lancer l'amélioration",
-        btnNoRes: "❌ Ressources insuffisantes"
-    },
-    es: {
-        welcomeTitle: "BIENVENIDO A DRONE FIGHTERS",
-        welcomeSubtitle: "Estrategia táctica de drones en TON",
-        welcomeDesc: "Mejora tu cuartel subterráneo, fabrica drones de reconocimiento y ataque, supera la guerra electrónica (GE) enemiga y gana Puntos de Batalla (BO). ¡Al final de la temporada de 60 días, todo el pozo de premios TON se reparte según tus puntos!",
-        btnStartBriefing: "Elegir tu Cuerpo ➔",
-        chooseCorpsTitle: "ELIGE TU CUERPO",
-        chooseCorpsSub: "Cada cuerpo otorga 2 habilidades únicas y un kit inicial:",
-        phantomName: "👻 CUERPO «FANTASMA»",
-        phantomTag: "Recon / Sigilo",
-        phantomSkill1: "Habilidad «Radar Profundo»: +30% de potencia de señal de exploración.",
-        phantomSkill2: "Habilidad «Motores Turbo»: exploración de sectores un 25% más rápida.",
-        phantomBonus: "Bono inicial: +2 drones exploradores «Ojo» en el hangar.",
-        hammerName: "🔨 CUERPO «MARTILLO»",
-        hammerTag: "Asalto / Ataque",
-        hammerSkill1: "Habilidad «Carga Perforante»: +25% de daño de drones y penetración GE.",
-        hammerSkill2: "Habilidad «Saqueador»: +25% más de Composite ⚙️ robado al enemigo.",
-        hammerBonus: "Bono inicial: +1 dron de ataque FPV «Avispón».",
-        shieldName: "🛡️ CUERPO «ESCUDO»",
-        shieldTag: "Defensa / Economía",
-        shieldSkill1: "Habilidad «Domo de Energía»: +25% de defensa GE de tu base.",
-        shieldSkill2: "Habilidad «Industria Pesada»: +20% de producción de recursos.",
-        shieldBonus: "Bono inicial: +100 Composite ⚙️ para expandir tu base.",
-        tabBase: "🛡️ Base",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Tienda",
-        statDefense: "Defensa (GE)",
-        statAttack: "Ataque (Dron)",
-        seasonPool: "POZO TEMPORADA",
-        seasonFinal: "Final",
-        baseTitle: "🛡️ CUARTEL SUBTERRÁNEO",
-        radarTitle: "📡 RADAR DE SECTOR",
-        radarBadge: "Niebla de guerra",
-        shopTitle: "🛒 TIENDA MILITAR (TON)",
-        shopBadge: "Pago con TON",
-        pinHq: "Cuartel",
-        pinGen: "Energía",
-        pinReb: "GE",
-        pinMetal: "Metal",
-        pinPlastic: "Plástico",
-        pinHangar: "Hangar",
-        pinPolygon: "Polígono",
-        pinHospital: "Hospital",
-        cardHq: "Centro de Mando",
-        cardGen: "Generador de Energía",
-        cardMetal: "Fábrica de Metal",
-        cardPlastic: "Taller de Plástico",
-        cardHangar: "Base de Drones",
-        cardHangarDesc: "Desbloquea nuevos planos (30 modelos)",
-        cardReb: "Estación GE «Domo»",
-        cardPolygon: "Polígono de Pilotos",
-        cardHospital: "Hospital Militar",
-        lvlWord: "Nivel",
-        btnCollect: "Recoger",
-        btnRecharge: "Recargar",
-        btnUpgrade: "Mejorar",
-        btnOpenHangar: "🛸 Abrir Hangar y Ensamblaje",
-        btnBuilding: "⏳ Construyendo...",
-        upgModalTitle: "MEJORAR EDIFICIO",
-        upgWillSpend: "📦 Recursos a gastar:",
-        upgTimeLabel: "⏱️ Tiempo de mejora:",
-        btnCancel: "Cancelar",
-        btnStartUpg: "🔨 Iniciar mejora",
-        btnNoRes: "❌ Faltan recursos"
-    },
-    it: {
-        welcomeTitle: "BENVENUTO IN DRONE FIGHTERS",
-        welcomeSubtitle: "Strategia tattica di guerra con droni su TON",
-        welcomeDesc: "Potenzia il tuo QG sotterraneo, costruisci droni da ricognizione e d'attacco, supera la guerra elettronica (EW) nemica e guadagna Punti Battaglia (BO). Alla fine della stagione di 60 giorni, l'intero montepremi TON viene diviso in base ai punti!",
-        btnStartBriefing: "Scegli il tuo Corpo ➔",
-        chooseCorpsTitle: "SCEGLI IL TUO CORPO",
-        chooseCorpsSub: "Ogni corpo offre 2 abilità uniche e un kit iniziale:",
-        phantomName: "👻 CORPO «FANTASMA»",
-        phantomTag: "Ricognizione / Stealth",
-        phantomSkill1: "Abilità «Radar Profondo»: +30% potenza del segnale di ricognizione.",
-        phantomSkill2: "Abilità «Motori Turbo»: ricognizione dei settori più veloce del 25%.",
-        phantomBonus: "Bonus iniziale: +2 droni ricognitori «Occhio» nell'hangar.",
-        hammerName: "🔨 CORPO «MARTELLO»",
-        hammerTag: "Assalto / Attacco",
-        hammerSkill1: "Abilità «Carica Perforante»: +25% danni dei droni e penetrazione EW.",
-        hammerSkill2: "Abilità «Saccheggiatore»: +25% di Composito ⚙️ saccheggiato ai nemici.",
-        hammerBonus: "Bonus iniziale: +1 drone d'attacco FPV «Calabrone».",
-        shieldName: "🛡️ CORPO «SCUDO»",
-        shieldTag: "Difesa / Economia",
-        shieldSkill1: "Abilità «Cupola Energetica»: +25% potenza di difesa EW della base.",
-        shieldSkill2: "Abilità «Industria Pesante»: +20% produzione di risorse.",
-        shieldBonus: "Bonus iniziale: +100 Composito ⚙️ per espandere la base.",
-        tabBase: "🛡️ Base",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Negozio",
-        statDefense: "Difesa (EW)",
-        statAttack: "Attacco (Droni)",
-        seasonPool: "MONTEPREMI",
-        seasonFinal: "Fine",
-        baseTitle: "🛡️ QG SOTTERRANEO",
-        radarTitle: "📡 RADAR SETTORE",
-        radarBadge: "Nebbia di guerra",
-        shopTitle: "🛒 NEGOZIO MILITARE (TON)",
-        shopBadge: "Paga con TON",
-        pinHq: "QG",
-        pinGen: "Energia",
-        pinReb: "EW",
-        pinMetal: "Metallo",
-        pinPlastic: "Plastica",
-        pinHangar: "Hangar",
-        pinPolygon: "Poligono",
-        pinHospital: "Ospedale",
-        cardHq: "Centro Comando",
-        cardGen: "Generatore Energia",
-        cardMetal: "Fabbrica Metallo",
-        cardPlastic: "Laboratorio Plastica",
-        cardHangar: "Base Droni",
-        cardHangarDesc: "Sblocca nuovi progetti (30 modelli)",
-        cardReb: "Stazione EW «Cupola»",
-        cardPolygon: "Poligono Piloti",
-        cardHospital: "Ospedale Militare",
-        lvlWord: "Livello",
-        btnCollect: "Raccogli",
-        btnRecharge: "Ricarica",
-        btnUpgrade: "Potenzia",
-        btnOpenHangar: "🛸 Apri Hangar e Assemblaggio",
-        btnBuilding: "⏳ Costruzione...",
-        upgModalTitle: "POTENZIAMENTO",
-        upgWillSpend: "📦 Risorse richieste:",
-        upgTimeLabel: "⏱️ Tempo:",
-        btnCancel: "Annulla",
-        btnStartUpg: "🔨 Avvia potenziamento",
-        btnNoRes: "❌ Risorse insufficienti"
-    },
-    pt: {
-        welcomeTitle: "BEM-VINDO AO DRONE FIGHTERS",
-        welcomeSubtitle: "Estratégia tática de guerra com drones na TON",
-        welcomeDesc: "Evolua seu QG subterrâneo, fabrique drones de reconhecimento e ataque, supere a guerra eletrônica (GE) inimiga e ganhe Pontos de Batalha (BO). No fim da temporada de 60 dias, todo o prêmio em TON é dividido entre os jogadores pelos seus pontos!",
-        btnStartBriefing: "Escolher sua Tropa ➔",
-        chooseCorpsTitle: "ESCOLHA SUA TROPA",
-        chooseCorpsSub: "Cada tropa concede 2 habilidades únicas e um kit inicial:",
-        phantomName: "👻 TROPA «FANTASMA»",
-        phantomTag: "Recon / Furtividade",
-        phantomSkill1: "Habilidade «Radar Profundo»: +30% de potência de sinal de reconhecimento.",
-        phantomSkill2: "Habilidade «Motores Turbo»: reconhecimento de setores 25% mais rápido.",
-        phantomBonus: "Bônus inicial: +2 drones batedores «Olho» no hangar.",
-        hammerName: "🔨 TROPA «MARTELO»",
-        hammerTag: "Assalto / Ataque",
-        hammerSkill1: "Habilidade «Carga Perfurante»: +25% de dano dos drones e penetração GE.",
-        hammerSkill2: "Habilidade «Saqueador»: +25% mais Compósito ⚙️ saqueado das bases inimigas.",
-        hammerBonus: "Bônus inicial: +1 drone de ataque FPV «Vespa».",
-        shieldName: "🛡️ TROPA «ESCUDO»",
-        shieldTag: "Defesa / Economia",
-        shieldSkill1: "Habilidade «Domo de Energia»: +25% de defesa GE da sua base.",
-        shieldSkill2: "Habilidade «Indústria Pesada»: +20% de produção de recursos.",
-        shieldBonus: "Bônus inicial: +100 Compósito ⚙️ para expandir a base.",
-        tabBase: "🛡️ Base",
-        tabHangar: "🛸 Hangar",
-        tabRadar: "📡 Radar",
-        tabShop: "🛒 Loja",
-        statDefense: "Defesa (GE)",
-        statAttack: "Ataque (Drones)",
-        seasonPool: "PRÊMIO TEMPORADA",
-        seasonFinal: "Fim",
-        baseTitle: "🛡️ QG SUBTERRÂNEO",
-        radarTitle: "📡 RADAR DO SETOR",
-        radarBadge: "Névoa de guerra",
-        shopTitle: "🛒 LOJA MILITAR (TON)",
-        shopBadge: "Pague com TON",
-        pinHq: "QG",
-        pinGen: "Energia",
-        pinReb: "GE",
-        pinMetal: "Metal",
-        pinPlastic: "Plástico",
-        pinHangar: "Hangar",
-        pinPolygon: "Polígono",
-        pinHospital: "Hospital",
-        cardHq: "Centro de Comando",
-        cardGen: "Gerador de Energia",
-        cardMetal: "Fábrica de Metal",
-        cardPlastic: "Oficina de Plástico",
-        cardHangar: "Base de Drones",
-        cardHangarDesc: "Desbloqueia novos projetos (30 modelos)",
-        cardReb: "Estação GE «Domo»",
-        cardPolygon: "Polígono de Pilotos",
-        cardHospital: "Hospital Militar",
-        lvlWord: "Nível",
-        btnCollect: "Coletar",
-        btnRecharge: "Recarregar",
-        btnUpgrade: "Melhorar",
-        btnOpenHangar: "🛸 Abrir Hangar e Montagem",
-        btnBuilding: "⏳ Construindo...",
-        upgModalTitle: "MELHORAR PRÉDIO",
-        upgWillSpend: "📦 Recursos necessários:",
-        upgTimeLabel: "⏱️ Tempo:",
-        btnCancel: "Cancelar",
-        btnStartUpg: "🔨 Iniciar melhoria",
-        btnNoRes: "❌ Recursos insuficientes"
-    }
-};
-function detectInitialLang() {
-    const savedLang = localStorage.getItem('drone_cmd_lang');
-    if (savedLang && TRANSLATIONS[savedLang]) return savedLang;
+    <header class="top-header">
+        <div class="user-profile-row">
+            <div class="profile-card-pill" onclick="openLoginModal()">
+                <img id="user-avatar-img" src="image/scout.png" alt="Avatar" class="user-avatar">
+                <div class="user-name-wrap">
+                    <b id="player-login">user_0000001</b>
+                    <span class="lvl-badge">LVL <span id="player-level">2</span></span>
+                    <span style="font-size: 11px;">✏️</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <select id="header-lang-select" onchange="setLanguage(this.value)" class="lang-btn-pill" style="cursor: pointer;">
+                    <option value="uk">🇺🇦 UA</option>
+                    <option value="ru">🇷🇺 RU</option>
+                    <option value="en">🇬🇧 EN</option>
+                    <option value="ar">🇸🇦 AR</option>
+                    <option value="tr">🇹🇷 TR</option>
+                    <option value="fr">🇫🇷 FR</option>
+                    <option value="es">🇪🇸 ES</option>
+                    <option value="it">🇮🇹 IT</option>
+                    <option value="pt">🇧🇷 PT</option>
+                </select>
+                <button id="custom-ton-btn" onclick="connectWalletManual()" class="btn-ton-small">
+                    💎 TON
+                </button>
+            </div>
+        </div>
 
-    const tgLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
-    if (tgLang) {
-        const shortCode = tgLang.slice(0, 2).toLowerCase();
-        if (TRANSLATIONS[shortCode]) return shortCode;
-    }
-    return 'uk';
-}
+        <div class="combat-stats-row">
+            <div class="stat-pill defense">
+                🛡️ Захист (РЕБ): <b id="stat-defense">125</b> МВт
+            </div>
+            <div class="stat-pill attack">
+                ⚔️ Атака (БПЛА): <b id="stat-attack">60</b> ур.
+            </div>
+        </div>
 
-let currentLang = detectInitialLang();
+        <div class="resources-row" style="flex-wrap: wrap; gap: 4px;">
+            <div class="res-item" title="Енергія">
+                ⚡ <span id="res-energy">100</span> <small id="rate-energy">(+5/хв)</small>
+            </div>
+            <div class="res-item" title="Метал (Шестерні)">
+                ⚙️ <span id="res-composite">50</span> <small id="rate-composite">(+2/хв)</small>
+            </div>
+            <div class="res-item" title="Пластик (Полімери)">
+                🧱 <span id="res-plastic">40</span> <small id="rate-plastic">(+3/хв)</small>
+            </div>
+            <div class="res-item war-points" title="Бойові Очки">
+                🎖️ <span id="res-bo">0</span> BO
+            </div>
+        </div>
+    </header>
 
-function tLang(key) {
-    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.uk;
-    return dict[key] || TRANSLATIONS.uk[key] || key;
-}
+    <div class="season-banner" onclick="window.location.href='pool.html'" style="cursor: pointer;">
+        <span>🏆 ПУЛ СЕЗОНУ: <b id="season-pool">1 450.00 TON</b> ℹ️</span>
+        <span>⏳ Фінал: <b>58д 14г</b> ➔</span>
+    </div>
 
-function setLanguage(lang) {
-    if (!TRANSLATIONS[lang]) return;
-    currentLang = lang;
-    localStorage.setItem('drone_cmd_lang', lang);
-    applyLanguage();
-    if (typeof syncExtendedUI === 'function') syncExtendedUI();
-    if (typeof updateUI === 'function') updateUI();
-}
+    <main id="app-content">
+        <div id="base-alert-container"></div>
+        <div id="active-missions-container"></div>
 
-function proceedToCorpsSelection() {
-    document.getElementById('welcome-modal').classList.add('hidden');
-    document.getElementById('faction-modal').classList.remove('hidden');
-}
+        <section id="tab-base" class="tab-section active">
+            <div class="section-header">
+                <h2>🛡️ ПІДЗЕМНИЙ ШТАБ</h2>
+                <span class="badge" id="faction-badge">Корпус: Не обрано</span>
+            </div>
 
-function applyLanguage() {
-    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uk;
+            <div class="base-3d-viewport">
+                <img src="image/base_bg.png" onerror="this.style.display='none'" alt="3D Base" class="base-3d-bg">
 
-    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+                <!-- 1. Штаб -->
+                <button id="pin-btn-hq" class="map-pin" style="top: 25%; left: 26%;" onclick="openSmartUpgrade('hq')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-hq">🏢 Штаб 1</span>
+                    <span class="geo-dot"></span>
+                </button>
 
-    const headerSelect = document.getElementById('header-lang-select');
-    const welcomeSelect = document.getElementById('welcome-lang-select');
-    if (headerSelect) headerSelect.value = currentLang;
-    if (welcomeSelect) welcomeSelect.value = currentLang;
+                <!-- 2. Генератор енергії -->
+                <button id="pin-btn-gen" class="map-pin energy-pin" style="top: 17%; left: 66%;" onclick="openSmartUpgrade('gen')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-gen">⚡ ТЕС 1</span>
+                    <span class="geo-dot"></span>
+                </button>
+                <button id="bubble-collect-energy" class="collect-bubble" style="top: 24%; left: 66%;" onclick="collectResource('energy')">
+                    ⚡ +<span id="stored-energy-pin">0</span>
+                </button>
 
-    const safeText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val) el.textContent = val;
-    };
+                <!-- 3. Купол РЕБ -->
+                <button id="pin-btn-reb" class="map-pin reb" style="top: 33%; left: 77%;" onclick="openSmartUpgrade('reb')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-reb">📡 РЕБ 1</span>
+                    <span class="geo-dot"></span>
+                </button>
 
-    safeText('txt-welcome-title', t.welcomeTitle);
-    safeText('txt-welcome-sub', t.welcomeSubtitle);
-    safeText('txt-welcome-desc', t.welcomeDesc);
-    safeText('btn-start-briefing', t.btnStartBriefing);
+                <!-- 4. Завод Металу -->
+                <button id="pin-btn-factory" class="map-pin metal" style="top: 44%; left: 47%;" onclick="openSmartUpgrade('factory')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-factory">⚙️ Метал 1</span>
+                    <span class="geo-dot"></span>
+                </button>
+                <button id="bubble-collect-comp" class="collect-bubble comp" style="top: 50%; left: 47%;" onclick="collectResource('composite')">
+                    ⚙️ +<span id="stored-comp-pin">0</span>
+                </button>
 
-    safeText('txt-corps-title', t.chooseCorpsTitle);
-    safeText('txt-corps-sub', t.chooseCorpsSub);
+                <!-- 5. Цех Пластику -->
+                <button id="pin-btn-plastic" class="map-pin plastic" style="top: 57%; left: 61%;" onclick="openSmartUpgrade('plastic')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-plastic">🧱 Пластик 1</span>
+                    <span class="geo-dot"></span>
+                </button>
+                <button id="bubble-collect-plastic" class="collect-bubble plastic" style="top: 63%; left: 61%;" onclick="collectPlasticResource()">
+                    🧱 +<span id="stored-plastic-pin">0</span>
+                </button>
 
-    safeText('txt-phantom-name', t.phantomName);
-    safeText('txt-phantom-tag', t.phantomTag);
-    safeText('txt-phantom-s1', t.phantomSkill1);
-    safeText('txt-phantom-s2', t.phantomSkill2);
-    safeText('txt-phantom-bonus', t.phantomBonus);
+                <!-- 6. База Дронів / Ангар -->
+                <button id="pin-btn-hangar" class="map-pin hangar" style="top: 66%; left: 26%;" onclick="window.location.href='angar.html'">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-hangar">🛸 Ангар 1</span>
+                    <span class="geo-dot"></span>
+                </button>
 
-    safeText('txt-hammer-name', t.hammerName);
-    safeText('txt-hammer-tag', t.hammerTag);
-    safeText('txt-hammer-s1', t.hammerSkill1);
-    safeText('txt-hammer-s2', t.hammerSkill2);
-    safeText('txt-hammer-bonus', t.hammerBonus);
+                <!-- 7. Полігон навчання пілотів -->
+                <button id="pin-btn-polygon" class="map-pin polygon" style="top: 74%; left: 77%;" onclick="openSmartUpgrade('polygon')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-polygon">🎯 Полігон 1</span>
+                    <span class="geo-dot"></span>
+                </button>
 
-    safeText('txt-shield-name', t.shieldName);
-    safeText('txt-shield-tag', t.shieldTag);
-    safeText('txt-shield-s1', t.shieldSkill1);
-    safeText('txt-shield-s2', t.shieldSkill2);
-    safeText('txt-shield-bonus', t.shieldBonus);
+                <!-- 8. Лікарня / Медблок -->
+                <button id="pin-btn-hospital" class="map-pin hospital" style="top: 85%; left: 48%;" onclick="openSmartUpgrade('hospital')">
+                    <span class="pin-pulse"></span>
+                    <span id="pin-text-hospital">🏥 Лікарня 1</span>
+                    <span class="geo-dot"></span>
+                </button>
+            </div>
+            <div class="buildings-grid">
+                <!-- 1. Штаб -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🏢</span>
+                        <div>
+                            <h3>Командний Центр (Рівень <b id="lvl-hq">1</b>)</h3>
+                            <p id="desc-hq">Слотів польоту: <b id="slots-hq">1</b></p>
+                        </div>
+                    </div>
+                    <div id="actions-hq">
+                        <button class="btn-upgrade" onclick="openSmartUpgrade('hq')">
+                            Покращити (<span id="cost-hq">40</span> ⚙️)
+                        </button>
+                    </div>
+                </div>
 
-    const navBtns = document.querySelectorAll('.nav-btn');
-    if (navBtns.length >= 4) {
-        navBtns[0].innerText = t.tabBase;
-        navBtns[1].innerText = t.tabHangar;
-        navBtns[2].innerText = t.tabRadar;
-        navBtns[3].innerText = t.tabShop;
-    }
-    const baseH2 = document.querySelector('#tab-base .section-header h2');
-    if (baseH2) baseH2.textContent = t.baseTitle;
+                <!-- 2. Генератор Енергії -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🔋</span>
+                        <div>
+                            <h3>Генератор Енергії (Рівень <b id="lvl-gen">1</b>)</h3>
+                            <p id="desc-gen">Видобуток: +<span id="prod-gen">5</span> ⚡/хв | Зібрано: <b id="stored-energy-card">0</b> ⚡</p>
+                        </div>
+                    </div>
+                    <div id="actions-gen" class="btn-row">
+                        <button class="btn-action" onclick="collectResource('energy')">⚡ Зібрати</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('gen')">
+                            Покращити (<span id="cost-gen">30</span> ⚙️)
+                        </button>
+                    </div>
+                </div>
 
-    const radarH2 = document.querySelector('#tab-radar .section-header h2');
-    if (radarH2) radarH2.textContent = t.radarTitle;
-    const radarBadge = document.querySelector('#tab-radar .section-header .badge');
-    if (radarBadge) radarBadge.textContent = t.radarBadge;
+                <!-- 3. Завод Металу -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">⚙️</span>
+                        <div>
+                            <h3>Завод Металу (Рівень <b id="lvl-factory">1</b>)</h3>
+                            <p id="desc-factory">Видобуток: +<span id="prod-factory">2</span> ⚙️/хв | Зібрано: <b id="stored-comp-card">0</b> ⚙️</p>
+                        </div>
+                    </div>
+                    <div id="actions-factory" class="btn-row">
+                        <button class="btn-action" onclick="collectResource('composite')">⚙️ Зібрати</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('factory')">
+                            Покращити (<span id="cost-factory">35</span> ⚡)
+                        </button>
+                    </div>
+                </div>
 
-    const shopH2 = document.querySelector('#tab-shop .section-header h2');
-    if (shopH2) shopH2.textContent = t.shopTitle;
-    const shopBadge = document.querySelector('#tab-shop .section-header .badge-ton');
-    if (shopBadge) shopBadge.textContent = t.shopBadge;
+                <!-- 4. Цех Пластику -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🧱</span>
+                        <div>
+                            <h3>Цех Пластику (Рівень <b id="lvl-plastic">1</b>)</h3>
+                            <p id="desc-plastic">Видобуток: +<span id="prod-plastic">3</span> 🧱/хв | Зібрано: <b id="stored-plastic-card">0</b> 🧱</p>
+                        </div>
+                    </div>
+                    <div id="actions-plastic" class="btn-row">
+                        <button class="btn-action" onclick="collectPlasticResource()">🧱 Зібрати</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('plastic')">
+                            Покращити (<span id="cost-plastic">30</span>⚡ <span id="cost-plastic-comp">20</span>⚙️)
+                        </button>
+                    </div>
+                </div>
 
-    const defPill = document.querySelector('.stat-pill.defense');
-    const defVal = document.getElementById('stat-defense')?.textContent || '125';
-    if (defPill) defPill.innerHTML = `🛡️ ${t.statDefense}: <b id="stat-defense">${defVal}</b> МВт`;
+                <!-- 5. База Дронів (Ангар) -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🛸</span>
+                        <div>
+                            <h3>База Дронів (Рівень <b id="lvl-hangar">1</b> / 30)</h3>
+                            <p>Відкриває нові креслення БПЛА (30 видів)</p>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn-action" style="width: 100%;" onclick="window.location.href='angar.html'">
+                            🛸 Відкрити Ангар та Збірку
+                        </button>
+                    </div>
+                </div>
 
-    const attPill = document.querySelector('.stat-pill.attack');
-    const attVal = document.getElementById('stat-attack')?.textContent || '60';
-    if (attPill) attPill.innerHTML = `⚔️ ${t.statAttack}: <b id="stat-attack">${attVal}</b>`;
+                <!-- 6. Купол РЕБ -->
+                <div class="card reb-card">
+                    <div class="card-top">
+                        <span class="icon">📡</span>
+                        <div>
+                            <h3>Станція РЕБ «Купол» (Рівень <b id="lvl-reb">1</b>)</h3>
+                            <p id="desc-reb">Захист: <b id="power-reb">100</b>/<b id="max-power-reb">100</b> МВт</p>
+                        </div>
+                    </div>
+                    <div id="actions-reb" class="btn-row">
+                        <button class="btn-secondary" onclick="rechargeReb()">
+                            ⚡ Зарядити (30 ⚡)
+                        </button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('reb')">
+                            Покращити (<span id="cost-reb">50</span>⚡ <span id="cost-reb-comp">20</span>⚙️)
+                        </button>
+                    </div>
+                </div>
 
-    const cardTitles = document.querySelectorAll('#tab-base .buildings-grid .card h3');
-    const cardNames = [
-        { name: t.cardHq,       lvlId: 'lvl-hq' },
-        { name: t.cardGen,      lvlId: 'lvl-gen' },
-        { name: t.cardMetal,    lvlId: 'lvl-factory' },
-        { name: t.cardPlastic,  lvlId: 'lvl-plastic' },
-        { name: t.cardHangar,   lvlId: 'lvl-hangar', max: ' / 30' },
-        { name: t.cardReb,      lvlId: 'lvl-reb' },
-        { name: t.cardPolygon,  lvlId: 'lvl-polygon' },
-        { name: t.cardHospital, lvlId: 'lvl-hospital' }
-    ];
-    cardTitles.forEach((h3, idx) => {
-        const cfg = cardNames[idx];
-        if (!cfg) return;
-        const curLvl = document.getElementById(cfg.lvlId)?.textContent || '1';
-        h3.innerHTML = `${cfg.name} (${t.lvlWord} <b id="${cfg.lvlId}">${curLvl}</b>${cfg.max || ''})`;
-    });
+                <!-- 7. Полігон навчання пілотів -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🎯</span>
+                        <div>
+                            <h3>Полігон Пілотів (Рівень <b id="lvl-polygon">1</b>)</h3>
+                            <p id="desc-polygon">Місткість навчання: <b id="cap-polygon">5</b> пілотів (+<b id="bonus-polygon">5</b>% до атаки)</p>
+                        </div>
+                    </div>
+                    <div id="actions-polygon">
+                        <button class="btn-upgrade" style="width: 100%;" onclick="openSmartUpgrade('polygon')">
+                            Покращити (<span id="cost-polygon">45</span>⚡ <span id="cost-polygon-plastic">25</span>🧱)
+                        </button>
+                    </div>
+                </div>
 
-    const hangarDesc = document.querySelector('#tab-base .buildings-grid .card:nth-child(5) p');
-    if (hangarDesc) hangarDesc.textContent = t.cardHangarDesc;
+                <!-- 8. Лікарня (Медблок) -->
+                <div class="card">
+                    <div class="card-top">
+                        <span class="icon">🏥</span>
+                        <div>
+                            <h3>Військова Лікарня (Рівень <b id="lvl-hospital">1</b>)</h3>
+                            <p id="desc-hospital">Місткість ремонту/відновлення: <b id="cap-hospital">10</b> дронів</p>
+                        </div>
+                    </div>
+                    <div id="actions-hospital">
+                        <button class="btn-upgrade" style="width: 100%;" onclick="openSmartUpgrade('hospital')">
+                            Покращити (<span id="cost-hospital">40</span>⚡ <span id="cost-hospital-plastic">30</span>🧱)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="tab-radar" class="tab-section">
+            <div class="section-header">
+                <h2>📡 РАДАР СЕКТОРУ</h2>
+                <span class="badge">Туман війни</span>
+            </div>
+            <div id="radar-grid-container" class="buildings-grid"></div>
+        </section>
 
-    const hangarBtn = document.querySelector('#tab-base .buildings-grid .card:nth-child(5) .btn-action');
-    if (hangarBtn) hangarBtn.textContent = t.btnOpenHangar;
+        <section id="tab-shop" class="tab-section">
+            <div class="section-header">
+                <h2>🛒 ВІЙСЬКОВИЙ МАГАЗИН (TON)</h2>
+                <span class="badge-ton">Оплата в TON</span>
+            </div>
+            <div id="shop-items-container" class="buildings-grid"></div>
+        </section>
 
-    const setPin = (elId, icon, label, lvlId) => {
-        const el = document.getElementById(elId);
-        const l = document.getElementById(lvlId)?.textContent || '1';
-        if (el) el.textContent = `${icon} ${label} ${l}`;
-    };
-    setPin('pin-text-hq', '🏢', t.pinHq, 'lvl-hq');
-    setPin('pin-text-gen', '⚡', t.pinGen, 'lvl-gen');
-    setPin('pin-text-reb', '📡', t.pinReb, 'lvl-reb');
-    setPin('pin-text-factory', '⚙️', t.pinMetal, 'lvl-factory');
-    setPin('pin-text-plastic', '🧱', t.pinPlastic, 'lvl-plastic');
-    setPin('pin-text-hangar', '🛸', t.pinHangar, 'lvl-hangar');
-    setPin('pin-text-polygon', '🎯', t.pinPolygon, 'lvl-polygon');
-    setPin('pin-text-hospital', '🏥', t.pinHospital, 'lvl-hospital');
-}
+        <div class="combat-log" id="combat-log">
+            <div class="log-entry">[СИСТЕМА] Тактичний планшет активовано. Усі 8 модулів бази онлайн.</div>
+        </div>
 
-window.addEventListener('DOMContentLoaded', () => {
-    applyLanguage();
-});
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('base', this)">🛡️ База</button>
+        <button class="nav-btn" onclick="window.location.href='angar.html'">🛸 Ангар</button>
+        <button class="nav-btn" onclick="switchTab('radar', this)">📡 Радар</button>
+        <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
+    </nav>
+
+    <div id="upgrade-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 365px;">
+            <h2 id="upg-modal-title" style="font-size: 16px; margin-bottom: 4px;">ПОКРАЩЕННЯ БУДІВЛІ</h2>
+            <p id="upg-modal-desc" style="color: #7cc4fa; font-size: 13px; margin-bottom: 10px;">Рівень 1 ➔ 2</p>
+
+            <div class="upg-bonus-box">
+                <div style="font-size: 11px; color: #8b949e;" id="upg-bonus-label">📈 Характеристика після покращення:</div>
+                <div class="upg-bonus-val" id="upg-bonus-value">Місткість: 10 ➔ 12 дронів (+2 дрона)</div>
+            </div>
+
+            <div style="background: #0a0e12; border: 1px solid #1f2d3d; border-radius: 8px; padding: 10px; margin-bottom: 14px; text-align: left;">
+                <div style="font-size: 11.5px; color: #8b949e; margin-bottom: 4px;">📦 Буде списано ресурсів:</div>
+                <div id="upg-modal-cost" class="upg-cost-list"></div>
+
+                <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #1f2d3d; display: flex; justify-content: space-between; font-size: 13px;">
+                    <span style="color: #e6edf3;">⏱️ Час покращення:</span>
+                    <b id="upg-modal-time" style="color: #ffcc00;">2 хв 00 с</b>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="document.getElementById('upgrade-modal').classList.add('hidden')">Скасувати</button>
+                <button id="btn-confirm-upg" class="btn-action" onclick="confirmSmartUpgrade()">🔨 Почати</button>
+            </div>
+        </div>
+    </div>
+    <div id="welcome-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 390px;">
+            <div style="margin-bottom: 14px;">
+                <label style="font-size: 11px; color: #8b949e; display: block; margin-bottom: 5px;">🌐 Language / Мова:</label>
+                <select id="welcome-lang-select" onchange="setLanguage(this.value)" style="width: 100%; padding: 9px; background: #0a0e12; color: #00ff88; border: 1px solid #00ff88; border-radius: 6px; font-size: 14px; font-weight: bold;">
+                    <option value="uk">🇺🇦 Українська</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ar">🇸🇦 العربية (Arabic)</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pt">🇧🇷 Português (Brasil)</option>
+                </select>
+            </div>
+            <h2 id="txt-welcome-title" style="font-size: 17px; margin-bottom: 4px;">ЛАСКАВО ПРОСИМО В DRONE FIGHTERS</h2>
+            <p id="txt-welcome-sub" style="color: #7cc4fa; font-weight: bold; margin-bottom: 10px;">Тактична онлайн-стратегія на блокчейні TON</p>
+            <div style="background: #0a0e12; border: 1px solid #1f2d3d; border-radius: 8px; padding: 12px; margin-bottom: 16px; text-align: left;">
+                <p id="txt-welcome-desc" style="color: #e6edf3; font-size: 12px; line-height: 1.5; margin: 0;">
+                    Розвивайте підземний штаб, збирайте ударні та розвідувальні БПЛА, пробивайте ворожий РЕБ та заробляйте Бойові Очки (BO). Наприкінці 60-денного сезону весь призовий пул TON розподіляється між гравцями за кількістю набраних очок!
+                </p>
+            </div>
+            <button id="btn-start-briefing" class="btn-action" style="width: 100%; padding: 12px; font-size: 14px;" onclick="proceedToCorpsSelection()">
+                Обрати свій корпус ➔
+            </button>
+        </div>
+    </div>
+
+    <div id="faction-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; max-height: 92vh; overflow-y: auto; text-align: left;">
+            <h2 id="txt-corps-title" style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
+            <p id="txt-corps-sub" style="text-align: center; margin-bottom: 12px;">Кожен корпус має 2 унікальні здібності та стартовий набір:</p>
+            <button class="corps-card phantom" onclick="selectFaction('Фантом')">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-phantom-name" style="font-size: 15px; color:#38bdf8;">👻 КОРПУС «ФАНТОМ»</b>
+                    <span id="txt-phantom-tag" class="badge" style="color:#38bdf8; border-color:#0098EA;">Розвідка / Стелс</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <span id="txt-phantom-s1">Скіл «Глибокий радар»: +30% до потужності сигналу розвідників.</span><br>
+                    • <span id="txt-phantom-s2">Скіл «Форсаж двигунів»: розвідка квадратів на 25% швидша.</span><br>
+                    • <b id="txt-phantom-bonus" style="color:#00ff88;">Бонус на старті: +2 розвідники «Око» в ангар.</b>
+                </small>
+            </button>
+            <button class="corps-card hammer" onclick="selectFaction('Молот')">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-hammer-name" style="font-size: 15px; color:#f87171;">🔨 КОРПУС «МОЛОТ»</b>
+                    <span id="txt-hammer-tag" class="badge" style="color:#f87171; border-color:#ef4444;">Штурм / Атака</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <span id="txt-hammer-s1">Скіл «Пробивний заряд»: +25% до урону дронів та пробиття РЕБ.</span><br>
+                    • <span id="txt-hammer-s2">Скіл «Трофейник»: +25% більше награбованого Металу ⚙️.</span><br>
+                    • <b id="txt-hammer-bonus" style="color:#00ff88;">Бонус на старті: +1 ударний FPV «Шершень».</b>
+                </small>
+            </button>
+            <button class="corps-card shield" onclick="selectFaction('Щит')" style="margin-bottom: 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <b id="txt-shield-name" style="font-size: 15px; color:#c084fc;">🛡️ КОРПУС «ЩИТ»</b>
+                    <span id="txt-shield-tag" class="badge" style="color:#c084fc; border-color:#a855f7;">Оборона / Економіка</span>
+                </div>
+                <small style="color:#e6edf3; line-height:1.4;">
+                    • <span id="txt-shield-s1">Скіл «Енергокупол»: +25% до потужності захисту РЕБ бази.</span><br>
+                    • <span id="txt-shield-s2">Скіл «Промисловість»: +20% до видобутку ресурсів.</span><br>
+                    • <b id="txt-shield-bonus" style="color:#00ff88;">Бонус на старті: +100 Металу ⚙️ на розбудову бази.</b>
+                </small>
+            </button>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>ЗМІНА ПОЗИВНОГО</h2>
+            <p>Введіть новий логін (від 3 до 16 символів):</p>
+            <input type="text" id="new-login-input" maxlength="16" placeholder="Наприклад: Ghost_UA" style="width: 100%; padding: 10px; margin-bottom: 12px; background: #0a0e12; border: 1px solid #00ff88; color: #fff; border-radius: 6px; font-size: 14px;">
+            <div class="btn-row">
+                <button class="btn-secondary" onclick="document.getElementById('login-modal').classList.add('hidden')">Скасувати</button>
+                <button class="btn-action" onclick="saveNewLogin()">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="lang.js?v=17"></script>
+    <script src="shop.js?v=16"></script>
+    <script src="game.js?v=16"></script>
+    <script src="radar.js?v=16"></script>
+    <script>
+        const EXT_KEY = 'df_base_ext_v1';
+        let pendingUpgType = null;
+
+        function loadExtState() {
+            try {
+                const raw = localStorage.getItem(EXT_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return {
+                plastic: 40,
+                storedPlastic: 0,
+                lastTick: Date.now(),
+                levels: { plastic: 1, polygon: 1, hospital: 1 },
+                timers: { plastic: 0, polygon: 0, hospital: 0 }
+            };
+        }
+
+        function saveExtState(st) {
+            localStorage.setItem(EXT_KEY, JSON.stringify(st));
+        }
+
+        let extState = loadExtState();
+
+        function formatUpgTime(sec) {
+            sec = Math.max(0, Math.ceil(sec));
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            if (h > 0) return `${h} год ${m} хв ${s} с`;
+            if (m > 0) return `${m} хв ${s} с`;
+            return `${s} с`;
+        }
+
+        function getCurrentResources() {
+            const en = Number(document.getElementById('res-energy')?.textContent || 0);
+            const comp = Number(document.getElementById('res-composite')?.textContent || 0);
+            const pl = Math.floor(extState.plastic);
+            return { energy: en, composite: comp, plastic: pl };
+        }
+
+        function spendFromGame(enCost, compCost, plCost) {
+            if (plCost > 0) {
+                extState.plastic = Math.max(0, extState.plastic - plCost);
+                saveExtState(extState);
+            }
+            if (typeof state !== 'undefined' && state) {
+                state.energy = Math.max(0, (state.energy || 0) - enCost);
+                state.composite = Math.max(0, (state.composite || 0) - compCost);
+                if (typeof saveGame === 'function') saveGame();
+                if (typeof updateUI === 'function') updateUI();
+            } else {
+                const curEn = Math.max(0, Number(document.getElementById('res-energy')?.textContent || 0) - enCost);
+                const curComp = Math.max(0, Number(document.getElementById('res-composite')?.textContent || 0) - compCost);
+                localStorage.setItem('df_energy', String(curEn));
+                localStorage.setItem('df_composite', String(curComp));
+                document.getElementById('res-energy').textContent = curEn;
+                document.getElementById('res-composite').textContent = curComp;
+            }
+        }
+
+        function getBuildingUpgradeInfo(type) {
+            const getLvl = (id, fallback) => Number(document.getElementById(id)?.textContent || fallback || 1);
+
+            const hqLvl = getLvl('lvl-hq', 1);
+            const genLvl = getLvl('lvl-gen', 1);
+            const facLvl = getLvl('lvl-factory', 1);
+            const rebLvl = getLvl('lvl-reb', 1);
+            const plLvl = extState.levels.plastic || 1;
+            const polyLvl = extState.levels.polygon || 1;
+            const hospLvl = extState.levels.hospital || 1;
+
+            const configs = {
+                hq: {
+                    title: '🏢 Командний Центр (Штаб)',
+                    lvl: hqLvl,
+                    statLabel: 'Слоти одночасних вильотів БПЛА:',
+                    statCompare: `${hqLvl} ➔ ${hqLvl + 1} слотів (+1 слот)`,
+                    en: Math.round(25 * Math.pow(1.35, hqLvl - 1)),
+                    comp: Math.round(40 * Math.pow(1.35, hqLvl - 1)),
+                    plastic: Math.round(20 * Math.pow(1.32, hqLvl - 1)),
+                    sec: Math.round(60 * Math.pow(1.35, hqLvl - 1))
+                },
+                gen: {
+                    title: '⚡ Генератор Енергії (ТЕС)',
+                    lvl: genLvl,
+                    statLabel: 'Видобуток Енергії за хвилину:',
+                    statCompare: `${genLvl * 5} ➔ ${(genLvl + 1) * 5} ⚡/хв (+5 ⚡/хв)`,
+                    en: Math.round(15 * Math.pow(1.32, genLvl - 1)),
+                    comp: Math.round(30 * Math.pow(1.35, genLvl - 1)),
+                    plastic: Math.round(15 * Math.pow(1.30, genLvl - 1)),
+                    sec: Math.round(45 * Math.pow(1.32, genLvl - 1))
+                },
+                factory: {
+                    title: '⚙️ Завод Металу (Шестерні)',
+                    lvl: facLvl,
+                    statLabel: 'Виробництво Металу за хвилину:',
+                    statCompare: `${facLvl * 2} ➔ ${(facLvl + 1) * 2} ⚙️/хв (+2 ⚙️/хв)`,
+                    en: Math.round(35 * Math.pow(1.35, facLvl - 1)),
+                    comp: Math.round(20 * Math.pow(1.32, facLvl - 1)),
+                    plastic: Math.round(15 * Math.pow(1.30, facLvl - 1)),
+                    sec: Math.round(50 * Math.pow(1.32, facLvl - 1))
+                },
+                plastic: {
+                    title: '🧱 Цех Пластику (Полімери)',
+                    lvl: plLvl,
+                    statLabel: 'Виробництво Пластику за хвилину:',
+                    statCompare: `${2 + plLvl} ➔ ${2 + plLvl + 1} 🧱/хв (+1 🧱/хв)`,
+                    en: Math.round(30 * Math.pow(1.34, plLvl - 1)),
+                    comp: Math.round(20 * Math.pow(1.34, plLvl - 1)),
+                    plastic: Math.round(10 * Math.pow(1.28, plLvl - 1)),
+                    sec: Math.round(45 * Math.pow(1.32, plLvl - 1))
+                },
+                reb: {
+                    title: '📡 Станція РЕБ «Купол»',
+                    lvl: rebLvl,
+                    statLabel: 'Потужність захисту бази РЕБ:',
+                    statCompare: `${rebLvl * 100} ➔ ${(rebLvl + 1) * 100} МВт (+100 МВт)`,
+                    en: Math.round(50 * Math.pow(1.36, rebLvl - 1)),
+                    comp: Math.round(25 * Math.pow(1.36, rebLvl - 1)),
+                    plastic: Math.round(25 * Math.pow(1.34, rebLvl - 1)),
+                    sec: Math.round(70 * Math.pow(1.35, rebLvl - 1))
+                },
+                polygon: {
+                    title: '🎯 Полігон Пілотів БПЛА',
+                    lvl: polyLvl,
+                    statLabel: 'Місткість навчання та бонус атаки:',
+                    statCompare: `${3 + polyLvl * 2} ➔ ${3 + (polyLvl + 1) * 2} пілотів (+2 пілоти, +5% атаки)`,
+                    en: Math.round(45 * Math.pow(1.35, polyLvl - 1)),
+                    comp: Math.round(20 * Math.pow(1.32, polyLvl - 1)),
+                    plastic: Math.round(25 * Math.pow(1.35, polyLvl - 1)),
+                    sec: Math.round(65 * Math.pow(1.34, polyLvl - 1))
+                },
+                hospital: {
+                    title: '🏥 Військова Лікарня',
+                    lvl: hospLvl,
+                    statLabel: 'Місткість ремонту та відновлення:',
+                    statCompare: `${8 + hospLvl * 2} ➔ ${8 + (hospLvl + 1) * 2} дронів (+2 дрона)`,
+                    en: Math.round(40 * Math.pow(1.35, hospLvl - 1)),
+                    comp: Math.round(20 * Math.pow(1.32, hospLvl - 1)),
+                    plastic: Math.round(30 * Math.pow(1.35, hospLvl - 1)),
+                    sec: Math.round(60 * Math.pow(1.34, hospLvl - 1))
+                }
+            };
+            return configs[type];
+        }
+        function openSmartUpgrade(type) {
+            const info = getBuildingUpgradeInfo(type);
+            if (!info) return;
+            pendingUpgType = type;
+
+            const langCode = localStorage.getItem('drone_cmd_lang') || 'uk';
+            const tr = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[langCode]) || {};
+
+            const res = getCurrentResources();
+            const lackEn = res.energy < info.en;
+            const lackComp = res.composite < info.comp;
+            const lackPl = res.plastic < info.plastic;
+            const canBuild = !lackEn && !lackComp && !lackPl;
+
+            document.getElementById('upg-modal-title').textContent = info.title;
+            document.getElementById('upg-modal-desc').innerHTML = `${tr.lvlWord || 'Рівень'}: <b>${info.lvl} ➔ ${info.lvl + 1}</b>`;
+
+            document.getElementById('upg-bonus-label').textContent = info.statLabel;
+            document.getElementById('upg-bonus-value').textContent = info.statCompare;
+
+            document.getElementById('upg-modal-cost').innerHTML = `
+                <div class="upg-cost-row ${lackEn ? 'lack' : ''}">
+                    <span>⚡ ${tr.pinGen || 'Енергія'}:</span>
+                    <b>${info.en} ⚡ <small>(${res.energy})</small></b>
+                </div>
+                <div class="upg-cost-row ${lackComp ? 'lack' : ''}">
+                    <span>⚙️ ${tr.pinMetal || 'Метал'}:</span>
+                    <b>${info.comp} ⚙️ <small>(${res.composite})</small></b>
+                </div>
+                <div class="upg-cost-row ${lackPl ? 'lack' : ''}">
+                    <span>🧱 ${tr.pinPlastic || 'Пластик'}:</span>
+                    <b>${info.plastic} 🧱 <small>(${res.plastic})</small></b>
+                </div>
+            `;
+
+            document.getElementById('upg-modal-time').textContent = formatUpgTime(info.sec);
+
+            const confirmBtn = document.getElementById('btn-confirm-upg');
+            confirmBtn.disabled = !canBuild;
+            confirmBtn.textContent = canBuild ? (tr.btnStartUpg || '🔨 Почати покращення') : (tr.btnNoRes || '❌ Не вистачає ресурсів');
+
+            document.getElementById('upgrade-modal').classList.remove('hidden');
+        }
+
+        function confirmSmartUpgrade() {
+            if (!pendingUpgType) return;
+            const info = getBuildingUpgradeInfo(pendingUpgType);
+            const res = getCurrentResources();
+
+            if (res.energy < info.en || res.composite < info.comp || res.plastic < info.plastic) return;
+
+            document.getElementById('upgrade-modal').classList.add('hidden');
+
+            if (['plastic', 'polygon', 'hospital'].includes(pendingUpgType)) {
+                if (extState.timers[pendingUpgType] > Date.now()) return;
+                spendFromGame(info.en, info.comp, info.plastic);
+                extState.timers[pendingUpgType] = Date.now() + info.sec * 1000;
+                saveExtState(extState);
+                syncExtendedUI();
+                return;
+            }
+
+            spendFromGame(0, 0, info.plastic);
+            if (typeof window.selectedBuildingToUpgrade !== 'undefined') {
+                window.selectedBuildingToUpgrade = pendingUpgType;
+            }
+            if (typeof confirmStartUpgrade === 'function') {
+                confirmStartUpgrade();
+            }
+        }
+
+        function collectPlasticResource() {
+            const gain = Math.floor(extState.storedPlastic);
+            if (gain <= 0) return;
+            extState.plastic += gain;
+            extState.storedPlastic = 0;
+            saveExtState(extState);
+            syncExtendedUI();
+        }
+
+        function updatePinTextSafe(elId, text) {
+            const el = document.getElementById(elId);
+            if (el && el.textContent !== text) {
+                el.textContent = text;
+            }
+        }
+
+        function syncExtendedUI() {
+            const now = Date.now();
+            const dtMin = Math.max(0, (now - extState.lastTick) / 60000);
+            extState.lastTick = now;
+
+            const langCode = localStorage.getItem('drone_cmd_lang') || 'uk';
+            const tr = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[langCode]) || {};
+
+            const plLvl = extState.levels.plastic || 1;
+            const plRate = 2 + plLvl;
+            const maxCap = plLvl * 60;
+            extState.storedPlastic = Math.min(maxCap, (extState.storedPlastic || 0) + plRate * dtMin);
+
+            for (const key of ['plastic', 'polygon', 'hospital']) {
+                if (extState.timers[key] > 0 && now >= extState.timers[key]) {
+                    extState.timers[key] = 0;
+                    extState.levels[key] = (extState.levels[key] || 1) + 1;
+                }
+            }
+            saveExtState(extState);
+
+            document.getElementById('res-plastic').textContent = Math.floor(extState.plastic);
+            document.getElementById('rate-plastic').textContent = `(+${plRate}/хв)`;
+
+            const storedPl = Math.floor(extState.storedPlastic);
+            document.getElementById('stored-plastic-pin').textContent = storedPl;
+            document.getElementById('stored-plastic-card').textContent = storedPl;
+
+            // Переклад усіх 8 табличок на карті бази
+            const hqLvl = document.getElementById('lvl-hq')?.textContent || 1;
+            const genLvl = document.getElementById('lvl-gen')?.textContent || 1;
+            const rebLvl = document.getElementById('lvl-reb')?.textContent || 1;
+            const facLvl = document.getElementById('lvl-factory')?.textContent || 1;
+
+            updatePinTextSafe('pin-text-hq', `🏢 ${tr.pinHq || 'Штаб'} ${hqLvl}`);
+            updatePinTextSafe('pin-text-gen', `⚡ ${tr.pinGen || 'ТЕС'} ${genLvl}`);
+            updatePinTextSafe('pin-text-reb', `📡 ${tr.pinReb || 'РЕБ'} ${rebLvl}`);
+            updatePinTextSafe('pin-text-factory', `⚙️ ${tr.pinMetal || 'Метал'} ${facLvl}`);
+            updatePinTextSafe('pin-text-plastic', `🧱 ${tr.pinPlastic || 'Пластик'} ${extState.levels.plastic}`);
+            updatePinTextSafe('pin-text-polygon', `🎯 ${tr.pinPolygon || 'Полігон'} ${extState.levels.polygon}`);
+            updatePinTextSafe('pin-text-hospital', `🏥 ${tr.pinHospital || 'Лікарня'} ${extState.levels.hospital}`);
+
+            try {
+                const angarRaw = JSON.parse(localStorage.getItem('df_angar_v2') || '{}');
+                const bLvl = angarRaw.baseLevel || 1;
+                updatePinTextSafe('pin-text-hangar', `🛸 ${tr.pinHangar || 'Ангар'} ${bLvl}`);
+                document.getElementById('lvl-hangar').textContent = bLvl;
+            } catch (e) {}
+
+            document.getElementById('lvl-plastic').textContent = extState.levels.plastic;
+            document.getElementById('prod-plastic').textContent = plRate;
+
+            const polyLvl = extState.levels.polygon || 1;
+            document.getElementById('lvl-polygon').textContent = polyLvl;
+            document.getElementById('cap-polygon').textContent = 3 + polyLvl * 2;
+            document.getElementById('bonus-polygon').textContent = polyLvl * 5;
+
+            const hospLvl = extState.levels.hospital || 1;
+            document.getElementById('lvl-hospital').textContent = hospLvl;
+            document.getElementById('cap-hospital').textContent = 8 + hospLvl * 2;
+
+            for (const key of ['plastic', 'polygon', 'hospital']) {
+                const actEl = document.getElementById(`actions-${key}`);
+                if (!actEl) continue;
+                const inf = getBuildingUpgradeInfo(key);
+                if (extState.timers[key] > now) {
+                    const left = formatUpgTime((extState.timers[key] - now) / 1000);
+                    actEl.innerHTML = `<button class="btn-secondary" style="width:100%;" disabled>${tr.btnBuilding || '⏳ Будується...'} (${left})</button>`;
+                } else if (key === 'plastic') {
+                    actEl.innerHTML = `
+                        <button class="btn-action" onclick="collectPlasticResource()">🧱 ${tr.btnCollect || 'Зібрати'}</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('plastic')">
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                        </button>
+                    `;
+                } else {
+                    actEl.innerHTML = `
+                        <button class="btn-upgrade" style="width:100%;" onclick="openSmartUpgrade('${key}')">
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                        </button>
+                    `;
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const targetTab = sessionStorage.getItem('open_tab_on_load');
+            if (targetTab) {
+                sessionStorage.removeItem('open_tab_on_load');
+                const btns = document.querySelectorAll('.bottom-nav .nav-btn');
+                const tabMap = { base: 0, radar: 2, shop: 3 };
+                const btn = btns[tabMap[targetTab]];
+                if (typeof switchTab === 'function' && btn) switchTab(targetTab, btn);
+            }
+
+            if (typeof window.updateUI === 'function') {
+                const origUpdateUI = window.updateUI;
+                window.updateUI = function() {
+                    origUpdateUI.apply(this, arguments);
+                    syncExtendedUI();
+                };
+            }
+
+            syncExtendedUI();
+            setInterval(syncExtendedUI, 1000);
+        });
+    </script>
+</body>
+</html>
