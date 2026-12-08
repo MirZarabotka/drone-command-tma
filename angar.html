@@ -3,551 +3,481 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Drone Fighters — Ангар БПЛА</title>
-    <link rel="icon" href="image/scout.png">
-    <link rel="stylesheet" href="style.css?v=16">
+    <title>Drone Front — Ангар БПЛА</title>
     <script src="https://telegram.org"></script>
+    <link rel="stylesheet" href="style.css">
     <style>
-        .angar-alert-box {
-            background: rgba(239, 68, 68, 0.16);
-            border: 1px solid #ef4444;
-            color: #fecaca;
-            border-radius: 10px;
-            padding: 9px 12px;
-            margin-bottom: 10px;
-            font-size: 12px;
-            font-weight: bold;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            animation: pulseAlert 1.5s infinite;
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0 0 84px 0;
+            background: #090d16; color: #e6edf3;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
         }
-        .angar-alert-box.visible { display: flex; }
-        @keyframes pulseAlert {
-            0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
-            50% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+        .top-hud {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(13, 17, 23, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #1f2937;
+            padding: 10px 12px 8px;
         }
-        .angar-base-card {
-            background: linear-gradient(145deg, rgba(16, 28, 44, 0.96), rgba(10, 14, 18, 0.98));
-            border: 1px solid #00ff88;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 16px rgba(0, 255, 136, 0.12);
+        .hud-row-top {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; margin-bottom: 8px;
         }
-        .angar-base-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
+        .back-hq-btn {
+            background: #161b22; color: #58a6ff; border: 1px solid #30363d;
+            border-radius: 10px; padding: 6px 11px; font-size: 13px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
         }
-        .angar-base-top h3 {
-            margin: 0;
-            font-size: 14px;
-            color: #00ff88;
+        .hud-title {
+            font-size: 15px; font-weight: 800; letter-spacing: 0.4px; color: #f0f6fc;
         }
-        .base-lvl-pill {
-            background: rgba(0, 255, 136, 0.15);
-            border: 1px solid #00ff88;
-            color: #00ff88;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
+        .player-pill {
+            display: flex; align-items: center; gap: 6px;
+            background: #161b22; border: 1px solid #30363d;
+            border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700;
         }
-        .base-bar-track {
-            width: 100%;
-            height: 7px;
-            background: #0a0e12;
-            border: 1px solid #1f2d3d;
-            border-radius: 99px;
-            overflow: hidden;
-            margin: 8px 0 10px;
+        .lvl-badge {
+            background: rgba(46, 160, 67, 0.2); color: #3fb950;
+            border: 1px solid rgba(63, 185, 80, 0.4);
+            border-radius: 8px; padding: 1px 6px; font-size: 11px;
         }
-        .base-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #0098EA, #00ff88);
-            transition: width 0.3s ease;
+        .combat-strip {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
         }
-
-        .drone-tabs {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 12px;
+        .combat-pill {
+            background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+            padding: 6px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .combat-pill b { font-size: 13px; }
+        .res-strip {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+            padding: 6px 8px; font-size: 12px; font-weight: 700; text-align: center;
+        }
+        .attack-banner {
+            display: none; margin: 10px 12px 0; padding: 10px 12px;
+            background: rgba(218, 54, 51, 0.18); border: 1px solid #f85149;
+            border-radius: 10px; color: #ff7b72; font-size: 12px; font-weight: 800;
+            text-align: center; cursor: pointer;
+        }
+        .attack-banner.visible { display: block; }
+        .wrap { padding: 12px; max-width: 640px; margin: 0 auto; }
+        .base-card {
+            background: linear-gradient(145deg, #131b2e, #0d1322);
+            border: 1px solid #263554; border-radius: 14px; padding: 14px;
+            margin-bottom: 14px;
+        }
+        .base-top {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+        }
+        .base-top h3 { margin: 0; font-size: 15px; color: #f0f6fc; }
+        .base-lvl-tag {
+            background: rgba(88, 166, 255, 0.15); color: #58a6ff;
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 800;
+        }
+        .base-desc { margin: 0 0 10px; font-size: 12px; color: #8b949e; line-height: 1.4; }
+        .progress-track {
+            width: 100%; height: 8px; background: #1f2937; border-radius: 99px;
+            overflow: hidden; margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%; background: linear-gradient(90deg, #2563eb, #38bdf8);
+            width: 3.3%; transition: width 0.3s ease;
+        }
+        .base-up-btn {
+            width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+        .base-up-btn:disabled {
+            background: #1f2937; color: #8b949e; cursor: not-allowed; border: 1px solid #30363d;
+        }
+        .cat-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
         }
         .drone-tab-btn {
-            background: #111822;
-            border: 1px solid #1f2d3d;
-            color: #8b949e;
-            border-radius: 10px;
-            padding: 9px 4px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            transition: all 0.15s;
+            background: #111827; border: 1px solid #1f2937; border-radius: 12px;
+            padding: 10px 6px; color: #8b949e; font-size: 12px; font-weight: 700;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
         }
         .drone-tab-btn.active {
-            background: rgba(0, 152, 234, 0.18);
-            border-color: #0098EA;
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(0, 152, 234, 0.25);
+            background: rgba(37, 99, 235, 0.16); border-color: #3b82f6; color: #f0f6fc;
         }
         .drone-item-card {
-            background: #111822;
-            border: 1px solid #1f2d3d;
-            border-radius: 12px;
-            padding: 11px;
-            margin-bottom: 10px;
+            background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+            padding: 12px; margin-bottom: 12px;
         }
-        .drone-item-card.locked {
-            opacity: 0.68;
-            border-style: dashed;
-        }
-        .drone-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
+        .drone-item-card.locked { opacity: 0.85; border-style: dashed; border-color: #30363d; }
+        .drone-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
         .drone-thumb {
-            width: 46px;
-            height: 46px;
-            border-radius: 10px;
-            background: #0a0e12;
-            border: 1px solid #263649;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            flex-shrink: 0;
-            overflow: hidden;
+            width: 50px; height: 50px; border-radius: 12px;
+            background: #0d1117; border: 1px solid #30363d;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0; overflow: hidden;
         }
-        .drone-thumb img {
-            width: 38px;
-            height: 38px;
-            object-fit: contain;
-        }
-        .drone-meta {
-            flex: 1;
-            min-width: 0;
-        }
+        .drone-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .drone-meta { flex: 1; min-width: 0; }
         .drone-title-line {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
         }
-        .drone-title-line h4 {
-            margin: 0;
-            font-size: 13.5px;
-            color: #e6edf3;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        .drone-title-line h4 { margin: 0; font-size: 14px; color: #f0f6fc; }
         .drone-lvl-tag {
-            background: rgba(168, 85, 247, 0.2);
-            border: 1px solid #a855f7;
-            color: #d8b4fe;
-            font-size: 10.5px;
-            font-weight: bold;
-            padding: 2px 6px;
-            border-radius: 6px;
-            white-space: nowrap;
+            background: rgba(139, 92, 246, 0.18); color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap;
         }
-        .drone-count-line {
-            font-size: 11.5px;
-            color: #00ff88;
-            margin-top: 2px;
-            font-weight: bold;
-        }
-
+        .drone-count-line { font-size: 12px; color: #3fb950; font-weight: 700; margin-top: 3px; }
         .dossier-toggle {
-            width: 100%;
-            background: rgba(10, 14, 18, 0.85);
-            border: 1px solid #263649;
-            border-radius: 8px;
-            padding: 6px 10px;
+            width: 100%; background: #0d131f; border: 1px solid #263248;
+            border-radius: 9px; padding: 8px 10px; color: #93c5fd;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 8px;
-            color: #7cc4fa;
-            font-size: 11.5px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            cursor: pointer;
-            text-align: left;
         }
-        .dossier-toggle:active { opacity: 0.85; }
         .dossier-body {
-            display: none;
-            background: #070b10;
-            border: 1px solid #1e3a5f;
-            border-radius: 8px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
-            font-size: 11.5px;
-            line-height: 1.45;
-            color: #cbd5e1;
-            font-family: monospace, 'Segoe UI', sans-serif;
+            display: none; background: #090e17; border: 1px solid #1e293b;
+            border-radius: 9px; padding: 10px; margin-bottom: 10px;
+            font-size: 12px; line-height: 1.5; color: #cbd5e1; white-space: pre-line;
         }
         .dossier-body.open { display: block; }
-        .typing-cursor {
-            display: inline-block;
-            width: 6px;
-            height: 12px;
-            background: #00ff88;
-            margin-left: 3px;
-            vertical-align: middle;
-            animation: blinkCursor 0.75s infinite;
-        }
-        @keyframes blinkCursor {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
+        .req-banner {
+            background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24; border-radius: 8px; padding: 7px 10px;
+            font-size: 11px; margin-bottom: 8px;
         }
         .drone-specs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            background: #0a0e12;
-            border: 1px solid #1a2432;
-            border-radius: 8px;
-            padding: 7px 9px;
-            margin-bottom: 8px;
-            font-size: 11.5px;
-            color: #9ba7b4;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            background: #0d1117; border: 1px solid #1f2937; border-radius: 9px;
+            padding: 8px 10px; font-size: 12px; margin-bottom: 10px; color: #9ca3af;
         }
-        .drone-specs b { color: #38bdf8; }
-
-        .req-banner {
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px dashed rgba(245, 158, 11, 0.55);
-            color: #fcd34d;
-            border-radius: 8px;
-            padding: 6px 8px;
-            margin-bottom: 8px;
-            font-size: 11px;
-            line-height: 1.35;
-        }
-
-        .drone-btn-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
-        }
-        .d-btn {
-            border-radius: 8px;
-            padding: 7px 6px;
-            font-size: 11.5px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            line-height: 1.25;
-        }
-        .d-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-        .d-btn small {
-            font-size: 10px;
-            font-weight: normal;
-            opacity: 0.92;
-        }
-        .d-btn-claim {
-            background: linear-gradient(135deg, #eab308, #ca8a04) !important;
-            color: #0a0e12 !important;
-            border: 1px solid #fef08a !important;
-            font-weight: 900 !important;
-        }
+        .drone-specs b { color: #60a5fa; }
         .lock-notice {
-            text-align: center;
-            background: #0a0e12;
-            border: 1px solid #263649;
-            border-radius: 8px;
-            padding: 7px;
-            font-size: 11.5px;
-            color: #ffcc00;
-            font-weight: bold;
+            text-align: center; padding: 8px; border-radius: 9px;
+            background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.35);
+            color: #ffa198; font-size: 12px; font-weight: 700;
         }
+        .drone-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .d-btn {
+            border-radius: 10px; padding: 9px 8px; border: 1px solid #30363d;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 3px; text-align: center;
+        }
+        .d-btn span { font-size: 12px; font-weight: 800; }
+        .d-btn small { font-size: 10px; line-height: 1.25; opacity: 0.92; }
+        .d-btn.btn-secondary { background: #161b22; color: #e6edf3; }
+        .d-btn.btn-upgrade { background: rgba(37, 99, 235, 0.22); border-color: #3b82f6; color: #93c5fd; }
+        .d-btn.d-btn-claim { background: rgba(46, 160, 67, 0.25); border-color: #3fb950; color: #7ee787; }
+        .d-btn:disabled {
+            background: #0d1117; border-color: #21262d; color: #6e7681; cursor: not-allowed;
+        }
+        .log-card {
+            background: #0d1117; border: 1px solid #1f2937; border-radius: 12px;
+            padding: 10px 12px; margin-top: 14px;
+        }
+        .log-card h4 { margin: 0 0 6px; font-size: 12px; color: #8b949e; }
+        .log-feed {
+            max-height: 120px; overflow-y: auto; font-size: 11px;
+            line-height: 1.45; color: #c9d1d9;
+        }
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+            background: #0d1117; border-top: 1px solid #1f2937;
+            display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+        }
+        .nav-btn {
+            background: none; border: none; color: #8b949e; font-size: 11px;
+            font-weight: 700; padding: 6px 2px; cursor: pointer;
+        }
+        .nav-btn.active { color: #58a6ff; }
     </style>
 </head>
 <body>
-
-    <header class="top-header">
-        <div class="user-profile-row">
-            <div class="profile-card-pill" onclick="window.location.href='index.html'">
-                <img id="user-avatar-img" src="image/scout.png" alt="Avatar" class="user-avatar">
-                <div class="user-name-wrap">
-                    <b id="player-login">user_0000001</b>
-                    <span class="lvl-badge">LVL <span id="player-level">2</span></span>
-                </div>
-            </div>
-            <div class="header-actions">
-                <select id="angar-lang-select" onchange="changeAngarLang(this.value)" class="lang-btn-pill" style="cursor: pointer;">
-                    <option value="uk">🇺🇦 UA</option>
-                    <option value="ru">🇷🇺 RU</option>
-                    <option value="en">🇬🇧 EN</option>
-                    <option value="ar">🇸🇦 AR</option>
-                    <option value="tr">🇹🇷 TR</option>
-                    <option value="fr">🇫🇷 FR</option>
-                    <option value="es">🇪🇸 ES</option>
-                    <option value="it">🇮🇹 IT</option>
-                    <option value="pt">🇧🇷 PT</option>
-                </select>
-                <button id="btn-back-hq" onclick="window.location.href='index.html'" class="lang-btn-pill" style="cursor: pointer;">
-                    ⬅️ Штаб
-                </button>
+    <header class="top-hud">
+        <div class="hud-row-top">
+            <button type="button" class="back-hq-btn" onclick="goToMainTab('hq')" data-i18n="backBtn">← Штаб</button>
+            <div class="hud-title" data-i18n="pageTitle">🏭 АНГАР БПЛА</div>
+            <div class="player-pill">
+                <span id="player-login">Командир</span>
+                <span class="lvl-badge">LVL <span id="player-level">1</span></span>
             </div>
         </div>
 
-        <div class="combat-stats-row">
-            <div class="stat-pill defense">
-                🛡️ <span id="lbl-stat-def">Захист (БПЛА)</span>: <b id="stat-defense">0</b> МВт
+        <div class="combat-strip">
+            <div class="combat-pill">
+                <span data-i18n="defenseLabel">🛡️ Захист (РЕБ):</span>
+                <b style="color:#60a5fa;"><span id="stat-defense">100/100</span> МВт</b>
             </div>
-            <div class="stat-pill attack">
-                ⚔️ <span id="lbl-stat-att">Атака (БПЛА)</span>: <b id="stat-attack">0</b>
+            <div class="combat-pill">
+                <span data-i18n="attackLabel">⚔️ Атака (БПЛА):</span>
+                <b style="color:#f87171;" id="stat-attack">60</b>
             </div>
         </div>
 
-        <div class="resources-row" style="flex-wrap: wrap; gap: 4px;">
-            <div class="res-item" title="Енергія">
-                ⚡ <span id="res-energy">100</span>
-            </div>
-            <div class="res-item" title="Метал">
-                ⚙️ <span id="res-composite">50</span>
-            </div>
-            <div class="res-item" title="Пластик">
-                🧱 <span id="res-plastic">40</span>
-            </div>
-            <div class="res-item war-points" title="Бойові Очки">
-                🎖️ <span id="res-bo">0</span> BO
-            </div>
+        <div class="res-strip">
+            <div style="color:#facc15;">⚡ <span id="res-energy">100</span></div>
+            <div style="color:#94a3b8;">⚙️ <span id="res-composite">50</span></div>
+            <div style="color:#fb923c;">🧱 <span id="res-plastic">137</span></div>
+            <div style="color:#38bdf8;">🎖️ <span id="res-bo">0</span> ВО</div>
         </div>
     </header>
 
-    <main id="app-content">
-        <div id="angar-attack-alert" class="angar-alert-box">
-            <span id="angar-alert-text">🚨 УВАГА! Зафіксовано атаку на вашу базу!</span>
-            <button id="angar-alert-btn" class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" onclick="window.location.href='index.html'">До оборони ➔</button>
-        </div>
+    <div id="angar-attack-alert" class="attack-banner" onclick="goToMainTab('radar')" data-i18n="alertBanner">
+        ⚠️ УВАГА! БАЗА ПІД АТАКОЮ ВОРОГА! ПЕРЕЙДІТЬ НА РАДАР!
+    </div>
 
-        <div class="section-header">
-            <h2 id="txt-angar-title">🛸 АНГАР БПЛА</h2>
-            <span class="badge" id="total-drones-badge">Всього: 0 шт.</span>
-        </div>
-
-        <div class="angar-base-card">
-            <div class="angar-base-top">
-                <h3 id="txt-dbase-title">🏭 БАЗА ДРОНІВ (Конструкторське бюро)</h3>
-                <span class="base-lvl-pill" id="base-lvl-badge">Рівень 1 / 30</span>
+    <main class="wrap">
+        <section class="base-card">
+            <div class="base-top">
+                <h3 data-i18n="baseTitle">🏗️ БАЗА ДРОНІВ</h3>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <span id="total-drones-badge" style="font-size:11px; color:#8b949e; font-weight:700;">Всього: 1 шт.</span>
+                    <span id="base-lvl-badge" class="base-lvl-tag">Рівень 1 / 30</span>
+                </div>
             </div>
-            <p id="txt-dbase-desc" style="font-size: 11.5px; color: #8b949e; margin: 0;">
-                Прокачуйте Базу дронів до 30 рівня, щоб відкривати доступ до нових моделей БПЛА у всіх категоріях.
+            <p class="base-desc" data-i18n="baseHint">
+                Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.
             </p>
-            <div class="base-bar-track">
-                <div class="base-bar-fill" id="base-bar-fill" style="width: 3.3%;"></div>
+            <div class="progress-track">
+                <div id="base-bar-fill" class="progress-fill"></div>
             </div>
-            <button id="btn-upgrade-drone-base" class="btn-upgrade" style="width: 100%;" onclick="startDroneBaseUpgrade()">
+            <button type="button" id="btn-upgrade-drone-base" class="base-up-btn" onclick="startDroneBaseUpgrade()">
                 Покращити до 2 рівня
             </button>
+        </section>
+
+        <div class="cat-tabs">
+            <button type="button" class="drone-tab-btn active" onclick="selectDroneCategory('scout', this)">
+                <span style="font-size:18px;">📡</span>
+                <span data-i18n="tabScout">Розвідувальники</span>
+            </button>
+            <button type="button" class="drone-tab-btn" onclick="selectDroneCategory('attack', this)">
+                <span style="font-size:18px;">⚔️</span>
+                <span data-i18n="tabAttack">Атаки</span>
+            </button>
+            <button type="button" class="drone-tab-btn" onclick="selectDroneCategory('defense', this)">
+                <span style="font-size:18px;">🛡️</span>
+                <span data-i18n="tabDefense">Захисту</span>
+            </button>
         </div>
 
-        <div class="drone-tabs">
-            <button class="drone-tab-btn active" data-cat="scout" onclick="selectDroneCategory('scout', this)">
-                <span style="font-size: 16px;">📡</span>
-                <span id="tab-lbl-scout">Розвідувальники</span>
-            </button>
-            <button class="drone-tab-btn" data-cat="attack" onclick="selectDroneCategory('attack', this)">
-                <span style="font-size: 16px;">⚔️</span>
-                <span id="tab-lbl-attack">Атаки</span>
-            </button>
-            <button class="drone-tab-btn" data-cat="defense" onclick="selectDroneCategory('defense', this)">
-                <span style="font-size: 16px;">🛡️</span>
-                <span id="tab-lbl-defense">Захисту</span>
-            </button>
-        </div>
+        <div id="drones-catalog-container"></div>
 
-        <div id="drones-catalog-container" class="buildings-grid"></div>
-
-        <div class="combat-log" id="angar-log">
-            <div class="log-entry">[АНГАР] Конструкторський цех готовий до збірки та модернізації БПЛА.</div>
-        </div>
+        <section class="log-card">
+            <h4 data-i18n="logTitle">📟 ЖУРНАЛ ВИРОБНИЦТВА АНГАРУ</h4>
+            <div id="angar-log-box" class="log-feed"></div>
+        </section>
     </main>
 
     <nav class="bottom-nav">
-        <button class="nav-btn" id="nav-b0" onclick="goToMainTab('base')">🛡️ База</button>
-        <button class="nav-btn active" id="nav-b1">🛸 Ангар</button>
-        <button class="nav-btn" id="nav-b2" onclick="goToMainTab('radar')">📡 Радар</button>
-        <button class="nav-btn" id="nav-b3" onclick="goToMainTab('shop')">🛒 Магазин</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('hq')" data-i18n="navHq">🏢 Штаб</button>
+        <button type="button" class="nav-btn active" data-i18n="navAngar">🏭 Ангар</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('radar')" data-i18n="navRadar">📡 Радар</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('shop')" data-i18n="navMarket">🛒 Ринок</button>
+        <button type="button" class="nav-btn" onclick="goToMainTab('rating')" data-i18n="navRating">🏆 Рейтинг</button>
     </nav>
-
-    <script src="lang.js?v=18"></script>
     <script>
-        const DRONES_DB = {
-            scout: [
-                { id: 's1',  tier: 1,  reqBase: 1,  img: 'image/scout.png', icon: '🛸', name: 'Розвідник «Око-1»',     p1Label: 'Радар', p1Base: 100,  p2Label: 'Швидкість', p2Base: 45,  en: 30,   pl: 15,   comp: 5,    buildSec: 15,   upEn: 40,   upPl: 20,   upComp: 10,   upSec: 25,   reqs: [], desc: 'Надлегкий квадрокоптер ближньої розвідки. Оснащений оптичною камерою денного бачення та економічним електродвигуном.' },
-                { id: 's2',  tier: 2,  reqBase: 4,  img: '',                icon: '📡', name: 'Стріла-Сканер S2',     p1Label: 'Радар', p1Base: 220,  p2Label: 'Швидкість', p2Base: 62,  en: 70,   pl: 35,   comp: 12,   buildSec: 45,   upEn: 90,   upPl: 45,   upComp: 20,   upSec: 60,   reqs: [{ id: 's1', lvl: 3 }], desc: 'Швидкісний розвідник із посиленим радіопередавачем. Здатен виявляти замасковані склади через перешкоди.' },
-                { id: 's3',  tier: 3,  reqBase: 7,  img: '',                icon: '🦅', name: 'Сокіл-Візор S3',       p1Label: 'Радар', p1Base: 420,  p2Label: 'Швидкість', p2Base: 80,  en: 160,  pl: 75,   comp: 28,   buildSec: 120,  upEn: 210,  upPl: 100,  upComp: 40,   upSec: 150,  reqs: [{ id: 's2', lvl: 5 }, { id: 's1', lvl: 3 }], desc: 'Тактичний безпілотник із тепловізійною матрицею. Миттєво підсвічує ворожі генератори та вузли зв’язку.' },
-                { id: 's4',  tier: 4,  reqBase: 10, img: '',                icon: '🔭', name: 'Тінь-Сенсор S4',       p1Label: 'Радар', p1Base: 760,  p2Label: 'Швидкість', p2Base: 98,  en: 350,  pl: 160,  comp: 60,   buildSec: 300,  upEn: 450,  upPl: 210,  upComp: 85,   upSec: 360,  reqs: [{ id: 's3', lvl: 5 }, { id: 's2', lvl: 4 }], desc: 'Малопомітний стелс-розвідник із композитного пластику. Поглинає радіохвилі ворожих радарів.' },
-                { id: 's5',  tier: 5,  reqBase: 13, img: '',                icon: '🦇', name: 'Нічний Кажан S5',      p1Label: 'Радар', p1Base: 1300, p2Label: 'Швидкість', p2Base: 120, en: 750,  pl: 340,  comp: 130,  buildSec: 600,  upEn: 960,  upPl: 440,  upComp: 180,  upSec: 720,  reqs: [{ id: 's4', lvl: 6 }, { id: 's3', lvl: 4 }], desc: 'Спеціалізований нічний перехоплювач даних із інфрачервоним лазерним сканером поверхні.' },
-                { id: 's6',  tier: 6,  reqBase: 16, img: '',                icon: '🛰️', name: 'Стратосфера S6',       p1Label: 'Радар', p1Base: 2150, p2Label: 'Швидкість', p2Base: 145, en: 1550, pl: 700,  comp: 270,  buildSec: 1200, upEn: 1950, upPl: 900,  upComp: 360,  upSec: 1500, reqs: [{ id: 's5', lvl: 6 }, { id: 's4', lvl: 5 }], desc: 'Висотний крилатий БПЛА дальнього радіусу дії. Сканує великі квадрати сектора за один проліт.' },
-                { id: 's7',  tier: 7,  reqBase: 19, img: '',                icon: '👁️', name: 'Оракул-Х S7',          p1Label: 'Радар', p1Base: 3400, p2Label: 'Швидкість', p2Base: 175, en: 3100, pl: 1400, comp: 550,  buildSec: 2400, upEn: 3900, upPl: 1800, upComp: 720,  upSec: 3000, reqs: [{ id: 's6', lvl: 7 }, { id: 's5', lvl: 5 }], desc: 'Оснащений бортовим ШІ-аналізатором, який автоматично прораховує слабкі місця в обороні РЕБ противника.' },
-                { id: 's8',  tier: 8,  reqBase: 22, img: '',                icon: '⚡', name: 'Фантом-Імпульс S8',    p1Label: 'Радар', p1Base: 5200, p2Label: 'Швидкість', p2Base: 210, en: 6200, pl: 2800, comp: 1100, buildSec: 4200, upEn: 7800, upPl: 3500, upComp: 1450, upSec: 5400, reqs: [{ id: 's7', lvl: 7 }, { id: 's6', lvl: 6 }], desc: 'Електромагнітний розвідник надвисокої швидкості. Здатен прориватися крізь щільні куполи перешкод.' },
-                { id: 's9',  tier: 9,  reqBase: 25, img: '',                icon: '🌌', name: 'Квантовий Промінь S9', p1Label: 'Радар', p1Base: 7900, p2Label: 'Швидкість', p2Base: 250, en: 12000,pl: 5500, comp: 2200, buildSec: 7200, upEn: 15000,upPl: 6900, upComp: 2800, upSec: 9000, reqs: [{ id: 's8', lvl: 8 }, { id: 's7', lvl: 6 }], desc: 'Квантовий локатор просвічує підземні бункери на глибину до 50 метрів та передає телеметрію в реальному часі.' },
-                { id: 's10', tier: 10, reqBase: 28, img: '',                icon: '👑', name: 'Всевидячий Спектр S10',p1Label: 'Радар', p1Base: 12000,p2Label: 'Швидкість', p2Base: 300, en: 24000,pl: 11000,comp: 4500, buildSec: 10800,upEn: 30000,upPl: 13800,upComp: 5600, upSec: 14400,reqs: [{ id: 's9', lvl: 9 }, { id: 's8', lvl: 7 }], desc: 'Абсолютний флагман розвідки. Повний спектральний контроль сектора, нульова помітність та миттєва передача координат.' }
-            ],
-            defense: [
-                { id: 'd1',  tier: 1,  reqBase: 1,  img: '',                icon: '🔰', name: 'Перехоплювач «Щит-1»', p1Label: 'Захист РЕБ', p1Base: 125,  p2Label: 'Щит', p2Base: 45,  en: 12,   pl: 28,   comp: 10,   buildSec: 18,   upEn: 18,   upPl: 38,   upComp: 15,   upSec: 25,   reqs: [], desc: 'Базовий патрульний дрон-перехоплювач із полімерним корпусом. Створює локальне поле радіоперешкод над базою.' },
-                { id: 'd2',  tier: 2,  reqBase: 4,  img: '',                icon: '🧱', name: 'Бастіон-М D2',         p1Label: 'Захист РЕБ', p1Base: 280,  p2Label: 'Щит', p2Base: 100, en: 28,   pl: 65,   comp: 25,   buildSec: 50,   upEn: 40,   upPl: 85,   upComp: 35,   upSec: 65,   reqs: [{ id: 'd1', lvl: 3 }], desc: 'Посилений дрон-глушник. Збиває приціл ворожим FPV-дронам на підльоті до периметра штабу.' },
-                { id: 'd3',  tier: 3,  reqBase: 7,  img: '',                icon: '🛡️', name: 'Егіда-Заслін D3',      p1Label: 'Захист РЕБ', p1Base: 580,  p2Label: 'Щит', p2Base: 210, en: 65,   pl: 150,  comp: 60,   buildSec: 135,  upEn: 90,   upPl: 195,  upComp: 80,   upSec: 165,  reqs: [{ id: 'd2', lvl: 5 }, { id: 'd1', lvl: 3 }], desc: 'Броньований перехоплювач із сіткометом та генератором білого шуму для придушення каналів керування.' },
-                { id: 'd4',  tier: 4,  reqBase: 10, img: '',                icon: '⚙️', name: 'Титан-Панцир D4',      p1Label: 'Захист РЕБ', p1Base: 1120, p2Label: 'Щит', p2Base: 400, en: 140,  pl: 330,  comp: 135,  buildSec: 330,  upEn: 190,  upPl: 430,  upComp: 180,  upSec: 390,  reqs: [{ id: 'd3', lvl: 5 }, { id: 'd2', lvl: 4 }], desc: 'Важкий патрульний комплекс з багатошарового композиту. Витримує прямі влучання легких дронів-камікадзе.' },
-                { id: 'd5',  tier: 5,  reqBase: 13, img: '',                icon: '🏰', name: 'Цитадель D5',          p1Label: 'Захист РЕБ', p1Base: 2050, p2Label: 'Щит', p2Base: 740, en: 300,  pl: 700,  comp: 290,  buildSec: 660,  upEn: 400,  upPl: 900,  upComp: 380,  upSec: 780,  reqs: [{ id: 'd4', lvl: 6 }, { id: 'd3', lvl: 4 }], desc: 'Летючий ретранслятор РЕБ, що формує єдиний захисний бар’єр навколо цехів виробництва.' },
-                { id: 'd6',  tier: 6,  reqBase: 16, img: '',                icon: '🧲', name: 'Магніт-Перехват D6',   p1Label: 'Захист РЕБ', p1Base: 3600, p2Label: 'Щит', p2Base: 1300,en: 620,  pl: 1450, comp: 600,  buildSec: 1350, upEn: 820,  upPl: 1850, upComp: 780,  upSec: 1650, reqs: [{ id: 'd5', lvl: 6 }, { id: 'd4', lvl: 5 }], desc: 'Використовує спрямовані електромагнітні імпульси для випалювання електроніки атакуючих груп.' },
-                { id: 'd7',  tier: 7,  reqBase: 19, img: '',                icon: '💠', name: 'Кристал-Купол D7',     p1Label: 'Захист РЕБ', p1Base: 6100, p2Label: 'Щит', p2Base: 2250,en: 1250, pl: 2950, comp: 1220, buildSec: 2700, upEn: 1650, upPl: 3800, upComp: 1600, upSec: 3300, reqs: [{ id: 'd6', lvl: 7 }, { id: 'd5', lvl: 5 }], desc: 'Кристалічний модулятор частот перехоплює керування ворожими БПЛА та змушує їх втрачати орієнтацію.' },
-                { id: 'd8',  tier: 8,  reqBase: 22, img: '',                icon: '🦾', name: 'Голіаф-РЕБ D8',        p1Label: 'Захист РЕБ', p1Base: 10200,p2Label: 'Щит', p2Base: 3800,en: 2500, pl: 5900, comp: 2450, buildSec: 4800, upEn: 3300, upPl: 7600, upComp: 3200, upSec: 5800, reqs: [{ id: 'd7', lvl: 7 }, { id: 'd6', lvl: 6 }], desc: 'Надважка повітряна платформа ППО та РЕБ. Здатна відбити масований наліт цілої ескадрильї.' },
-                { id: 'd9',  tier: 9,  reqBase: 25, img: '',                icon: '🌐', name: 'Сфера-Абсолют D9',     p1Label: 'Захист РЕБ', p1Base: 16800,p2Label: 'Щит', p2Base: 6200,en: 5000, pl: 11800,comp: 4900, buildSec: 8100, upEn: 6600, upPl: 15000,upComp: 6400, upSec: 9900, reqs: [{ id: 'd8', lvl: 8 }, { id: 'd7', lvl: 6 }], desc: 'Автономний плазмовий щит кругової оборони. Блокує 99% радіочастот у радіусі кількох кілометрів.' },
-                { id: 'd10', tier: 10, reqBase: 28, img: '',                icon: '💎', name: 'Атлант-Незламний D10', p1Label: 'Захист РЕБ', p1Base: 27500,p2Label: 'Щит', p2Base: 10200,en: 10000,pl: 23500,comp: 9800, buildSec: 12600,upEn: 13000,upPl: 29500,upComp: 12500,upSec: 16200,reqs: [{ id: 'd9', lvl: 9 }, { id: 'd8', lvl: 7 }], desc: 'Вершина оборонних технологій. Непробивний енергетичний купол, що гарантує безпеку ресурсів бази.' }
-            ],
-            attack: [
-                { id: 'a1',  tier: 1,  reqBase: 1,  img: 'image/fpv.png',   icon: '🧨', name: 'FPV «Шершень-1»',      p1Label: 'Атака', p1Base: 60,   p2Label: 'Пробиття РЕБ', p2Base: 15,  en: 10,   pl: 12,   comp: 28,   buildSec: 20,   upEn: 15,   upPl: 18,   upComp: 40,   upSec: 30,   reqs: [], desc: 'Маневрений ударний FPV-дрон зі сталевим осколковим зарядом. Ідеальний для швидких рейдів на слабкі цілі.' },
-                { id: 'a2',  tier: 2,  reqBase: 4,  img: '',                icon: '💥', name: 'Оса-Камікадзе A2',     p1Label: 'Атака', p1Base: 145,  p2Label: 'Пробиття РЕБ', p2Base: 35,  en: 22,   pl: 28,   comp: 65,   buildSec: 55,   upEn: 32,   upPl: 40,   upComp: 90,   upSec: 75,   reqs: [{ id: 'a1', lvl: 3 }], desc: 'Оснащений кумулятивною бойовою частиною. Ефективно пробиває укріплені стіни цехів та складів.' },
-                { id: 'a3',  tier: 3,  reqBase: 7,  img: 'image/fiber.png', icon: '🕷️', name: 'Оптоволокно «Павук»',  p1Label: 'Атака', p1Base: 310,  p2Label: 'Пробиття РЕБ', p2Base: 100, en: 50,   pl: 65,   comp: 145,  buildSec: 150,  upEn: 70,   upPl: 90,   upComp: 200,  upSec: 180,  reqs: [{ id: 'a2', lvl: 5 }, { id: 'a1', lvl: 3 }], desc: 'Керується по надтонкому оптоволоконному кабелю — повністю невразливий до будь-яких засобів РЕБ!' },
-                { id: 'a4',  tier: 4,  reqBase: 10, img: '',                icon: '🚀', name: 'Грім-Ракета A4',       p1Label: 'Атака', p1Base: 600,  p2Label: 'Пробиття РЕБ', p2Base: 160, en: 110,  pl: 140,  comp: 320,  buildSec: 360,  upEn: 150,  upPl: 195,  upComp: 440,  upSec: 420,  reqs: [{ id: 'a3', lvl: 5 }, { id: 'a2', lvl: 4 }], desc: 'Реактивний ударний БПЛА з подвійним термобаричним зарядом для знищення захисних веж.' },
-                { id: 'a5',  tier: 5,  reqBase: 13, img: '',                icon: '💣', name: 'Молот-Штурм A5',       p1Label: 'Атака', p1Base: 1100, p2Label: 'Пробиття РЕБ', p2Base: 280, en: 230,  pl: 290,  comp: 680,  buildSec: 720,  upEn: 310,  upPl: 390,  upComp: 920,  upSec: 840,  reqs: [{ id: 'a4', lvl: 6 }, { id: 'a3', lvl: 4 }], desc: 'Важкий бомбардувальник із системою скидання бронебійних касетних боєприпасів.' },
-                { id: 'a6',  tier: 6,  reqBase: 16, img: '',                icon: '☄️', name: 'Метеор-Плазма A6',     p1Label: 'Атака', p1Base: 1950, p2Label: 'Пробиття РЕБ', p2Base: 480, en: 480,  pl: 600,  comp: 1400, buildSec: 1500, upEn: 640,  upPl: 800,  upComp: 1900, upSec: 1800, reqs: [{ id: 'a5', lvl: 6 }, { id: 'a4', lvl: 5 }], desc: 'Пікірує на ціль на надзвуковій швидкості, проплавляючи навіть посилену броню бункерів.' },
-                { id: 'a7',  tier: 7,  reqBase: 19, img: '',                icon: '🌋', name: 'Вулкан-Знищувач A7',   p1Label: 'Атака', p1Base: 3300, p2Label: 'Пробиття РЕБ', p2Base: 820, en: 980,  pl: 1220, comp: 2850, buildSec: 3000, upEn: 1300, upPl: 1620, upComp: 3850, upSec: 3600, reqs: [{ id: 'a6', lvl: 7 }, { id: 'a5', lvl: 5 }], desc: 'Несе високотемпературний плазмовий реактор, здатний вивести з ладу енергосистему противника.' },
-                { id: 'a8',  tier: 8,  reqBase: 22, img: '',                icon: '🐉', name: 'Дракон-Іон A8',        p1Label: 'Атака', p1Base: 5500, p2Label: 'Пробиття РЕБ', p2Base: 1350,en: 1980, pl: 2450, comp: 5800, buildSec: 5400, upEn: 2600, upPl: 3250, upComp: 7800, upSec: 6500, reqs: [{ id: 'a7', lvl: 7 }, { id: 'a6', lvl: 6 }], desc: 'Іонний штурмовик із захищеним квантовим каналом зв’язку. Прошиває куполи РЕБ наскрізь.' },
-                { id: 'a9',  tier: 9,  reqBase: 25, img: '',                icon: '☢️', name: 'Апокаліпсис A9',       p1Label: 'Атака', p1Base: 9000, p2Label: 'Пробиття РЕБ', p2Base: 2200,en: 4000, pl: 4950, comp: 11600,buildSec: 9000, upEn: 5200, upPl: 6500, upComp: 15500,upSec: 10800,reqs: [{ id: 'a8', lvl: 8 }, { id: 'a7', lvl: 6 }], desc: 'Стратегічний безпілотник масового ураження. Забезпечує максимальне захоплення трофейних ресурсів.' },
-                { id: 'a10', tier: 10, reqBase: 28, img: '',                icon: '🔱', name: 'Левіафан-Омега A10',   p1Label: 'Атака', p1Base: 14800,p2Label: 'Пробиття РЕБ', p2Base: 3600,en: 8000, pl: 9900, comp: 23500,buildSec: 14400,upEn: 10500,upPl: 13000,upComp: 31000,upSec: 18000,reqs: [{ id: 'a9', lvl: 9 }, { id: 'a8', lvl: 7 }], desc: 'Легендарний повітряний дредноут. Нищівна вогнева міць, перед якою не встоїть жодна оборона.' }
-            ]
-        };
+        const GAME_SAVE_KEY = 'drone_cmd_save';
+        const ANGAR_STORAGE_KEY = 'df_angar_data_v1';
         const MAX_DRONE_BASE_LVL = 30;
         const MAX_DRONE_LVL = 11;
+
+        function loadUnifiedState() {
+            let gs = {};
+            try { gs = JSON.parse(localStorage.getItem(GAME_SAVE_KEY)) || {}; } catch (e) {}
+
+            if (!gs.login) gs.login = 'Командир';
+            if (typeof gs.energy !== 'number') gs.energy = 100;
+            if (typeof gs.composite !== 'number') gs.composite = 50;
+            if (typeof gs.bo !== 'number') gs.bo = 0;
+            if (typeof gs.rebDamage !== 'number') gs.rebDamage = 0;
+            if (!gs.buildings) gs.buildings = { hq: 1, gen: 1, factory: 1, reb: 1 };
+            if (!gs.bonusProd) gs.bonusProd = { energy: 0, composite: 0, reb: 0 };
+            if (!gs.drones) gs.drones = { scout: 1, fpv: 0, fiber: 0 };
+
+            let plasticVal = typeof gs.plastic === 'number'
+                ? gs.plastic
+                : parseInt(localStorage.getItem('df_plastic') || localStorage.getItem('plastic') || '137', 10);
+            if (isNaN(plasticVal)) plasticVal = 0;
+            gs.plastic = plasticVal;
+
+            return gs;
+        }
+
+        function saveUnifiedState(gs) {
+            gs.lastTickTime = Date.now();
+            localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(gs));
+            localStorage.setItem('df_plastic', String(Math.floor(gs.plastic)));
+            localStorage.setItem('plastic', String(Math.floor(gs.plastic)));
+        }
+
+        function calcUnifiedPlayerLevel(gs) {
+            const b = gs.buildings || { hq: 1, gen: 1, factory: 1, reb: 1 };
+            const buildingsSum = (b.hq || 1) + (b.gen || 1) + (b.factory || 1) + (b.reb || 1);
+            const bp = gs.bonusProd || { energy: 0, composite: 0, reb: 0 };
+            const bonusPoints = Math.floor(((bp.composite || 0) + (bp.energy || 0)) / 15) + Math.floor((bp.reb || 0) / 150);
+            return Math.max(1, Math.floor(buildingsSum / 2) + bonusPoints);
+        }
+
+        function calcUnifiedCombatStats(gs, angarAttackBonus, angarDefenseBonus) {
+            const b = gs.buildings || { hq: 1, reb: 1 };
+            const bp = gs.bonusProd || { reb: 0 };
+
+            let maxDefense = ((b.reb || 1) * 100) + (bp.reb || 0) + angarDefenseBonus;
+            if (gs.faction === 'Щит') maxDefense = Math.floor(maxDefense * 1.25);
+            const currentDefense = Math.max(0, maxDefense - (gs.rebDamage || 0));
+
+            let attackPower = 50 + ((b.hq || 1) * 10) + angarAttackBonus;
+            if (gs.faction === 'Молот') attackPower = Math.floor(attackPower * 1.2);
+
+            return { currentDefense, maxDefense, attackPower };
+        }
+
+        const ANGAR_I18N = {
+            uk: {
+                backBtn: '← Штаб', pageTitle: '🏭 АНГАР БПЛА',
+                attackLabel: '⚔️ Атака (БПЛА):', defenseLabel: '🛡️ Захист (РЕБ):',
+                alertBanner: '⚠️ УВАГА! БАЗА ПІД АТАКОЮ ВОРОГА! ПЕРЕЙДІТЬ НА РАДАР!',
+                baseTitle: '🏗️ БАЗА ДРОНІВ',
+                baseHint: 'Підвищення рівня Бази дронів відкриває нові креслення БПЛА та дозволяє модернізувати вже зібрані моделі.',
+                tabScout: 'Розвідувальники', tabAttack: 'Атаки', tabDefense: 'Захисту',
+                logTitle: '📟 ЖУРНАЛ ВИРОБНИЦТВА АНГАРУ',
+                navHq: '🏢 Штаб', navAngar: '🏭 Ангар', navRadar: '📡 Радар', navMarket: '🛒 Ринок', navRating: '🏆 Рейтинг',
+                lvl: 'Рівень', lvlGen: 'рівня', max30: 'Максимальний 30 рівень досягнуто',
+                building: 'Покращення до рівня', upTo: 'Покращити до',
+                total: 'Всього', pcs: 'шт.', inStock: 'В наявності',
+                lockedBlueprint: 'Креслення заблоковано', needBase: 'Потрібна База дронів',
+                craftLocked: '🔒 Збірка закрита', claimBtn: '✅ Забрати (+1)',
+                claimSub: 'Натисніть, щоб додати в ангар', craftingBtn: '⏳ Збірка триває',
+                craftBtn: '🛠️ Зібрати (+1)', upgLocked: '🔒 Апгрейд закрито',
+                maxLvlBtn: '⭐ Макс. рівень', upIngBtn: '⏳ Апгрейд до ур. ', upBtn: '⬆️ До',
+                dossierBtn: '📋 Тактичне досьє та вимоги БПЛА',
+                reqOpenHeader: '🔒 Умови відкриття збірки:',
+                reqUpHeader: '⬆️ Умови прокачки до',
+                reqBaseLine: 'База дронів',
+                reasonNeedBase: 'Потрібна База дронів ур.',
+                reasonNeedRes: 'Не вистачає:',
+                reasonPrevDrones: 'Потрібні попередні дрони'
+            },
+            en: {
+                backBtn: '← HQ', pageTitle: '🏭 UAV HANGAR',
+                attackLabel: '⚔️ Attack (UAV):', defenseLabel: '🛡️ Defense (EW):',
+                alertBanner: '⚠️ WARNING! BASE UNDER ATTACK! SWITCH TO RADAR!',
+                baseTitle: '🏗️ DRONE BASE',
+                baseHint: 'Upgrading the Drone Base unlocks new UAV blueprints and allows upgrading existing models.',
+                tabScout: 'Recon', tabAttack: 'Attack', tabDefense: 'Defense',
+                logTitle: '📟 HANGAR PRODUCTION LOG',
+                navHq: '🏢 HQ', navAngar: '🏭 Hangar', navRadar: '📡 Radar', navMarket: '🛒 Market', navRating: '🏆 Rating',
+                lvl: 'Level', lvlGen: 'level', max30: 'Max level 30 reached',
+                building: 'Upgrading to level', upTo: 'Upgrade to',
+                total: 'Total', pcs: 'pcs', inStock: 'In stock',
+                lockedBlueprint: 'Blueprint locked', needBase: 'Requires Drone Base',
+                craftLocked: '🔒 Craft locked', claimBtn: '✅ Claim (+1)',
+                claimSub: 'Tap to move to hangar', craftingBtn: '⏳ Crafting...',
+                craftBtn: '🛠️ Assemble (+1)', upgLocked: '🔒 Upgrade locked',
+                maxLvlBtn: '⭐ Max level', upIngBtn: '⏳ Upgrading to lvl ', upBtn: '⬆️ To lvl',
+                dossierBtn: '📋 Tactical Dossier & Requirements',
+                reqOpenHeader: '🔒 Requirements to unlock crafting:',
+                reqUpHeader: '⬆️ Requirements to upgrade to',
+                reqBaseLine: 'Drone Base',
+                reasonNeedBase: 'Need Drone Base lvl',
+                reasonNeedRes: 'Missing:',
+                reasonPrevDrones: 'Need previous drones'
+            }
+        };
+
+        function trA(key) {
+            const lang = localStorage.getItem('drone_cmd_lang') || 'uk';
+            const dict = ANGAR_I18N[lang] || ANGAR_I18N.uk;
+            return dict[key] || ANGAR_I18N.uk[key] || key;
+        }
+
+        function applyAngarTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = trA(key);
+            });
+        }
+        const DRONES_DB = {
+            scout: [
+                { id: 'scout_1', tier: 1, cat: 'scout', name: 'Розвідник «Око-1»', icon: '🛰️', reqBase: 1, prevReqs: [], en: 30, pl: 15, comp: 5, buildSec: 15, p1Label: 'Радар', p1Base: 100, p2Label: 'Швидкість', p2Base: 50, desc: 'Базовий тактичний квадрокоптер ближньої розвідки. Виявляє ворожі цілі у першому секторі.' },
+                { id: 'scout_2', tier: 2, cat: 'scout', name: '«Сокіл-М»', icon: '🦅', reqBase: 3, prevReqs: [{ id: 'scout_1', lvl: 2 }], en: 55, pl: 28, comp: 12, buildSec: 25, p1Label: 'Радар', p1Base: 165, p2Label: 'Швидкість', p2Base: 62, desc: 'Маневрений розвідник із покращеною денною оптикою та збільшеним часом патрулювання.' },
+                { id: 'scout_3', tier: 3, cat: 'scout', name: '«Стриж-Р»', icon: '📡', reqBase: 5, prevReqs: [{ id: 'scout_2', lvl: 2 }], en: 90, pl: 45, comp: 22, buildSec: 40, p1Label: 'Радар', p1Base: 250, p2Label: 'Швидкість', p2Base: 76, desc: 'Високошвидкісний розвідник для швидкого прольоту над укріпленими зонами РЕБ.' },
+                { id: 'scout_4', tier: 4, cat: 'scout', name: '«Пугач-Т»', icon: '🦉', reqBase: 8, prevReqs: [{ id: 'scout_3', lvl: 3 }], en: 140, pl: 70, comp: 38, buildSec: 60, p1Label: 'Радар', p1Base: 360, p2Label: 'Швидкість', p2Base: 84, desc: 'Нічний розвідувальний БПЛА з тепловізійною матрицею для пошуку замаскованої техніки.' },
+                { id: 'scout_5', tier: 5, cat: 'scout', name: '«Беркут-Х»', icon: '🔭', reqBase: 11, prevReqs: [{ id: 'scout_4', lvl: 3 }], en: 210, pl: 105, comp: 60, buildSec: 90, p1Label: 'Радар', p1Base: 510, p2Label: 'Швидкість', p2Base: 95, desc: 'БПЛА середнього радіусу дії з лазерним цілевказівником для коригування ударних груп.' },
+                { id: 'scout_6', tier: 6, cat: 'scout', name: '«Тінь-6»', icon: '🦇', reqBase: 14, prevReqs: [{ id: 'scout_5', lvl: 4 }], en: 310, pl: 155, comp: 95, buildSec: 130, p1Label: 'Радар', p1Base: 720, p2Label: 'Швидкість', p2Base: 108, desc: 'Малопомітний планер зі зниженою радіолокаційною сигнатурою та безшумним двигуном.' },
+                { id: 'scout_7', tier: 7, cat: 'scout', name: '«Крук-РТР»', icon: '📻', reqBase: 17, prevReqs: [{ id: 'scout_6', lvl: 4 }], en: 450, pl: 225, comp: 140, buildSec: 180, p1Label: 'Радар', p1Base: 980, p2Label: 'Швидкість', p2Base: 118, desc: 'Комплекс радіотехнічної розвідки: пеленгує ворожі станції РЕБ та пульти операторів.' },
+                { id: 'scout_8', tier: 8, cat: 'scout', name: '«Яструб-Страто»', icon: '✈️', reqBase: 21, prevReqs: [{ id: 'scout_7', lvl: 5 }], en: 640, pl: 320, comp: 210, buildSec: 240, p1Label: 'Радар', p1Base: 1350, p2Label: 'Швидкість', p2Base: 132, desc: 'Висотний розвідувальний комплекс із синтезованою апертурою радара для глибокого тилу.' },
+                { id: 'scout_9', tier: 9, cat: 'scout', name: '«Привид-9»', icon: '👻', reqBase: 25, prevReqs: [{ id: 'scout_8', lvl: 6 }], en: 900, pl: 450, comp: 310, buildSec: 320, p1Label: 'Радар', p1Base: 1850, p2Label: 'Швидкість', p2Base: 148, desc: 'Стелс-розвідник із композитних матеріалів та захищеним супутниковим каналом зв’язку.' },
+                { id: 'scout_10', tier: 10, cat: 'scout', name: '«Оракул-АІ»', icon: '🧠', reqBase: 29, prevReqs: [{ id: 'scout_9', lvl: 7 }], en: 1280, pl: 640, comp: 450, buildSec: 420, p1Label: 'Радар', p1Base: 2600, p2Label: 'Швидкість', p2Base: 165, desc: 'Автономний стратегічний розвідник зі штучним інтелектом, що сканує цілі сектори за секунди.' }
+            ],
+            attack: [
+                { id: 'att_1', tier: 1, cat: 'attack', name: 'FPV «Шершень»', icon: '🐝', reqBase: 1, prevReqs: [], en: 40, pl: 20, comp: 10, buildSec: 20, p1Label: 'Атака', p1Base: 45, p2Label: 'Бронебійність', p2Base: 30, desc: 'Швидкий маневровий FPV-дрон камікадзе для точкового ураження техніки та укріплень.' },
+                { id: 'att_2', tier: 2, cat: 'attack', name: '«Оса-Тандем»', icon: '💥', reqBase: 4, prevReqs: [{ id: 'att_1', lvl: 2 }], en: 75, pl: 35, comp: 20, buildSec: 35, p1Label: 'Атака', p1Base: 85, p2Label: 'Бронебійність', p2Base: 55, desc: 'Посилений ударний дрон із тандемною бойовою частиною проти динамічного захисту.' },
+                { id: 'att_3', tier: 3, cat: 'attack', name: '«Кобра-Опто»', icon: '🐍', reqBase: 7, prevReqs: [{ id: 'att_2', lvl: 2 }], en: 120, pl: 60, comp: 35, buildSec: 50, p1Label: 'Атака', p1Base: 140, p2Label: 'Бронебійність', p2Base: 85, desc: 'Ударний БПЛА на оптоволоконній котушці — повністю несприйнятливий до ворожих систем РЕБ.' },
+                { id: 'att_4', tier: 4, cat: 'attack', name: '«Кажан-Скид»', icon: '💣', reqBase: 10, prevReqs: [{ id: 'att_3', lvl: 3 }], en: 185, pl: 90, comp: 55, buildSec: 75, p1Label: 'Атака', p1Base: 220, p2Label: 'Бронебійність', p2Base: 115, desc: 'Багаторазовий нічний бомбер із тепловізором та системою точного скидання боєприпасів.' },
+                { id: 'att_5', tier: 5, cat: 'attack', name: '«Перун-Бараж»', icon: '⚡', reqBase: 13, prevReqs: [{ id: 'att_4', lvl: 3 }], en: 270, pl: 135, comp: 85, buildSec: 110, p1Label: 'Атака', p1Base: 340, p2Label: 'Бронебійність', p2Base: 155, desc: 'Баражуючий боєприпас крилатого типу для ураження артилерії та складів у тилу.' },
+                { id: 'att_6', tier: 6, cat: 'attack', name: '«Грім-М»', icon: '🔥', reqBase: 16, prevReqs: [{ id: 'att_5', lvl: 4 }], en: 390, pl: 195, comp: 130, buildSec: 150, p1Label: 'Атака', p1Base: 510, p2Label: 'Бронебійність', p2Base: 210, desc: 'Важкий ударний дрон із термобаричною бойовою частиною для знищення укріплених бункерів.' },
+                { id: 'att_7', tier: 7, cat: 'attack', name: '«Валькірія-Рій»', icon: '🚀', reqBase: 19, prevReqs: [{ id: 'att_6', lvl: 4 }], en: 560, pl: 280, comp: 190, buildSec: 200, p1Label: 'Атака', p1Base: 760, p2Label: 'Бронебійність', p2Base: 280, desc: 'Дрон-матка, що несе групу міні-FPV для одночасного прориву ешелонованої ППО.' },
+                { id: 'att_8', tier: 8, cat: 'attack', name: '«Молот-8»', icon: '🔨', reqBase: 22, prevReqs: [{ id: 'att_7', lvl: 5 }], en: 800, pl: 400, comp: 275, buildSec: 260, p1Label: 'Атака', p1Base: 1120, p2Label: 'Бронебійність', p2Base: 370, desc: 'Реактивний ударний БПЛА великої дальності для пробиття важких інженерних споруд.' },
+                { id: 'att_9', tier: 9, cat: 'attack', name: '«Фенікс-Стелс»', icon: '🦅', reqBase: 26, prevReqs: [{ id: 'att_8', lvl: 6 }], en: 1140, pl: 570, comp: 390, buildSec: 340, p1Label: 'Атака', p1Base: 1650, p2Label: 'Бронебійність', p2Base: 490, desc: 'Малопомітний ударний комплекс із системою автоматичного захоплення цілі на фінальній ділянці.' },
+                { id: 'att_10', tier: 10, cat: 'attack', name: '«Судний День»', icon: '☢️', reqBase: 30, prevReqs: [{ id: 'att_9', lvl: 7 }], en: 1600, pl: 800, comp: 560, buildSec: 450, p1Label: 'Атака', p1Base: 2450, p2Label: 'Бронебійність', p2Base: 650, desc: 'Стратегічний безпілотний ракетоносій максимальної руйнівної потужності.' }
+            ],
+            defense: [
+                { id: 'def_1', tier: 1, cat: 'defense', name: 'Перехоплювач «Щит-1»', icon: '🛡️', reqBase: 2, prevReqs: [], en: 35, pl: 18, comp: 10, buildSec: 20, p1Label: 'Захист РЕБ', p1Base: 55, p2Label: 'Перехоплення', p2Base: 40, desc: 'Швидкісний зенітний дрон-перехоплювач для тарану ворожих розвідників.' },
+                { id: 'def_2', tier: 2, cat: 'defense', name: '«Сітка-М»', icon: '🕸️', reqBase: 4, prevReqs: [{ id: 'def_1', lvl: 2 }], en: 65, pl: 32, comp: 18, buildSec: 35, p1Label: 'Захист РЕБ', p1Base: 95, p2Label: 'Перехоплення', p2Base: 65, desc: 'Патрульний коптер із сіткометом для захоплення ворожих FPV-дронів у повітрі.' },
+                { id: 'def_3', tier: 3, cat: 'defense', name: '«Хвиля-РЕБ»', icon: '📶', reqBase: 7, prevReqs: [{ id: 'def_2', lvl: 2 }], en: 110, pl: 55, comp: 32, buildSec: 50, p1Label: 'Захист РЕБ', p1Base: 155, p2Label: 'Перехоплення', p2Base: 95, desc: 'Повітряний ретранслятор перешкод, що пригнічує канали керування ворожих БПЛА.' },
+                { id: 'def_4', tier: 4, cat: 'defense', name: '«Бар’єр-4»', icon: '🚧', reqBase: 10, prevReqs: [{ id: 'def_3', lvl: 3 }], en: 175, pl: 85, comp: 52, buildSec: 75, p1Label: 'Захист РЕБ', p1Base: 245, p2Label: 'Перехоплення', p2Base: 130, desc: 'Автоматичний патрульний перехоплювач із радіолокаційним наведенням на ціль.' },
+                { id: 'def_5', tier: 5, cat: 'defense', name: '«Купол-П»', icon: '🌐', reqBase: 13, prevReqs: [{ id: 'def_4', lvl: 3 }], en: 260, pl: 130, comp: 80, buildSec: 110, p1Label: 'Захист РЕБ', p1Base: 375, p2Label: 'Перехоплення', p2Base: 175, desc: 'Мобільна повітряна платформа РЕБ із круговим прикриттям периметру штабу.' },
+                { id: 'def_6', tier: 6, cat: 'defense', name: '«Мисливець-6»', icon: '🎯', reqBase: 16, prevReqs: [{ id: 'def_5', lvl: 4 }], en: 380, pl: 190, comp: 125, buildSec: 150, p1Label: 'Захист РЕБ', p1Base: 560, p2Label: 'Перехоплення', p2Base: 235, desc: 'Дрон-винищувач із дробовим модулем для знищення цілого рою ударних безпілотників.' },
+                { id: 'def_7', tier: 7, cat: 'defense', name: '«Імпульс-ЕМІ»', icon: '🔋', reqBase: 19, prevReqs: [{ id: 'def_6', lvl: 4 }], en: 540, pl: 270, comp: 185, buildSec: 200, p1Label: 'Захист РЕБ', p1Base: 820, p2Label: 'Перехоплення', p2Base: 310, desc: 'Генератор спрямованого електромагнітного імпульсу, що випалює електроніку ворожих дронів.' },
+                { id: 'def_8', tier: 8, cat: 'defense', name: '«Егіда-8»', icon: '💠', reqBase: 23, prevReqs: [{ id: 'def_7', lvl: 5 }], en: 780, pl: 390, comp: 265, buildSec: 260, p1Label: 'Захист РЕБ', p1Base: 1200, p2Label: 'Перехоплення', p2Base: 410, desc: 'Багатоканальний зенітний комплекс повітряного базування для перехоплення реактивних цілей.' },
+                { id: 'def_9', tier: 9, cat: 'defense', name: '«Промінь-Л»', icon: '🔆', reqBase: 27, prevReqs: [{ id: 'def_8', lvl: 6 }], en: 1100, pl: 550, comp: 380, buildSec: 340, p1Label: 'Захист РЕБ', p1Base: 1750, p2Label: 'Перехоплення', p2Base: 540, desc: 'Експериментальний дрон із лазерним модулем осліплення оптичних сенсорів противника.' },
+                { id: 'def_10', tier: 10, cat: 'defense', name: '«Небесний Форт»', icon: '🏰', reqBase: 30, prevReqs: [{ id: 'def_9', lvl: 7 }], en: 1550, pl: 775, comp: 540, buildSec: 450, p1Label: 'Захист РЕБ', p1Base: 2550, p2Label: 'Перехоплення', p2Base: 710, desc: 'Важкий стратосферний комплекс ППО та РЕБ, що створює непробивний захисний купол.' }
+            ]
+        };
+        function loadAngarData() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(ANGAR_STORAGE_KEY)); } catch (e) {}
+            if (!saved || typeof saved !== 'object') {
+                saved = { baseLevel: 1, baseUpgradeEnd: 0, items: {} };
+            }
+            if (!saved.baseLevel || saved.baseLevel < 1) saved.baseLevel = 1;
+            if (!saved.items) saved.items = {};
+            return saved;
+        }
+
+        function saveAngarData(data) {
+            localStorage.setItem(ANGAR_STORAGE_KEY, JSON.stringify(data));
+        }
+
+        let resState = loadUnifiedState();
+        let angarState = loadAngarData();
         let currentCat = 'scout';
-        let openDossiers = {};
-        let typingTimers = {};
         let lastRenderSignature = '';
+        const openDossiers = {};
+        const typingTimers = {};
+
+        function getDroneItem(id) {
+            if (!angarState.items[id]) {
+                const startCount = id === 'scout_1' ? Math.max(1, resState.drones?.scout || 1) : 0;
+                angarState.items[id] = { level: 1, count: startCount, buildEnd: 0, upgradeEnd: 0 };
+            }
+            return angarState.items[id];
+        }
 
         function findDroneConfigById(id) {
             for (const cat of ['scout', 'attack', 'defense']) {
-                const found = DRONES_DB[cat].find(x => x.id === id);
+                const found = DRONES_DB[cat].find(d => d.id === id);
                 if (found) return found;
             }
             return null;
         }
 
-        function loadAllResources() {
-            let gameState = null;
-            for (const key of ['drone_fighters_save', 'gameState', 'df_state']) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    if (raw) {
-                        const parsed = JSON.parse(raw);
-                        if (parsed && (typeof parsed.energy === 'number' || typeof parsed.composite === 'number')) {
-                            gameState = { key, data: parsed };
-                            break;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            let extData = { plastic: 40 };
-            try {
-                const rawExt = localStorage.getItem('df_base_ext_v1');
-                if (rawExt) extData = JSON.parse(rawExt);
-            } catch (e) {}
-
-            return {
-                sourceKey: gameState ? gameState.key : null,
-                rawObj: gameState ? gameState.data : null,
-                extObj: extData,
-                energy: Math.floor(Number(gameState ? (gameState.data.energy ?? 100) : (localStorage.getItem('df_energy') ?? 100))),
-                composite: Math.floor(Number(gameState ? (gameState.data.composite ?? 50) : (localStorage.getItem('df_composite') ?? 50))),
-                plastic: Math.floor(Number(extData.plastic ?? 40)),
-                bo: Math.floor(Number(gameState ? (gameState.data.bo ?? 0) : (localStorage.getItem('df_bo') ?? 0))),
-                login: (gameState && gameState.data.login) || localStorage.getItem('player_login') || 'user_0000001',
-                level: (gameState && gameState.data.level) || Number(localStorage.getItem('player_level') || 2),
-                underAttack: Boolean(gameState && (gameState.data.underAttack || gameState.data.incomingAttack))
-            };
-        }
-
-        function saveAllResources(res) {
-            localStorage.setItem('df_energy', String(res.energy));
-            localStorage.setItem('df_composite', String(res.composite));
-
-            if (res.sourceKey && res.rawObj) {
-                res.rawObj.energy = res.energy;
-                res.rawObj.composite = res.composite;
-                const angar = loadAngarData();
-                if (!res.rawObj.drones) res.rawObj.drones = {};
-                res.rawObj.drones.scout = angar.items['s1']?.count ?? 1;
-                res.rawObj.drones.fpv   = angar.items['a1']?.count ?? 0;
-                res.rawObj.drones.fiber = angar.items['a3']?.count ?? 0;
-                localStorage.setItem(res.sourceKey, JSON.stringify(res.rawObj));
-            }
-
-            res.extObj.plastic = res.plastic;
-            localStorage.setItem('df_base_ext_v1', JSON.stringify(res.extObj));
-        }
-
-        function loadAngarData() {
-            try {
-                const raw = localStorage.getItem('df_angar_v2');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        baseLevel: parsed.baseLevel || 1,
-                        baseUpgradeEnd: parsed.baseUpgradeEnd || 0,
-                        items: parsed.items || {}
-                    };
-                }
-            } catch (e) {}
-
-            return {
-                baseLevel: 1,
-                baseUpgradeEnd: 0,
-                items: {
-                    s1: { level: 1, count: 1, buildEnd: 0, upgradeEnd: 0 }
-                }
-            };
-        }
-
-        function saveAngarData(data) {
-            localStorage.setItem('df_angar_v2', JSON.stringify(data));
-        }
-
-        let resState = loadAllResources();
-        let angarState = loadAngarData();
-
-        function getDroneItem(id) {
-            if (!angarState.items[id]) {
-                angarState.items[id] = { level: 1, count: 0, buildEnd: 0, upgradeEnd: 0 };
-            }
-            return angarState.items[id];
-        }
-
-        function addLog(text) {
-            const box = document.getElementById('angar-log');
-            if (!box) return;
-            const div = document.createElement('div');
-            div.className = 'log-entry';
-            div.textContent = `[АНГАР] ${text}`;
-            box.prepend(div);
-            while (box.children.length > 15) box.removeChild(box.lastChild);
-        }
-
-        function formatDuration(sec) {
-            sec = Math.max(0, Math.ceil(sec));
+        function formatDuration(totalSec) {
+            const sec = Math.max(0, Math.ceil(totalSec));
             const h = Math.floor(sec / 3600);
             const m = Math.floor((sec % 3600) / 60);
             const s = sec % 60;
@@ -555,47 +485,101 @@
             if (m > 0) return `${m}хв ${s}с`;
             return `${s}с`;
         }
-        function getBaseUpgradeParams(lvl) {
+
+        function addLog(text) {
+            const box = document.getElementById('angar-log-box');
+            if (!box) return;
+            const timeStr = new Date().toTimeString().slice(0, 8);
+            const line = document.createElement('div');
+            line.innerHTML = `<span style="color:#58a6ff;">[${timeStr}]</span> ${text}`;
+            box.prepend(line);
+        }
+
+        function getBaseUpgradeParams(currentLvl) {
+            const mult = Math.pow(1.38, currentLvl - 1);
             return {
-                en:   Math.round(35 * Math.pow(1.25, lvl - 1)),
-                comp: Math.round(40 * Math.pow(1.25, lvl - 1)),
-                pl:   Math.round(30 * Math.pow(1.25, lvl - 1)),
-                sec:  Math.round(30 * Math.pow(1.23, lvl - 1))
+                en: Math.round(60 * mult),
+                comp: Math.round(35 * mult),
+                pl: Math.round(25 * mult),
+                sec: Math.round(20 * Math.pow(1.42, currentLvl - 1))
             };
         }
 
-        function getDroneUpgradeParams(cfg, lvl) {
+        function getRequiredBaseLvlForDroneUpgrade(cfg, currentDroneLvl) {
+            return Math.min(MAX_DRONE_BASE_LVL, cfg.reqBase + (currentDroneLvl - 1));
+        }
+
+        function getDroneUpgradeParams(cfg, currentLvl) {
+            const mult = Math.pow(1.45, currentLvl - 1);
             return {
-                en:   Math.round(cfg.upEn * Math.pow(1.38, lvl - 1)),
-                pl:   Math.round(cfg.upPl * Math.pow(1.38, lvl - 1)),
-                comp: Math.round(cfg.upComp * Math.pow(1.38, lvl - 1)),
-                sec:  Math.round(cfg.upSec * Math.pow(1.35, lvl - 1))
+                en: Math.round(cfg.en * 1.25 * mult),
+                pl: Math.round(cfg.pl * 1.25 * mult),
+                comp: Math.round(cfg.comp * 1.25 * mult),
+                sec: Math.round(cfg.buildSec * 1.5 * Math.pow(1.35, currentLvl - 1)),
+                reqBaseLvl: getRequiredBaseLvlForDroneUpgrade(cfg, currentLvl)
             };
         }
 
         function calcDroneSpecs(cfg, lvl) {
-            const mult = 1 + (lvl - 1) * 0.25;
+            const mult = 1 + (lvl - 1) * 0.22;
             return {
                 p1: Math.round(cfg.p1Base * mult),
-                p2: Math.round(cfg.p2Base * mult)
+                p2: Math.round(cfg.p2Base * (1 + (lvl - 1) * 0.12))
             };
         }
 
         function checkPrevDronesReqs(cfg) {
-            if (!cfg.reqs || cfg.reqs.length === 0) return { ok: true, missingText: '' };
-            const missing = [];
-            for (const r of cfg.reqs) {
-                const curLvl = getDroneItem(r.id).level || 1;
-                if (curLvl < r.lvl) {
-                    const prevCfg = findDroneConfigById(r.id);
-                    const prevName = prevCfg ? prevCfg.name : r.id.toUpperCase();
-                    missing.push(`${prevName} (${curLvl}/${r.lvl})`);
-                }
+            if (!cfg.prevReqs || cfg.prevReqs.length === 0) {
+                return { ok: true, details: [] };
             }
-            return {
-                ok: missing.length === 0,
-                missingText: missing.join(', ')
-            };
+            const details = [];
+            let allOk = true;
+            for (const req of cfg.prevReqs) {
+                const prevCfg = findDroneConfigById(req.id);
+                const prevItem = getDroneItem(req.id);
+                const met = prevItem.level >= req.lvl;
+                if (!met) allOk = false;
+                details.push({
+                    name: prevCfg ? prevCfg.name : req.id,
+                    currentLvl: prevItem.level,
+                    needLvl: req.lvl,
+                    met
+                });
+            }
+            return { ok: allOk, details };
+        }
+        function buildDossierFullText(cfg, it, baseUnlocked, prevCheck) {
+            const isUnlocked = baseUnlocked && prevCheck.ok;
+            let reqBlock = '';
+
+            if (!isUnlocked) {
+                const baseMark = baseUnlocked ? '✅' : '❌';
+                reqBlock += `${trA('reqOpenHeader')}\n`;
+                reqBlock += `${baseMark} ${trA('reqBaseLine')}: ${angarState.baseLevel} / ${cfg.reqBase} ${trA('lvlGen')}\n`;
+                if (prevCheck.details.length > 0) {
+                    for (const d of prevCheck.details) {
+                        const mark = d.met ? '✅' : '❌';
+                        reqBlock += `${mark} ${d.name}: ${d.currentLvl} / ${d.needLvl} ${trA('lvlGen')}\n`;
+                    }
+                }
+            } else if (it.level < MAX_DRONE_LVL) {
+                const nextLvl = it.level + 1;
+                const up = getDroneUpgradeParams(cfg, it.level);
+                const baseOk = angarState.baseLevel >= up.reqBaseLvl;
+                const enOk = Math.floor(resState.energy) >= up.en;
+                const plOk = Math.floor(resState.plastic) >= up.pl;
+                const compOk = Math.floor(resState.composite) >= up.comp;
+
+                reqBlock += `${trA('reqUpHeader')} ${nextLvl} ${trA('lvlGen')}:\n`;
+                reqBlock += `${baseOk ? '✅' : '❌'} ${trA('reqBaseLine')}: ${angarState.baseLevel} / ${up.reqBaseLvl} ${trA('lvlGen')}\n`;
+                reqBlock += `${enOk ? '✅' : '❌'} Енергія: ${Math.floor(resState.energy)} / ${up.en} ⚡\n`;
+                reqBlock += `${plOk ? '✅' : '❌'} Пластик: ${Math.floor(resState.plastic)} / ${up.pl} 🧱\n`;
+                reqBlock += `${compOk ? '✅' : '❌'} Композит: ${Math.floor(resState.composite)} / ${up.comp} ⚙️\n`;
+            } else {
+                reqBlock += `⭐ Досягнуто максимальний 11 рівень модернізації!\n`;
+            }
+
+            return `${reqBlock}\n📖 ${cfg.desc}`;
         }
 
         function toggleDossier(id) {
@@ -603,67 +587,47 @@
             const arrowEl = document.getElementById(`dossier-arrow-${id}`);
             if (!bodyEl) return;
 
-            if (openDossiers[id]) {
-                openDossiers[id] = false;
-                if (typingTimers[id]) clearInterval(typingTimers[id]);
+            if (typingTimers[id]) {
+                clearInterval(typingTimers[id]);
+                delete typingTimers[id];
+            }
+
+            const isOpen = !openDossiers[id];
+            openDossiers[id] = isOpen;
+
+            if (!isOpen) {
                 bodyEl.classList.remove('open');
+                bodyEl.textContent = '';
                 if (arrowEl) arrowEl.textContent = '▼';
                 return;
             }
 
-            openDossiers[id] = true;
             bodyEl.classList.add('open');
             if (arrowEl) arrowEl.textContent = '▲';
 
             const cfg = findDroneConfigById(id);
-            const fullText = cfg ? cfg.desc : '';
-            if (typingTimers[id]) clearInterval(typingTimers[id]);
+            if (!cfg) return;
+            const it = getDroneItem(id);
+            const baseUnlocked = angarState.baseLevel >= cfg.reqBase;
+            const prevCheck = checkPrevDronesReqs(cfg);
+            const fullText = buildDossierFullText(cfg, it, baseUnlocked, prevCheck);
 
+            bodyEl.textContent = '';
             let idx = 0;
-            bodyEl.innerHTML = `<span class="typing-text"></span><span class="typing-cursor"></span>`;
-            const spanTxt = bodyEl.querySelector('.typing-text');
-
             typingTimers[id] = setInterval(() => {
                 if (!openDossiers[id]) {
                     clearInterval(typingTimers[id]);
+                    delete typingTimers[id];
                     return;
                 }
-                idx += 2;
-                spanTxt.textContent = fullText.slice(0, idx);
+                idx += 3;
+                bodyEl.textContent = fullText.slice(0, idx);
                 if (idx >= fullText.length) {
+                    bodyEl.textContent = fullText;
                     clearInterval(typingTimers[id]);
+                    delete typingTimers[id];
                 }
-            }, 22);
-        }
-
-        function applyAngarTranslations() {
-            const l = localStorage.getItem('drone_cmd_lang') || 'uk';
-            document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-            const sel = document.getElementById('angar-lang-select');
-            if (sel) sel.value = l;
-
-            document.getElementById('btn-back-hq').textContent = trA('backHq');
-            document.getElementById('lbl-stat-def').textContent = trA('statDef');
-            document.getElementById('lbl-stat-att').textContent = trA('statAtt');
-            document.getElementById('angar-alert-text').textContent = trA('alertMsg');
-            document.getElementById('angar-alert-btn').textContent = trA('alertBtn');
-            document.getElementById('txt-angar-title').textContent = trA('title');
-            document.getElementById('txt-dbase-title').textContent = trA('dbaseTitle');
-            document.getElementById('txt-dbase-desc').textContent = trA('dbaseDesc');
-            document.getElementById('tab-lbl-scout').textContent = trA('tabScout');
-            document.getElementById('tab-lbl-attack').textContent = trA('tabAttack');
-            document.getElementById('tab-lbl-defense').textContent = trA('tabDefense');
-            document.getElementById('nav-b0').textContent = trA('navBase');
-            document.getElementById('nav-b1').textContent = trA('navHangar');
-            document.getElementById('nav-b2').textContent = trA('navRadar');
-            document.getElementById('nav-b3').textContent = trA('navShop');
-        }
-
-        function changeAngarLang(lang) {
-            localStorage.setItem('drone_cmd_lang', lang);
-            lastRenderSignature = '';
-            applyAngarTranslations();
-            tickAngar(true);
+            }, 14);
         }
         function processTimers() {
             const now = Date.now();
@@ -697,12 +661,14 @@
         }
 
         function updateHeaderStats() {
+            resState = loadUnifiedState();
+
             document.getElementById('player-login').textContent = resState.login;
-            document.getElementById('player-level').textContent = resState.level;
-            document.getElementById('res-energy').textContent = resState.energy;
-            document.getElementById('res-composite').textContent = resState.composite;
-            document.getElementById('res-plastic').textContent = resState.plastic;
-            document.getElementById('res-bo').textContent = resState.bo;
+            document.getElementById('player-level').textContent = calcUnifiedPlayerLevel(resState);
+            document.getElementById('res-energy').textContent = Math.floor(resState.energy);
+            document.getElementById('res-composite').textContent = Math.floor(resState.composite);
+            document.getElementById('res-plastic').textContent = Math.floor(resState.plastic);
+            document.getElementById('res-bo').textContent = Math.floor(resState.bo);
 
             const alertBox = document.getElementById('angar-attack-alert');
             const extAlert = localStorage.getItem('df_base_under_attack');
@@ -713,24 +679,26 @@
             }
 
             let totalDrones = 0;
-            let totalAttack = 0;
-            let totalDefense = 0;
+            let angarAttack = 0;
+            let angarDefense = 0;
 
             for (const cfg of DRONES_DB.scout) totalDrones += getDroneItem(cfg.id).count;
             for (const cfg of DRONES_DB.attack) {
                 const it = getDroneItem(cfg.id);
                 totalDrones += it.count;
-                if (it.count > 0) totalAttack += calcDroneSpecs(cfg, it.level).p1 * it.count;
+                if (it.count > 0) angarAttack += calcDroneSpecs(cfg, it.level).p1 * it.count;
             }
             for (const cfg of DRONES_DB.defense) {
                 const it = getDroneItem(cfg.id);
                 totalDrones += it.count;
-                if (it.count > 0) totalDefense += calcDroneSpecs(cfg, it.level).p1 * it.count;
+                if (it.count > 0) angarDefense += calcDroneSpecs(cfg, it.level).p1 * it.count;
             }
 
+            const combat = calcUnifiedCombatStats(resState, angarAttack, angarDefense);
+
             document.getElementById('total-drones-badge').textContent = `${trA('total')}: ${totalDrones} ${trA('pcs')}`;
-            document.getElementById('stat-attack').textContent = totalAttack;
-            document.getElementById('stat-defense').textContent = totalDefense;
+            document.getElementById('stat-attack').textContent = combat.attackPower;
+            document.getElementById('stat-defense').textContent = `${combat.currentDefense}/${combat.maxDefense}`;
         }
 
         function renderDroneBase() {
@@ -754,9 +722,18 @@
             }
 
             const p = getBaseUpgradeParams(lvl);
-            const canAfford = resState.energy >= p.en && resState.composite >= p.comp && resState.plastic >= p.pl;
+            const canAfford = Math.floor(resState.energy) >= p.en && Math.floor(resState.composite) >= p.comp && Math.floor(resState.plastic) >= p.pl;
             btn.disabled = !canAfford;
-            btn.textContent = `${trA('upTo')} ${lvl + 1} ${trA('lvlGen')} (${p.en}⚡ ${p.comp}⚙️ ${p.pl}🧱 | ⏱️ ${formatDuration(p.sec)})`;
+
+            if (!canAfford) {
+                const miss = [];
+                if (Math.floor(resState.energy) < p.en) miss.push(`${p.en - Math.floor(resState.energy)}⚡`);
+                if (Math.floor(resState.composite) < p.comp) miss.push(`${p.comp - Math.floor(resState.composite)}⚙️`);
+                if (Math.floor(resState.plastic) < p.pl) miss.push(`${p.pl - Math.floor(resState.plastic)}🧱`);
+                btn.textContent = `${trA('upTo')} ${lvl + 1} ${trA('lvlGen')} • ${trA('reasonNeedRes')} ${miss.join(' ')}`;
+            } else {
+                btn.textContent = `${trA('upTo')} ${lvl + 1} ${trA('lvlGen')} (${p.en}⚡ ${p.comp}⚙️ ${p.pl}🧱 | ⏱️ ${formatDuration(p.sec)})`;
+            }
         }
         function renderDronesList(forceFull = false) {
             const container = document.getElementById('drones-catalog-container');
@@ -767,9 +744,9 @@
                 cat: currentCat,
                 lang: localStorage.getItem('drone_cmd_lang') || 'uk',
                 baseLvl: angarState.baseLevel,
-                en: resState.energy,
-                comp: resState.composite,
-                pl: resState.plastic,
+                en: Math.floor(resState.energy),
+                comp: Math.floor(resState.composite),
+                pl: Math.floor(resState.plastic),
                 items: list.map(c => {
                     const it = getDroneItem(c.id);
                     return {
@@ -806,13 +783,14 @@
                 const isOpen = Boolean(openDossiers[cfg.id]);
 
                 const thumbHtml = cfg.img ? `<img src="${cfg.img}" alt="${cfg.name}">` : `<span>${cfg.icon}</span>`;
+                const dossierFullText = isOpen ? buildDossierFullText(cfg, it, baseUnlocked, prevCheck) : '';
 
                 const dossierHtml = `
                     <button type="button" class="dossier-toggle" onclick="toggleDossier('${cfg.id}')">
                         <span>${trA('dossierBtn')}</span>
                         <span id="dossier-arrow-${cfg.id}">${isOpen ? '▲' : '▼'}</span>
                     </button>
-                    <div id="dossier-body-${cfg.id}" class="dossier-body ${isOpen ? 'open' : ''}">${isOpen ? cfg.desc : ''}</div>
+                    <div id="dossier-body-${cfg.id}" class="dossier-body ${isOpen ? 'open' : ''}">${dossierFullText}</div>
                 `;
 
                 if (!baseUnlocked) {
@@ -837,13 +815,12 @@
                         </div>
                     `;
                 }
-
                 let craftBtn = '';
                 if (!prevCheck.ok) {
                     craftBtn = `
                         <button type="button" class="d-btn btn-secondary" disabled>
                             <span>${trA('craftLocked')}</span>
-                            <small>${trA('craftLockedSub')}</small>
+                            <small>${trA('reasonPrevDrones')}</small>
                         </button>
                     `;
                 } else if (it.buildEnd > 0 && now >= it.buildEnd) {
@@ -862,11 +839,24 @@
                         </button>
                     `;
                 } else {
-                    const canCraft = resState.energy >= cfg.en && resState.plastic >= cfg.pl && resState.composite >= cfg.comp;
+                    const enOk = Math.floor(resState.energy) >= cfg.en;
+                    const plOk = Math.floor(resState.plastic) >= cfg.pl;
+                    const compOk = Math.floor(resState.composite) >= cfg.comp;
+                    const canCraft = enOk && plOk && compOk;
+
+                    let craftSub = `${cfg.en}⚡ ${cfg.pl}🧱 ${cfg.comp}⚙️ • ⏱️ ${formatDuration(cfg.buildSec)}`;
+                    if (!canCraft) {
+                        const miss = [];
+                        if (!enOk) miss.push(`${cfg.en - Math.floor(resState.energy)}⚡`);
+                        if (!plOk) miss.push(`${cfg.pl - Math.floor(resState.plastic)}🧱`);
+                        if (!compOk) miss.push(`${cfg.comp - Math.floor(resState.composite)}⚙️`);
+                        craftSub = `${trA('reasonNeedRes')} ${miss.join(' ')}`;
+                    }
+
                     craftBtn = `
                         <button type="button" class="d-btn btn-secondary" onclick="startCraftDrone('${cfg.id}')" ${canCraft ? '' : 'disabled'}>
                             <span>${trA('craftBtn')}</span>
-                            <small>${cfg.en}⚡ ${cfg.pl}🧱 ${cfg.comp}⚙️ • ⏱️ ${formatDuration(cfg.buildSec)}</small>
+                            <small>${craftSub}</small>
                         </button>
                     `;
                 }
@@ -876,7 +866,7 @@
                     upgradeBtn = `
                         <button type="button" class="d-btn btn-upgrade" disabled>
                             <span>${trA('upgLocked')}</span>
-                            <small>${trA('upgLockedSub')}</small>
+                            <small>${trA('reasonPrevDrones')}</small>
                         </button>
                     `;
                 } else if (it.level >= MAX_DRONE_LVL) {
@@ -896,17 +886,33 @@
                     `;
                 } else {
                     const up = getDroneUpgradeParams(cfg, it.level);
-                    const canUp = resState.energy >= up.en && resState.plastic >= up.pl && resState.composite >= up.comp;
+                    const baseOk = angarState.baseLevel >= up.reqBaseLvl;
+                    const enOk = Math.floor(resState.energy) >= up.en;
+                    const plOk = Math.floor(resState.plastic) >= up.pl;
+                    const compOk = Math.floor(resState.composite) >= up.comp;
+                    const canUp = baseOk && enOk && plOk && compOk;
+
+                    let upSub = `${up.en}⚡ ${up.pl}🧱 ${up.comp}⚙️ • ⏱️ ${formatDuration(up.sec)}`;
+                    if (!baseOk) {
+                        upSub = `🔒 ${trA('reasonNeedBase')} ${up.reqBaseLvl}`;
+                    } else if (!canUp) {
+                        const miss = [];
+                        if (!enOk) miss.push(`${up.en - Math.floor(resState.energy)}⚡`);
+                        if (!plOk) miss.push(`${up.pl - Math.floor(resState.plastic)}🧱`);
+                        if (!compOk) miss.push(`${up.comp - Math.floor(resState.composite)}⚙️`);
+                        upSub = `🔒 ${trA('reasonNeedRes')} ${miss.join(' ')}`;
+                    }
+
                     upgradeBtn = `
                         <button type="button" class="d-btn btn-upgrade" onclick="startUpgradeDrone('${cfg.id}')" ${canUp ? '' : 'disabled'}>
                             <span>${trA('upBtn')} ${it.level + 1} ${trA('lvlGen')}</span>
-                            <small>${up.en}⚡ ${up.pl}🧱 ${up.comp}⚙️ • ⏱️ ${formatDuration(up.sec)}</small>
+                            <small>${upSub}</small>
                         </button>
                     `;
                 }
 
                 const reqHtml = !prevCheck.ok
-                    ? `<div class="req-banner">${trA('needPrevTitle')} <b>${prevCheck.missingText}</b></div>`
+                    ? `<div class="req-banner">🔒 Відкрийте тактичне досьє вище, щоб побачити умови відкриття збірки</div>`
                     : '';
 
                 return `
@@ -952,9 +958,10 @@
 
         function startDroneBaseUpgrade() {
             if (angarState.baseLevel >= MAX_DRONE_BASE_LVL || angarState.baseUpgradeEnd > Date.now()) return;
+            resState = loadUnifiedState();
             const p = getBaseUpgradeParams(angarState.baseLevel);
-            if (resState.energy < p.en || resState.composite < p.comp || resState.plastic < p.pl) {
-                addLog('Недостатньо ресурсів (⚡, ⚙️ або 🧱) для покращення Бази дронів.');
+            if (Math.floor(resState.energy) < p.en || Math.floor(resState.composite) < p.comp || Math.floor(resState.plastic) < p.pl) {
+                addLog('Недостатньо ресурсів для покращення Бази дронів.');
                 return;
             }
 
@@ -963,7 +970,7 @@
             resState.plastic -= p.pl;
             angarState.baseUpgradeEnd = Date.now() + p.sec * 1000;
 
-            saveAllResources(resState);
+            saveUnifiedState(resState);
             saveAngarData(angarState);
             addLog(`Розпочато покращення Бази дронів до ${angarState.baseLevel + 1} рівня (${formatDuration(p.sec)}).`);
             tickAngar(true);
@@ -975,7 +982,8 @@
             const it = getDroneItem(id);
             if (it.buildEnd > 0) return;
 
-            if (resState.energy < cfg.en || resState.plastic < cfg.pl || resState.composite < cfg.comp) {
+            resState = loadUnifiedState();
+            if (Math.floor(resState.energy) < cfg.en || Math.floor(resState.plastic) < cfg.pl || Math.floor(resState.composite) < cfg.comp) {
                 addLog(`Недостатньо ресурсів для збірки «${cfg.name}».`);
                 return;
             }
@@ -985,11 +993,12 @@
             resState.composite -= cfg.comp;
             it.buildEnd = Date.now() + cfg.buildSec * 1000;
 
-            saveAllResources(resState);
+            saveUnifiedState(resState);
             saveAngarData(angarState);
             addLog(`Запущено збірку «${cfg.name}» (${formatDuration(cfg.buildSec)}).`);
             tickAngar(true);
         }
+
         function claimBuiltDrone(id) {
             const cfg = findDroneConfigById(id);
             if (!cfg) return;
@@ -999,8 +1008,13 @@
             it.buildEnd = 0;
             it.count += 1;
 
+            resState = loadUnifiedState();
+            if (cfg.cat === 'scout') resState.drones.scout = (resState.drones.scout || 0) + 1;
+            if (cfg.cat === 'attack') resState.drones.fpv = (resState.drones.fpv || 0) + 1;
+            if (cfg.cat === 'defense') resState.drones.fiber = (resState.drones.fiber || 0) + 1;
+
             saveAngarData(angarState);
-            saveAllResources(resState);
+            saveUnifiedState(resState);
             addLog(`«${cfg.name}» зібрано та поставлено в ангар!`);
             tickAngar(true);
         }
@@ -1011,8 +1025,14 @@
             const it = getDroneItem(id);
             if (it.level >= MAX_DRONE_LVL || it.upgradeEnd > Date.now()) return;
 
+            resState = loadUnifiedState();
             const up = getDroneUpgradeParams(cfg, it.level);
-            if (resState.energy < up.en || resState.plastic < up.pl || resState.composite < up.comp) {
+
+            if (angarState.baseLevel < up.reqBaseLvl) {
+                addLog(`Потрібна База дронів ${up.reqBaseLvl} рівня для модернізації «${cfg.name}».`);
+                return;
+            }
+            if (Math.floor(resState.energy) < up.en || Math.floor(resState.plastic) < up.pl || Math.floor(resState.composite) < up.comp) {
                 addLog(`Недостатньо ресурсів для модернізації «${cfg.name}».`);
                 return;
             }
@@ -1022,7 +1042,7 @@
             resState.composite -= up.comp;
             it.upgradeEnd = Date.now() + up.sec * 1000;
 
-            saveAllResources(resState);
+            saveUnifiedState(resState);
             saveAngarData(angarState);
             addLog(`Розпочато модернізацію «${cfg.name}» до ${it.level + 1} рівня (${formatDuration(up.sec)}).`);
             tickAngar(true);
