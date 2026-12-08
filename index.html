@@ -217,7 +217,6 @@
                 <button id="bubble-collect-comp" class="collect-bubble comp" style="top: 50%; left: 47%;" onclick="collectResource('composite')">
                     ⚙️ +<span id="stored-comp-pin">0</span>
                 </button>
-
                 <!-- 5. Цех Пластику -->
                 <button id="pin-btn-plastic" class="map-pin plastic" style="top: 57%; left: 61%;" onclick="openSmartUpgrade('plastic')">
                     <span class="pin-pulse"></span>
@@ -249,6 +248,7 @@
                     <span class="geo-dot"></span>
                 </button>
             </div>
+
             <div class="buildings-grid">
                 <!-- 1. Штаб -->
                 <div class="card">
@@ -316,7 +316,6 @@
                         </button>
                     </div>
                 </div>
-
                 <!-- 5. База Дронів (Ангар) -->
                 <div class="card">
                     <div class="card-top">
@@ -385,6 +384,7 @@
                 </div>
             </div>
         </section>
+
         <section id="tab-radar" class="tab-section">
             <div class="section-header">
                 <h2>📡 РАДАР СЕКТОРУ</h2>
@@ -413,7 +413,6 @@
         <button class="nav-btn" onclick="switchTab('radar', this)">📡 Радар</button>
         <button class="nav-btn" onclick="switchTab('shop', this)">🛒 Магазин</button>
     </nav>
-
     <div id="upgrade-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 365px;">
             <h2 id="upg-modal-title" style="font-size: 16px; margin-bottom: 4px;">ПОКРАЩЕННЯ БУДІВЛІ</h2>
@@ -440,6 +439,7 @@
             </div>
         </div>
     </div>
+
     <div id="welcome-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 390px;">
             <div style="margin-bottom: 14px;">
@@ -468,7 +468,6 @@
             </button>
         </div>
     </div>
-
     <div id="faction-modal" class="modal hidden">
         <div class="modal-content" style="max-width: 400px; max-height: 92vh; overflow-y: auto; text-align: left;">
             <h2 id="txt-corps-title" style="text-align: center;">ОБЕРІТЬ СВІЙ КОРПУС</h2>
@@ -545,6 +544,15 @@
 
         function saveExtState(st) {
             localStorage.setItem(EXT_KEY, JSON.stringify(st));
+            localStorage.setItem('df_plastic', String(Math.floor(st.plastic)));
+            localStorage.setItem('plastic', String(Math.floor(st.plastic)));
+            try {
+                const mainSave = JSON.parse(localStorage.getItem('drone_cmd_save') || 'null');
+                if (mainSave) {
+                    mainSave.plastic = Math.floor(st.plastic);
+                    localStorage.setItem('drone_cmd_save', JSON.stringify(mainSave));
+                }
+            } catch (e) {}
         }
 
         let extState = loadExtState();
@@ -554,14 +562,34 @@
             const h = Math.floor(sec / 3600);
             const m = Math.floor((sec % 3600) / 60);
             const s = sec % 60;
-            if (h > 0) return `${h} год ${m} хв ${s} с`;
-            if (m > 0) return `${m} хв ${s} с`;
-            return `${s} с`;
+            if (h > 0) return `${h}г ${m}хв ${s}с`;
+            if (m > 0) return `${m}хв ${s}с`;
+            return `${s}с`;
         }
 
+        function getRealBuildingLevel(type) {
+            if (['plastic', 'polygon', 'hospital'].includes(type)) {
+                return extState.levels[type] || 1;
+            }
+            if (typeof state !== 'undefined' && state?.buildings && typeof state.buildings[type] === 'number') {
+                return state.buildings[type];
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem('drone_cmd_save') || 'null');
+                if (saved?.buildings && typeof saved.buildings[type] === 'number') {
+                    return saved.buildings[type];
+                }
+            } catch (e) {}
+            const domVal = Number(document.getElementById(`lvl-${type}`)?.textContent);
+            return domVal > 0 ? domVal : 1;
+        }
         function getCurrentResources() {
-            const en = Number(document.getElementById('res-energy')?.textContent || 0);
-            const comp = Number(document.getElementById('res-composite')?.textContent || 0);
+            const en = (typeof state !== 'undefined' && typeof state.energy === 'number')
+                ? Math.floor(state.energy)
+                : Number(document.getElementById('res-energy')?.textContent || 0);
+            const comp = (typeof state !== 'undefined' && typeof state.composite === 'number')
+                ? Math.floor(state.composite)
+                : Number(document.getElementById('res-composite')?.textContent || 0);
             const pl = Math.floor(extState.plastic);
             return { energy: en, composite: comp, plastic: pl };
         }
@@ -587,15 +615,13 @@
         }
 
         function getBuildingUpgradeInfo(type) {
-            const getLvl = (id, fallback) => Number(document.getElementById(id)?.textContent || fallback || 1);
-
-            const hqLvl = getLvl('lvl-hq', 1);
-            const genLvl = getLvl('lvl-gen', 1);
-            const facLvl = getLvl('lvl-factory', 1);
-            const rebLvl = getLvl('lvl-reb', 1);
-            const plLvl = extState.levels.plastic || 1;
-            const polyLvl = extState.levels.polygon || 1;
-            const hospLvl = extState.levels.hospital || 1;
+            const hqLvl = getRealBuildingLevel('hq');
+            const genLvl = getRealBuildingLevel('gen');
+            const facLvl = getRealBuildingLevel('factory');
+            const rebLvl = getRealBuildingLevel('reb');
+            const plLvl = getRealBuildingLevel('plastic');
+            const polyLvl = getRealBuildingLevel('polygon');
+            const hospLvl = getRealBuildingLevel('hospital');
 
             const configs = {
                 hq: {
@@ -714,32 +740,45 @@
 
             document.getElementById('upgrade-modal').classList.remove('hidden');
         }
-
         function confirmSmartUpgrade() {
             if (!pendingUpgType) return;
-            const info = getBuildingUpgradeInfo(pendingUpgType);
+            const type = pendingUpgType;
+            const info = getBuildingUpgradeInfo(type);
             const res = getCurrentResources();
 
             if (res.energy < info.en || res.composite < info.comp || res.plastic < info.plastic) return;
 
             document.getElementById('upgrade-modal').classList.add('hidden');
+            pendingUpgType = null;
 
-            if (['plastic', 'polygon', 'hospital'].includes(pendingUpgType)) {
-                if (extState.timers[pendingUpgType] > Date.now()) return;
+            const endTs = Date.now() + info.sec * 1000;
+
+            if (['plastic', 'polygon', 'hospital'].includes(type)) {
+                if (extState.timers[type] > Date.now()) return;
                 spendFromGame(info.en, info.comp, info.plastic);
-                extState.timers[pendingUpgType] = Date.now() + info.sec * 1000;
+                extState.timers[type] = endTs;
                 saveExtState(extState);
                 syncExtendedUI();
                 return;
             }
 
-            spendFromGame(0, 0, info.plastic);
-            if (typeof window.selectedBuildingToUpgrade !== 'undefined') {
-                window.selectedBuildingToUpgrade = pendingUpgType;
+            if (getBuildingRemainingSec(type, Date.now()) > 0) return;
+
+            spendFromGame(info.en, info.comp, info.plastic);
+
+            if (typeof state !== 'undefined' && state) {
+                if (!state.timers) state.timers = {};
+                if (!state.upgrades) state.upgrades = {};
+                state.timers[type] = endTs;
+                state.upgrades[type] = endTs;
+                if (typeof saveGame === 'function') saveGame();
+                if (typeof updateUI === 'function') updateUI();
+            } else {
+                const rawTimers = JSON.parse(localStorage.getItem('df_bldg_timers') || '{}');
+                rawTimers[type] = endTs;
+                localStorage.setItem('df_bldg_timers', JSON.stringify(rawTimers));
             }
-            if (typeof confirmStartUpgrade === 'function') {
-                confirmStartUpgrade();
-            }
+            syncExtendedUI();
         }
 
         function collectPlasticResource() {
@@ -758,6 +797,21 @@
             }
         }
 
+        function getBuildingRemainingSec(type, now) {
+            if (['plastic', 'polygon', 'hospital'].includes(type)) {
+                const t = extState.timers[type] || 0;
+                return t > now ? (t - now) / 1000 : 0;
+            }
+            if (typeof state !== 'undefined' && state) {
+                const t = (state.timers && state.timers[type]) || (state.upgrades && state.upgrades[type]) || 0;
+                if (t > now) return (t - now) / 1000;
+            }
+            try {
+                const rawTimers = JSON.parse(localStorage.getItem('df_bldg_timers') || '{}');
+                if (rawTimers[type] > now) return (rawTimers[type] - now) / 1000;
+            } catch (e) {}
+            return 0;
+        }
         function syncExtendedUI() {
             const now = Date.now();
             const dtMin = Math.max(0, (now - extState.lastTick) / 60000);
@@ -765,6 +819,13 @@
 
             const langCode = localStorage.getItem('drone_cmd_lang') || 'uk';
             const tr = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[langCode]) || {};
+
+            try {
+                const mainSave = JSON.parse(localStorage.getItem('drone_cmd_save') || 'null');
+                if (mainSave && typeof mainSave.plastic === 'number' && Math.abs(mainSave.plastic - extState.plastic) >= 1) {
+                    extState.plastic = mainSave.plastic;
+                }
+            } catch (e) {}
 
             const plLvl = extState.levels.plastic || 1;
             const plRate = 2 + plLvl;
@@ -777,6 +838,24 @@
                     extState.levels[key] = (extState.levels[key] || 1) + 1;
                 }
             }
+
+            if (typeof state !== 'undefined' && state && state.buildings) {
+                let mainChanged = false;
+                for (const key of ['hq', 'gen', 'factory', 'reb']) {
+                    const t = (state.timers && state.timers[key]) || (state.upgrades && state.upgrades[key]) || 0;
+                    if (t > 0 && now >= t) {
+                        if (state.timers) state.timers[key] = 0;
+                        if (state.upgrades) state.upgrades[key] = 0;
+                        state.buildings[key] = (state.buildings[key] || 1) + 1;
+                        mainChanged = true;
+                    }
+                }
+                if (mainChanged) {
+                    if (typeof saveGame === 'function') saveGame();
+                    if (typeof updateUI === 'function') updateUI();
+                }
+            }
+
             saveExtState(extState);
 
             document.getElementById('res-plastic').textContent = Math.floor(extState.plastic);
@@ -786,26 +865,44 @@
             document.getElementById('stored-plastic-pin').textContent = storedPl;
             document.getElementById('stored-plastic-card').textContent = storedPl;
 
-            // Переклад усіх 8 табличок на карті бази
-            const hqLvl = document.getElementById('lvl-hq')?.textContent || 1;
-            const genLvl = document.getElementById('lvl-gen')?.textContent || 1;
-            const rebLvl = document.getElementById('lvl-reb')?.textContent || 1;
-            const facLvl = document.getElementById('lvl-factory')?.textContent || 1;
+            const formatPin = (type, icon, label) => {
+                const lvl = getRealBuildingLevel(type);
+                const left = getBuildingRemainingSec(type, now);
+                return left > 0 ? `${icon} ${label} ${lvl} (⏳ ${formatUpgTime(left)})` : `${icon} ${label} ${lvl}`;
+            };
 
-            updatePinTextSafe('pin-text-hq', `🏢 ${tr.pinHq || 'Штаб'} ${hqLvl}`);
-            updatePinTextSafe('pin-text-gen', `⚡ ${tr.pinGen || 'ТЕС'} ${genLvl}`);
-            updatePinTextSafe('pin-text-reb', `📡 ${tr.pinReb || 'РЕБ'} ${rebLvl}`);
-            updatePinTextSafe('pin-text-factory', `⚙️ ${tr.pinMetal || 'Метал'} ${facLvl}`);
-            updatePinTextSafe('pin-text-plastic', `🧱 ${tr.pinPlastic || 'Пластик'} ${extState.levels.plastic}`);
-            updatePinTextSafe('pin-text-polygon', `🎯 ${tr.pinPolygon || 'Полігон'} ${extState.levels.polygon}`);
-            updatePinTextSafe('pin-text-hospital', `🏥 ${tr.pinHospital || 'Лікарня'} ${extState.levels.hospital}`);
-
+            updatePinTextSafe('pin-text-hq', formatPin('hq', '🏢', tr.pinHq || 'Штаб'));
+            updatePinTextSafe('pin-text-gen', formatPin('gen', '⚡', tr.pinGen || 'ТЕС'));
+            updatePinTextSafe('pin-text-reb', formatPin('reb', '📡', tr.pinReb || 'РЕБ'));
+            updatePinTextSafe('pin-text-factory', formatPin('factory', '⚙️', tr.pinMetal || 'Метал'));
+            updatePinTextSafe('pin-text-plastic', formatPin('plastic', '🧱', tr.pinPlastic || 'Пластик'));
+            updatePinTextSafe('pin-text-polygon', formatPin('polygon', '🎯', tr.pinPolygon || 'Полігон'));
+            updatePinTextSafe('pin-text-hospital', formatPin('hospital', '🏥', tr.pinHospital || 'Лікарня'));
+            let bLvl = 1;
+            let hangarLeft = 0;
             try {
-                const angarRaw = JSON.parse(localStorage.getItem('df_angar_v2') || '{}');
-                const bLvl = angarRaw.baseLevel || 1;
-                updatePinTextSafe('pin-text-hangar', `🛸 ${tr.pinHangar || 'Ангар'} ${bLvl}`);
-                document.getElementById('lvl-hangar').textContent = bLvl;
+                const angarRaw = JSON.parse(localStorage.getItem('df_angar_data_v1') || localStorage.getItem('df_angar_v2') || '{}');
+                bLvl = angarRaw.baseLevel || 1;
+                if (angarRaw.baseUpgradeEnd && angarRaw.baseUpgradeEnd > now) {
+                    hangarLeft = (angarRaw.baseUpgradeEnd - now) / 1000;
+                } else if (angarRaw.baseUpgradeEnd && now >= angarRaw.baseUpgradeEnd) {
+                    angarRaw.baseUpgradeEnd = 0;
+                    angarRaw.baseLevel = Math.min(30, bLvl + 1);
+                    bLvl = angarRaw.baseLevel;
+                    localStorage.setItem('df_angar_data_v1', JSON.stringify(angarRaw));
+                }
             } catch (e) {}
+
+            const hangarPinTxt = hangarLeft > 0
+                ? `🛸 ${tr.pinHangar || 'Ангар'} ${bLvl} (⏳ ${formatUpgTime(hangarLeft)})`
+                : `🛸 ${tr.pinHangar || 'Ангар'} ${bLvl}`;
+            updatePinTextSafe('pin-text-hangar', hangarPinTxt);
+            document.getElementById('lvl-hangar').textContent = bLvl;
+
+            document.getElementById('lvl-hq').textContent = getRealBuildingLevel('hq');
+            document.getElementById('lvl-gen').textContent = getRealBuildingLevel('gen');
+            document.getElementById('lvl-factory').textContent = getRealBuildingLevel('factory');
+            document.getElementById('lvl-reb').textContent = getRealBuildingLevel('reb');
 
             document.getElementById('lvl-plastic').textContent = extState.levels.plastic;
             document.getElementById('prod-plastic').textContent = plRate;
@@ -818,14 +915,28 @@
             const hospLvl = extState.levels.hospital || 1;
             document.getElementById('lvl-hospital').textContent = hospLvl;
             document.getElementById('cap-hospital').textContent = 8 + hospLvl * 2;
-
-            for (const key of ['plastic', 'polygon', 'hospital']) {
+            for (const key of ['hq', 'gen', 'factory', 'reb', 'plastic', 'polygon', 'hospital']) {
                 const actEl = document.getElementById(`actions-${key}`);
                 if (!actEl) continue;
                 const inf = getBuildingUpgradeInfo(key);
-                if (extState.timers[key] > now) {
-                    const left = formatUpgTime((extState.timers[key] - now) / 1000);
-                    actEl.innerHTML = `<button class="btn-secondary" style="width:100%;" disabled>${tr.btnBuilding || '⏳ Будується...'} (${left})</button>`;
+                const leftSec = getBuildingRemainingSec(key, now);
+
+                if (leftSec > 0) {
+                    actEl.innerHTML = `<button class="btn-secondary" style="width:100%;" disabled>${tr.btnBuilding || '⏳ Будується...'} (${formatUpgTime(leftSec)})</button>`;
+                } else if (key === 'gen') {
+                    actEl.innerHTML = `
+                        <button class="btn-action" onclick="collectResource('energy')">⚡ ${tr.btnCollect || 'Зібрати'}</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('gen')">
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                        </button>
+                    `;
+                } else if (key === 'factory') {
+                    actEl.innerHTML = `
+                        <button class="btn-action" onclick="collectResource('composite')">⚙️ ${tr.btnCollect || 'Зібрати'}</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('factory')">
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                        </button>
+                    `;
                 } else if (key === 'plastic') {
                     actEl.innerHTML = `
                         <button class="btn-action" onclick="collectPlasticResource()">🧱 ${tr.btnCollect || 'Зібрати'}</button>
@@ -833,9 +944,16 @@
                             ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
                         </button>
                     `;
+                } else if (key === 'reb') {
+                    actEl.innerHTML = `
+                        <button class="btn-secondary" onclick="rechargeReb()">⚡ ${tr.btnRecharge || 'Зарядити'} (30 ⚡)</button>
+                        <button class="btn-upgrade" style="flex:1;" onclick="openSmartUpgrade('reb')">
+                            ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
+                        </button>
+                    `;
                 } else {
                     actEl.innerHTML = `
-                        <button class="btn-upgrade" style="width:100%;" onclick="openSmartUpgrade('${key}')">
+                        <button class="btn-upgrade" style="width: 100%;" onclick="openSmartUpgrade('${key}')">
                             ${tr.btnUpgrade || 'Покращити'} (${inf.en}⚡ ${inf.comp}⚙️ ${inf.plastic}🧱)
                         </button>
                     `;
@@ -848,9 +966,9 @@
             if (targetTab) {
                 sessionStorage.removeItem('open_tab_on_load');
                 const btns = document.querySelectorAll('.bottom-nav .nav-btn');
-                const tabMap = { base: 0, radar: 2, shop: 3 };
+                const tabMap = { base: 0, hq: 0, radar: 2, shop: 3 };
                 const btn = btns[tabMap[targetTab]];
-                if (typeof switchTab === 'function' && btn) switchTab(targetTab, btn);
+                if (typeof switchTab === 'function' && btn) switchTab(targetTab === 'hq' ? 'base' : targetTab, btn);
             }
 
             if (typeof window.updateUI === 'function') {
